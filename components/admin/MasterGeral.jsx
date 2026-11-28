@@ -97,6 +97,7 @@ export function AcoesSalao({ e, aoAcao }) {
       {aberto && (
         <div className="emp-rapidas-caixa">
           <div className="emp-rapidas-botoes">
+            <a className="acao" href={`/master/importar?empresa=${e.id}`}>Importar dados</a>
             <button type="button" className="acao" onClick={() => faz({ acao: "estender_teste", dias: 7 }, "Teste estendido em 7 dias.")}>+7 dias de teste</button>
             <button type="button" className="acao" onClick={() => faz({ acao: "dar_dias", dias: 30 }, "30 dias liberados.")}>Dar 30 dias</button>
             <button type="button" className="acao" onClick={() => faz({ acao: "pago_mensal" }, "Pagamento mensal registrado.")}>Recebi 1 mês</button>

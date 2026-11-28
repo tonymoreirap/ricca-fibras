@@ -2112,3 +2112,66 @@ body:not(.marca-rica) .pulso { background: none; border: 2px solid rgb(var(--our
 .lt-agora span { position: absolute; left: -3.05rem; top: -0.55rem; padding: 0 0.25rem; border-radius: 0.3rem; font-size: 0.68rem; font-weight: 600; background: var(--rose); color: var(--tinta); font-variant-numeric: tabular-nums; }
 .lt-folha .ag-lista { margin-top: 0.3rem; text-align: left; }
 @media (prefers-reduced-motion: reduce) { .lt-bloco button, .lt-livre b { transition: none; } }
+
+/* ---------- Master: e-mails ---------- */
+.chip-perigo { color: #ffd2cc; background: rgb(230 120 110 / 0.16); border-color: rgb(230 120 110 / 0.45); }
+.me-tipos, .me-ultimos, .me-dns { list-style: none; padding: 0; margin: 0.2rem 0 0; }
+.me-tipos li, .me-ultimos li { display: flex; align-items: center; justify-content: space-between; gap: 0.7rem; padding: 0.6rem 0; border-bottom: 1px solid var(--fio); }
+.me-tipos li > span:first-child, .me-ultimos li > span:first-child { display: grid; gap: 0.1rem; min-width: 0; }
+.me-tipos small, .me-ultimos small { font-size: 0.78rem; color: var(--apagado); }
+.me-tipos strong { font-weight: 500; }
+.me-tipos-acoes { display: flex; gap: 0.35rem; flex: none; }
+.me-ultimos strong { font-weight: 500; font-size: 0.88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.me-ultimos .chip { flex: none; font-style: normal; font-size: 0.7rem; padding: 0.2rem 0.55rem; }
+.me-erro { color: var(--rose-claro) !important; }
+.me-dominio { font-size: 0.88rem; color: var(--rose-claro); }
+.me-dominio.ok { color: var(--ok); }
+.me-dns li { display: grid; gap: 0.2rem; padding: 0.6rem 0; border-bottom: 1px solid var(--fio); font-size: 0.8rem; }
+.me-dns code { padding: 0.35rem 0.5rem; border-radius: 0.5rem; background: rgb(var(--claro-rgb) / 0.06); font-size: 0.74rem; word-break: break-all; user-select: all; }
+.me-dns small { color: var(--apagado); }
+.me-previa { display: flex; flex-direction: column; gap: 0.6rem; height: 92svh; }
+.me-previa iframe { flex: 1; width: 100%; min-height: 0; border: 0; border-radius: 1rem; background: #efe6da; }
+.me-previa-assunto { display: grid; gap: 0.1rem; font-weight: 500; }
+.me-previa-assunto small { font-size: 0.75rem; color: var(--apagado); font-weight: 400; }
+
+/* ---------- Master: importar dados ---------- */
+.imp { display: grid; gap: 0.8rem; }
+.imp-bloco { display: grid; gap: 0.55rem; padding: 1rem; border-radius: 1.2rem; }
+.imp-rotulo { font-size: 0.86rem; font-weight: 500; color: var(--claro-suave); }
+.imp-bloco select, .imp-bloco input:not([type="file"]) { width: 100%; box-sizing: border-box; min-height: 2.75rem; padding: 0 0.8rem; border-radius: 0.8rem; border: 1px solid var(--fio); background: rgb(var(--claro-rgb) / 0.05); color: inherit; font: inherit; }
+.imp-tipos { display: grid; gap: 0.45rem; }
+.imp-tipos button { display: grid; gap: 0.1rem; padding: 0.75rem 0.9rem; border-radius: 0.9rem; border: 1px solid var(--fio); background: rgb(var(--claro-rgb) / 0.03); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.imp-tipos button[aria-checked="true"] { border-color: rgb(var(--ouro-rgb) / 0.6); background: rgb(var(--ouro-rgb) / 0.1); }
+.imp-tipos strong { font-weight: 500; }
+.imp-tipos small { font-size: 0.78rem; color: var(--apagado); }
+.imp-arquivo { position: relative; display: grid; justify-items: center; gap: 0.2rem; padding: 1.3rem 1rem; border-radius: 1rem; border: 1.5px dashed rgb(var(--ouro-rgb) / 0.45); text-align: center; cursor: pointer; }
+.imp-arquivo input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.imp-arquivo span { color: var(--ouro-claro); font-weight: 500; word-break: break-all; }
+.imp-arquivo small { font-size: 0.78rem; color: var(--apagado); }
+.imp-arquivo:focus-within { outline: 2px solid var(--ouro-claro); outline-offset: 2px; }
+.imp-modelos { display: flex; flex-wrap: wrap; gap: 0.3rem 0.8rem; font-size: 0.8rem; color: var(--apagado); }
+.imp-modelos span { flex-basis: 100%; }
+.imp-mapa { display: grid; grid-template-columns: 1fr 1fr; gap: 0.55rem; }
+.imp-mapa label { display: grid; gap: 0.25rem; font-size: 0.78rem; color: var(--apagado); min-width: 0; }
+.imp-tabela-caixa { overflow-x: auto; border-radius: 0.8rem; border: 1px solid var(--fio); }
+.imp-tabela { width: 100%; border-collapse: collapse; font-size: 0.76rem; }
+.imp-tabela th, .imp-tabela td { padding: 0.45rem 0.6rem; text-align: left; white-space: nowrap; border-bottom: 1px solid var(--fio); max-width: 12rem; overflow: hidden; text-overflow: ellipsis; }
+.imp-tabela th { font-weight: 500; color: var(--claro-suave); background: rgb(var(--claro-rgb) / 0.04); }
+.imp-tabela td:first-child { color: var(--apagado); }
+.imp-ruim td { background: rgb(var(--rose-rgb) / 0.1); }
+.imp-botoes { display: grid; gap: 0.5rem; }
+.imp-numeros { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: 0.5rem; }
+.imp-numeros span { display: grid; gap: 0.1rem; padding: 0.7rem 0.8rem; border-radius: 0.9rem; background: rgb(var(--claro-rgb) / 0.05); font-size: 0.78rem; color: var(--apagado); }
+.imp-numeros strong { font-family: var(--display); font-weight: 400; font-size: 1.6rem; color: var(--ouro-claro); }
+.imp-feito { border-color: rgb(var(--ok-rgb) / 0.4); }
+.imp-erros { list-style: none; margin: 0; padding: 0; max-height: 16rem; overflow-y: auto; font-size: 0.8rem; }
+.imp-erros li { display: flex; gap: 0.5rem; padding: 0.4rem 0; border-bottom: 1px solid var(--fio); color: var(--rose-claro); }
+.imp-erros li.aviso { color: var(--claro-suave); }
+.imp-erros b { flex: none; font-weight: 500; color: var(--claro-suave); }
+.imp-lotes { list-style: none; margin: 0; padding: 0; }
+.imp-lotes li { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; padding: 0.6rem 0; border-bottom: 1px solid var(--fio); }
+.imp-lotes li > span { display: grid; gap: 0.1rem; min-width: 0; }
+.imp-lotes strong { font-weight: 500; font-size: 0.88rem; }
+.imp-lotes small { font-size: 0.76rem; color: var(--apagado); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 380px) { .imp-mapa { grid-template-columns: 1fr; } }
+.imp-atalho { display: flex; text-decoration: none; color: inherit; }

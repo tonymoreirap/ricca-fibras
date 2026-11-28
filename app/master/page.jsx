@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { ResumoVisitas } from "../../components/admin/Visitas";
 import MasterGeral, { AcoesSalao } from "../../components/admin/MasterGeral";
+import MasterEmails from "../../components/admin/MasterEmails";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { rpc } from "../../lib/supabase";
@@ -600,6 +601,14 @@ export default function Master() {
         <h2 className="mg-titulo">Configurações</h2>
         <PlanosPrecos token={token} dados={planos} aoSalvo={(r) => { setPlanos(r); setAviso("Preços salvos."); }} />
         <Cobranca token={token} aoAviso={setAviso} />
+        <MasterEmails token={token} aoAviso={setAviso} />
+        <Link href="/master/importar" className="emp-precos vidro emp-precos-topo imp-atalho">
+          <span>
+            <strong>Importar dados de outro sistema</strong>
+            <small>Clientes, serviços e agendamentos por planilha ou contatos do celular</small>
+          </span>
+          <span aria-hidden="true">›</span>
+        </Link>
         <Visitas token={token} />
         <Mensagens token={token} />
         <h2 className="mg-titulo">Salões</h2>
