@@ -552,7 +552,10 @@ begin
   perform extensions.http_set_curlopt('CURLOPT_TIMEOUT_MS', '10000');
   select status, content into x from extensions.http(('GET', 'https://api.resend.com/domains',
     array[extensions.http_header('Authorization', 'Bearer ' || v_chave)], null, null)::extensions.http_request);
-  if x.status = 401 or x.status = 403 then return jsonb_build_object('ok', false, 'erro', 'O Resend recusou a chave. Confira se ela tem acesso total (Full access).'); end if;
+  if (x.status = 401 or x.status = 403) and x.content like '%restricted_api_key%' then
+    return jsonb_build_object('ok', false, 'erro', 'Essa chave do Resend só tem permissão para enviar. Para eu cadastrar o domínio, crie outra chave em API Keys com a permissão "Full access" e cole no lugar desta.');
+  end if;
+  if x.status = 401 or x.status = 403 then return jsonb_build_object('ok', false, 'erro', 'O Resend recusou a chave. Crie uma nova chave com "Full access" e cole de novo.'); end if;
   if x.status >= 300 then return jsonb_build_object('ok', false, 'erro', 'O Resend não respondeu (código ' || x.status || ').'); end if;
   l := x.content::jsonb->'data';
   select z->>'id' into v_id from jsonb_array_elements(coalesce(l, '[]'::jsonb)) z where z->>'name' = 'tonsdellas.com.br' limit 1;

@@ -2174,4 +2174,5 @@ body:not(.marca-rica) .pulso { background: none; border: 2px solid rgb(var(--our
 .imp-lotes strong { font-weight: 500; font-size: 0.88rem; }
 .imp-lotes small { font-size: 0.76rem; color: var(--apagado); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 380px) { .imp-mapa { grid-template-columns: 1fr; } }
-.imp-atalho { display: flex; text-decoration: none; color: inherit; }
+.imp-atalho { display: block; text-decoration: none; color: inherit; }
+.imp-atalho:focus-visible { outline: 2px solid var(--ouro-claro); outline-offset: 2px; }

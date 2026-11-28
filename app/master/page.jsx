@@ -602,12 +602,14 @@ export default function Master() {
         <PlanosPrecos token={token} dados={planos} aoSalvo={(r) => { setPlanos(r); setAviso("Preços salvos."); }} />
         <Cobranca token={token} aoAviso={setAviso} />
         <MasterEmails token={token} aoAviso={setAviso} />
-        <Link href="/master/importar" className="emp-precos vidro emp-precos-topo imp-atalho">
-          <span>
-            <strong>Importar dados de outro sistema</strong>
-            <small>Clientes, serviços e agendamentos por planilha ou contatos do celular</small>
+        <Link href="/master/importar" className="emp-precos vidro imp-atalho">
+          <span className="emp-precos-topo">
+            <span>
+              <strong>Importar dados de outro sistema</strong>
+              <small>Clientes, serviços e agendamentos por planilha ou contatos do celular</small>
+            </span>
+            <span aria-hidden="true">›</span>
           </span>
-          <span aria-hidden="true">›</span>
         </Link>
         <Visitas token={token} />
         <Mensagens token={token} />

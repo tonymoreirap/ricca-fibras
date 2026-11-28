@@ -156,6 +156,7 @@ export default function MasterEmails({ token, aoAviso }) {
                 </>
               ) : (
                 <>
+                  {dominio.status !== "verified" && <p className="ms-dica">Assim que o domínio estiver verificado, os e-mails começam a sair sozinhos.</p>}
                   <p className={`me-dominio ${dominio.status === "verified" ? "ok" : ""}`}>
                     {dominio.status === "verified" ? "Domínio verificado. Os e-mails saem com o seu endereço." : `Situação: ${dominio.status === "pending" ? "aguardando os registros de DNS" : dominio.status}`}
                   </p>
