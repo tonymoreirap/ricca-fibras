@@ -10,7 +10,7 @@ function PrivacidadeSite() {
       <main className="st-pagina">
         <div className="st-in st-estreito">
           <h1>Política de privacidade</h1>
-          <p className="st-data">Atualizada em 27 de novembro de 2026</p>
+          <p className="st-data">Atualizada em 30 de novembro de 2026</p>
           <p>
             Esta política vale para o site tonsdellas.com.br e para os apps dos salões que usam a plataforma Tons Dellas. Explicamos,
             em linguagem simples, quais dados usamos e por quê, de acordo com a Lei Geral de Proteção de Dados (LGPD).
@@ -34,13 +34,13 @@ function PrivacidadeSite() {
             pagamentos passam pelo Mercado Pago. Senhas são criptografadas e ninguém consegue lê-las.
           </p>
           <h2>Cookies e armazenamento</h2>
-          <p>Usamos apenas o armazenamento do navegador necessário para manter você conectada ao app. Não usamos cookies de propaganda.</p>
+          <p>Usamos armazenamento do navegador para manter o acesso e medir sessões no site institucional. Não usamos cookies de propaganda.</p>
           <h2>Contagem de visitas</h2>
           <p>
             Para saber quantas pessoas visitam o site e os apps dos salões, contamos cada visita de forma anônima: guardamos só o dia,
-            a página de entrada, de onde a pessoa veio (por exemplo, Instagram) e se foi pelo celular. Não guardamos o seu IP nem usamos
-            cookies para isso, e a contagem não permite identificar ninguém.
+            a página de entrada, de onde a pessoa veio (por exemplo, Instagram) e se foi pelo celular. Não guardamos o IP bruto nem usamos cookies de propaganda. No site institucional, registramos também páginas permitidas, origem da campanha, cliques e atividade aproximada, com identificadores pseudônimos limitados ao dia. Não capturamos campos de formulários nem senhas.
           </p>
+          <p>Para desativar a medição deste navegador, <a href="/?analytics=off">desativar contagem de visitas</a>. Para reativar, <a href="/?analytics=on">reativar contagem</a>. A opção vale neste navegador e não apaga registros anteriores.</p>
           <h2>Seus direitos</h2>
           <p>
             Você pode pedir para ver, corrigir, levar ou apagar seus dados a qualquer momento: WhatsApp {CONTATO.whatsappTexto} ou{" "}
