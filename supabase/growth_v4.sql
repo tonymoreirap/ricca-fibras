@@ -90,6 +90,7 @@ begin
  est as (select dia,sessao,min(primeiro) filter(where evento='pagina') v,min(primeiro) filter(where evento='clicou_teste') c,min(primeiro) filter(where evento='cadastro_1') a,min(primeiro) filter(where evento='cadastro_2') b,min(primeiro) filter(where evento='cadastro_3') f,min(primeiro) filter(where evento='email_confirmado') e,min(primeiro) filter(where evento='cadastro_ok') z from ev group by dia,sessao)
  select jsonb_build_object('ok',true,
  'online',(select count(distinct sessao) from interno.growth_eventos where ultimo>=now()-interval '5 minutes'),
+ 'alertas',jsonb_build_object('visitas_hoje',(select count(*) from public.visitas where empresa_id is null and dia=d),'visitas_ontem',(select count(*) from public.visitas where empresa_id is null and dia=d-1),'novos_hoje',(select count(*) from public.empresas where origem='cadastro' and criado_em >= (d::timestamp at time zone 'America/Fortaleza')),'primeiros_pagamentos',(select count(*) from (select empresa_id,min(pago_em) primeiro from public.cobrancas where status='paga' and estornada_em is null group by empresa_id) z where primeiro >= (d::timestamp at time zone 'America/Fortaleza'))),
  'sessoes',(select count(*) from ses),'paginas',(select coalesce(sum(paginas),0) from ses),
  'novos',(select count(distinct (dia,sessao)) from ev where evento='novo'),
  'retornos',(select count(distinct (dia,sessao)) from ev where evento='retorno'),
@@ -106,10 +107,10 @@ begin
    coalesce(c.sessoes,0) sessoes,coalesce(c.cadastros,0) cadastros,coalesce(a.confirmados,0) confirmados,coalesce(a.pagantes,0) pagantes,coalesce(a.receita,0) receita
    from (select c.origem,c.campanha,c.conteudo,count(*) sessoes,count(*) filter(where e.z is not null) cadastros from campanhas c join est e using(dia,sessao) group by 1,2,3) c
    full join (select a.origem,a.campanha,a.conteudo,count(*) confirmados,count(*) filter(where p.n>0) pagantes,sum(p.valor) receita
-      from interno.growth_aquisicao a cross join lateral (select count(*) n,coalesce(sum(valor),0) valor from public.cobrancas where empresa_id=a.empresa_id and status='paga') p
+      from interno.growth_aquisicao a cross join lateral (select count(*) n,coalesce(sum(valor),0) valor from public.cobrancas where empresa_id=a.empresa_id and status='paga' and estornada_em is null) p
       where a.criado >= (ini::timestamp at time zone 'America/Fortaleza') group by 1,2,3) a using(origem,campanha,conteudo)
    order by 4 desc limit 100) x),'[]'::jsonb),
- 'ativacao',(select jsonb_build_object('cadastros',count(*),'servicos',count(*) filter(where exists(select 1 from public.servicos_agenda s where s.empresa_id=e.id and s.visivel)),'agendamentos',count(*) filter(where exists(select 1 from public.agendamentos a where a.empresa_id=e.id and not coalesce(a.demo,false))),'pagantes',count(*) filter(where exists(select 1 from public.cobrancas c where c.empresa_id=e.id and c.status='paga'))) from public.empresas e where e.origem='cadastro' and e.criado_em >= (ini::timestamp at time zone 'America/Fortaleza')),
+ 'ativacao',(select jsonb_build_object('cadastros',count(*),'servicos',count(*) filter(where exists(select 1 from public.servicos_agenda s where s.empresa_id=e.id and s.visivel)),'agendamentos',count(*) filter(where exists(select 1 from public.agendamentos a where a.empresa_id=e.id and not coalesce(a.demo,false))),'pagantes',count(*) filter(where exists(select 1 from public.cobrancas c where c.empresa_id=e.id and c.status='paga' and estornada_em is null))) from public.empresas e where e.origem='cadastro' and e.criado_em >= (ini::timestamp at time zone 'America/Fortaleza')),
  'regioes',coalesce((select jsonb_agg(to_jsonb(x) order by saloes desc) from (select dados->>'uf' uf,dados->>'cidade' cidade,count(*) saloes from interno.comercial_perfil where criado_em >= (ini::timestamp at time zone 'America/Fortaleza') group by 1,2 order by 3 desc limit 50) x),'[]'::jsonb),
  'crm',coalesce((select jsonb_object_agg(lead,jsonb_build_object('etapa',etapa,'nota',nota,'retorno',retorno,'atualizado',atualizado)) from interno.growth_crm),'{}'::jsonb)
  ));
