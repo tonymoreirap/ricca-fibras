@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { rpc } from "../../lib/supabase";
 import { eventoComercial } from "../../lib/comercialEventos";
+import { growthSession } from "../../lib/growth";
 import PerfilCadastro, {PERFIL_INICIAL,perfilValido,useStatusComercial,VerificarContato} from "../../components/comercial/PerfilCadastro";
 import { PALETAS, variaveisPaleta } from "../../lib/paletas";
 import { iniciais } from "../../lib/empresa";
@@ -96,7 +97,9 @@ export default function CriarSalao({ planos, whatsapp }) {
     setErro("");
     setCampoErro("");
     try {
-      const r = await rpc("criar_salao", {
+      const sessaoGrowth = growthSession();
+      const r = await rpc(sessaoGrowth ? "criar_salao_growth" : "criar_salao", {
+        ...(sessaoGrowth ? { p_sessao: sessaoGrowth } : {}),
         p: { nome: nome.trim(), slug, dona_nome: dona.trim(), email: email.trim(), whatsapp: cel, senha, plano, paleta, perfil_comercial: perfil, aceite_termos: aceite, contato_autorizado: contatoAutorizado, prova_email: provaEmail },
       });
       if (!r.ok) {
