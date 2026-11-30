@@ -100,6 +100,46 @@ jobs:
       - name: Instalar a Vercel CLI (versão fixa)
         run: npm install --global "vercel@${VERCEL_CLI}"
 
+      - name: Preparar ajudantes da API da Vercel
+        run: |
+          # Promover e voltar NÃO usam a CLI (ela falhou com "User not found" ao resolver o escopo
+          # com o token do projeto). Usam a API REST com teamId explícito.
+          cat > "$RUNNER_TEMP/vapi.sh" <<'EOS'
+          API="${VERCEL_API:-https://api.vercel.com}"
+          RESP="${RUNNER_TEMP:-/tmp}/resp.json"
+          vapi() { # $1 método, $2 caminho (pode ter ?query) -> resposta em $RESP; falha se não for 2xx
+            local sep='?' code corpo=()
+            case "$2" in *\?*) sep='&' ;; esac
+            [ "$1" = "POST" ] && corpo=(-d '{}')
+            code=$(curl -sS -X "$1" -o "$RESP" -w '%{http_code}' \
+              -H "Authorization: Bearer $VERCEL_TOKEN" -H 'Content-Type: application/json' \
+              "${corpo[@]}" "$API$2${sep}teamId=$VERCEL_ORG_ID") || code=rede
+            echo "$1 $2 -> HTTP $code" >&2
+            case "$code" in 2??) return 0 ;; esac
+            echo "Resposta da Vercel: $(head -c 400 "$RESP")" >&2
+            case "$code" in
+              401|403) echo "::warning::Possível causa: token sem permissão neste escopo." >&2 ;;
+              404) echo "::warning::Possível causa: recurso não encontrado neste projeto/conta." >&2 ;;
+            esac
+            return 1
+          }
+          campo() { # lê um campo da última resposta ($RESP); vazio se não existir
+            RESP="$RESP" node -e 'try{const j=JSON.parse(require("fs").readFileSync(process.env.RESP,"utf8"));const v=j[process.argv[1]];console.log(v==null?"":v)}catch(e){console.log("")}' "$1"
+          }
+          alias_aponta_para() { # $1 domínio -> imprime o ID da versão ligada ao domínio (vazio se não souber)
+            if vapi GET "/v4/aliases/$1"; then campo deploymentId; else echo ""; fi
+          }
+          esperar_alias() { # $1 domínio, $2 ID esperado; confirma pela API (até ~4 min)
+            local i atual
+            for i in $(seq 1 "${TENTATIVAS:-24}"); do
+              atual=$(alias_aponta_para "$1")
+              [ "$atual" = "$2" ] && return 0
+              sleep "${ESPERA:-10}"
+            done
+            return 1
+          }
+          EOS
+
       - name: Anotar a versão que está no ar (ponto de volta)
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
@@ -164,19 +204,42 @@ jobs:
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
         run: |
+          . "$RUNNER_TEMP/vapi.sh"
           url=$(vercel deploy --prebuilt --prod --skip-domain --verify --token="$VERCEL_TOKEN" | grep -Eo 'https://[^ ]+' | tail -n1)
           if [ -z "$url" ]; then echo "::error::A Vercel não devolveu o endereço da versão."; exit 1; fi
-          echo "url=$url" >> "$GITHUB_OUTPUT"
-          echo "Versão nova (ainda fora do ar): $url" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Promover para produção
+          # Confere, pela API, quem é essa versão: ID, projeto e estado.
+          host=${url#https://}; host=${host%%/*}
+          vapi GET "/v13/deployments/$host" || { echo "::error::Não consegui consultar a versão nova."; exit 1; }
+          novo=$(campo id); projeto=$(campo projectId); estado=$(campo readyState)
+          if [ -z "$novo" ]; then echo "::error::A API não devolveu o ID da versão nova."; exit 1; fi
+          if [ "$projeto" != "$PROJETO_ESPERADO" ]; then
+            echo "::error::A versão nova pertence a outro projeto ($projeto). Cancelado."; exit 1
+          fi
+          if [ "$estado" != "READY" ]; then echo "::error::A versão nova não está pronta (estado: $estado)."; exit 1; fi
+          if [ "$novo" = "$ANTERIOR" ]; then echo "::error::A versão nova é igual à que está no ar; algo está errado."; exit 1; fi
+
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "novo=$novo" >> "$GITHUB_OUTPUT"
+          echo "NOVO=$novo" >> "$GITHUB_ENV"
+          echo "Versão nova (ainda fora do ar): $url ($novo)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Promover para produção (API da Vercel)
         id: promover
         if: env.PROMOVER == 'true'
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
-        run: vercel promote "${{ steps.subir.outputs.url }}" --yes --token="$VERCEL_TOKEN"
+        run: |
+          . "$RUNNER_TEMP/vapi.sh"
+          vapi POST "/v10/projects/$PROJETO_ESPERADO/promote/$NOVO" || { echo "::error::A Vercel recusou o pedido de promoção."; exit 1; }
+          # Só vale se a API confirmar que o domínio passou a apontar para a versão nova.
+          if ! esperar_alias tonsdellas.com.br "$NOVO"; then
+            echo "::error::O domínio tonsdellas.com.br não passou para a versão nova."
+            vapi GET "/v1/projects/$PROJETO_ESPERADO/promote/aliases?failedOnly=true" || true
+            exit 1
+          fi
+          echo "Promovido: tonsdellas.com.br -> $NOVO (confirmado pela API)" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Testar o site de verdade
         id: teste
@@ -193,13 +256,25 @@ jobs:
             echo "$site OK" >> "$GITHUB_STEP_SUMMARY"
           done
 
-      - name: Voltar para a versão anterior (se o teste falhou)
-        if: failure() && (steps.promover.conclusion == 'failure' || steps.teste.conclusion == 'failure')
+      - name: Voltar para a versão anterior (só se o site realmente mudou)
+        if: failure() && steps.promover.conclusion != 'skipped'
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
         run: |
-          echo "::warning::Teste falhou. Voltando para $ANTERIOR."
-          vercel rollback "$ANTERIOR" --yes --token="$VERCEL_TOKEN"
-          echo "Rollback feito para $ANTERIOR" >> "$GITHUB_STEP_SUMMARY"
+          . "$RUNNER_TEMP/vapi.sh"
+          atual=$(alias_aponta_para tonsdellas.com.br)
+          if [ "$atual" = "$ANTERIOR" ]; then
+            echo "A produção não mudou (ainda é $ANTERIOR). Rollback desnecessário." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if [ -z "$atual" ]; then
+            echo "::warning::Não consegui confirmar qual versão está no ar; por segurança, volto para $ANTERIOR."
+          else
+            echo "::warning::O site está em $atual. Voltando para $ANTERIOR."
+          fi
+          vapi POST "/v1/projects/$PROJETO_ESPERADO/rollback/$ANTERIOR" || { echo "::error::A Vercel recusou o rollback. Volte manualmente no painel da Vercel para $ANTERIOR."; exit 1; }
+          if ! esperar_alias tonsdellas.com.br "$ANTERIOR"; then
+            echo "::error::O rollback não foi confirmado. Confira o painel da Vercel."; exit 1
+          fi
+          echo "Rollback feito e confirmado: tonsdellas.com.br -> $ANTERIOR" >> "$GITHUB_STEP_SUMMARY"
