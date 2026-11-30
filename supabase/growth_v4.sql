@@ -45,9 +45,9 @@ begin
 end $$;
 create or replace function public.master_growth(p_token text,p_dias int default 30) returns jsonb
 language plpgsql stable security definer set search_path='' as $$
-declare d date:=(now() at time zone 'America/Fortaleza')::date; n int:=greatest(1,least(coalesce(p_dias,30),30)); ini date;
+declare d date:=(now() at time zone 'America/Fortaleza')::date; v_dias int:=greatest(1,least(coalesce(p_dias,30),30)); ini date;
 begin
- perform interno.so_master(p_token); ini:=d-n+1;
+ perform interno.so_master(p_token); ini:=d-v_dias+1;
  return (with ev as (select * from interno.growth_eventos where dia between ini and d),
  ses as (select dia,sessao,min(primeiro) inicio,max(ultimo) fim,count(*) filter(where evento='pagina') paginas from ev group by dia,sessao),
  campanhas as (select distinct on(dia,sessao) dia,sessao,origem,campanha,conteudo from ev order by dia,sessao,primeiro),
@@ -61,7 +61,7 @@ begin
  'horas',coalesce((select jsonb_agg(jsonb_build_object('hora',g,'visitas',(select count(*) from public.visitas where empresa_id is null and dia between ini and d and extract(hour from primeiro_em at time zone 'America/Fortaleza')=g)) order by g) from generate_series(0,23) g),'[]'::jsonb),
  'rotas',coalesce((select jsonb_agg(jsonb_build_object('label',pagina,'n',n) order by n desc) from (select pagina,count(*) n from ev where evento='pagina' group by pagina) x),'[]'::jsonb),
  'cliques',coalesce((select jsonb_agg(jsonb_build_object('label',evento,'n',n) order by n desc) from (select evento,count(distinct (dia,sessao)) n from ev where evento like 'clicou_%' group by evento) x),'[]'::jsonb),
- 'funil',(select jsonb_build_object('visitou',count(*) filter(where v is not null),'clicou',count(*) filter(where c>=v),'iniciou',count(*) filter(where a>=v),'etapa2',count(*) filter(where b>=a and a>=v),'etapa3',count(*) filter(where f>=b and b>=a and a>=v),'email',count(*) filter(where e>=f and f>=b and b>=a and a>=v),'concluiu',count(*) filter(where z>=f and f>=b and b>=a and a>=v)) from est),
+ 'funil',(select jsonb_build_object('visitou',count(*) filter(where v is not null),'clicou',count(*) filter(where c>=v),'iniciou',count(*) filter(where a is not null and v is not null),'etapa2',count(*) filter(where b>=a and a is not null and v is not null),'etapa3',count(*) filter(where f>=b and b>=a and a is not null and v is not null),'email',count(*) filter(where e>=f and f>=b and b>=a and a is not null and v is not null),'concluiu',count(*) filter(where z>=f and f>=b and b>=a and a is not null and v is not null)) from est),
  'campanhas',coalesce((select jsonb_agg(to_jsonb(x) order by sessoes desc) from (select c.origem,c.campanha,c.conteudo,count(*) sessoes,count(*) filter(where e.z is not null) cadastros from campanhas c join est e using(dia,sessao) group by 1,2,3 order by 4 desc limit 100) x),'[]'::jsonb),
  'regioes',coalesce((select jsonb_agg(to_jsonb(x) order by saloes desc) from (select dados->>'uf' uf,dados->>'cidade' cidade,count(*) saloes from interno.comercial_perfil where criado_em >= (ini::timestamp at time zone 'America/Fortaleza') group by 1,2 order by 3 desc limit 50) x),'[]'::jsonb),
  'crm',coalesce((select jsonb_object_agg(lead,jsonb_build_object('etapa',etapa,'nota',nota,'retorno',retorno,'atualizado',atualizado)) from interno.growth_crm),'{}'::jsonb)
