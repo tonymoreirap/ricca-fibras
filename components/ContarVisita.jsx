@@ -3,12 +3,23 @@
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { rpc } from "../lib/supabase";
+import { eventoComercial } from "../lib/comercialEventos";
 
 // Conta a visita (sem cookies). Painéis internos não entram na conta.
 const INTERNAS = /^\/(admin|master|equipe|api)(\/|$)/;
 
 export default function ContarVisita() {
   const caminho = usePathname();
+  useEffect(() => {
+    if (!caminho || INTERNAS.test(caminho)) return;
+    eventoComercial("visitou");
+    const click = (e) => {
+      const a = e.target instanceof Element ? e.target.closest("a[href]") : null;
+      if (a) { try { const u = new URL(a.href); if (u.origin === location.origin && u.pathname === "/criar") eventoComercial("clicou_teste"); } catch {} }
+    };
+    document.addEventListener("click", click);
+    return () => document.removeEventListener("click", click);
+  }, [caminho]);
   useEffect(() => {
     if (!caminho || INTERNAS.test(caminho)) return;
     try {

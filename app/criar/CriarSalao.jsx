@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { rpc } from "../../lib/supabase";
+import { eventoComercial } from "../../lib/comercialEventos";
+import PerfilCadastro, {PERFIL_INICIAL,perfilValido,useStatusComercial,VerificarContato} from "../../components/comercial/PerfilCadastro";
 import { PALETAS, variaveisPaleta } from "../../lib/paletas";
 import { iniciais } from "../../lib/empresa";
 import { precoPlano, linkVendas } from "../../lib/planos";
@@ -34,6 +36,11 @@ const ETAPA_DO_CAMPO = { nome: 1, slug: 1, dona_nome: 3, email: 3, whatsapp: 3, 
 
 export default function CriarSalao({ planos, whatsapp }) {
   const [etapa, setEtapa] = useState(1);
+  const [perfil,setPerfil]=useState({...PERFIL_INICIAL});
+  const [provaEmail,setProvaEmail]=useState("");
+  const [contatoAutorizado,setContatoAutorizado]=useState(false);
+  const statusComercial=useStatusComercial();
+  useEffect(() => { eventoComercial(`cadastro_${etapa}`); }, [etapa]);
   const [nome, setNome] = useState("");
   const [slug, setSlug] = useState("");
   const [slugMexido, setSlugMexido] = useState(false);
@@ -72,10 +79,10 @@ export default function CriarSalao({ planos, whatsapp }) {
   }, [slug]);
 
   const estilo = useMemo(() => variaveisPaleta(paleta), [paleta]);
-  const etapa1 = nome.trim().length >= 2 && disp?.livre === true;
+  const etapa1 = nome.trim().length >= 2 && disp?.livre === true && perfilValido(perfil);
   const emailOk = /^\S+@\S+\.\S+$/.test(email.trim());
   const celOk = cel.replace(/\D/g, "").length >= 10;
-  const etapa3 = dona.trim().length >= 2 && emailOk && celOk && senha.length >= 8 && aceite;
+  const etapa3 = dona.trim().length >= 2 && emailOk && celOk && senha.length >= 8 && aceite && statusComercial?.ok && (!statusComercial?.obrigatorio || provaEmail);
 
   function irPara(n) {
     setErro("");
@@ -90,7 +97,7 @@ export default function CriarSalao({ planos, whatsapp }) {
     setCampoErro("");
     try {
       const r = await rpc("criar_salao", {
-        p: { nome: nome.trim(), slug, dona_nome: dona.trim(), email: email.trim(), whatsapp: cel, senha, plano, paleta },
+        p: { nome: nome.trim(), slug, dona_nome: dona.trim(), email: email.trim(), whatsapp: cel, senha, plano, paleta, perfil_comercial: perfil, aceite_termos: aceite, contato_autorizado: contatoAutorizado, prova_email: provaEmail },
       });
       if (!r.ok) {
         setErro(r.erro + (r.outro_endereco ? ` (${r.outro_endereco})` : ""));
@@ -100,6 +107,7 @@ export default function CriarSalao({ planos, whatsapp }) {
         setEnviando(false);
         return;
       }
+      eventoComercial("cadastro_ok");
       setPronto(r);
       window.scrollTo({ top: 0 });
       setTimeout(() => {
@@ -200,6 +208,7 @@ export default function CriarSalao({ planos, whatsapp }) {
             </p>
           </div>
 
+          <PerfilCadastro perfil={perfil} aoMudar={setPerfil} />
           <h2 className="cs-rotulo">Cores do app</h2>
           <div className="ms-paletas" role="radiogroup" aria-label="Cores do app">
             {Object.entries(PALETAS).map(([k, p]) => {
@@ -260,9 +269,12 @@ export default function CriarSalao({ planos, whatsapp }) {
             <label htmlFor="cs-dona">Seu nome</label>
             <input id="cs-dona" value={dona} maxLength={80} onChange={(e) => setDona(e.target.value)} autoComplete="name" placeholder="Como as clientes te chamam" aria-invalid={campoErro === "dona_nome"} />
             <label htmlFor="cs-email">E-mail</label>
-            <input id="cs-email" type="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="seu@email.com" aria-invalid={campoErro === "email"} />
+            <input id="cs-email" type="email" inputMode="email" value={email} onChange={(e) => {setProvaEmail("");setEmail(e.target.value);}} autoComplete="email" placeholder="seu@email.com" aria-invalid={campoErro === "email"} />
             <label htmlFor="cs-cel">WhatsApp do salão</label>
             <input id="cs-cel" inputMode="tel" value={cel} onChange={(e) => setCel(mascaraCel(e.target.value))} autoComplete="tel-national" placeholder="(85) 99999-9999" aria-invalid={campoErro === "whatsapp"} />
+            {statusComercial?.email && emailOk && <VerificarContato key={email.trim().toLowerCase()} destino={email.trim().toLowerCase()} prova={provaEmail} aoProvar={setProvaEmail} disponivel={statusComercial.email} />}
+            {statusComercial?.obrigatorio && <p className="cs-nota">Confirme seu e-mail para liberar o cadastro. O WhatsApp é apenas um contato informado.</p>}
+            {!statusComercial?.ok && <p className="cs-nota" role="status">Aguardando serviço de cadastro. Se persistir, recarregue a página.</p>}
             <label htmlFor="cs-senha">Crie uma senha</label>
             <CampoSenha id="cs-senha" valor={senha} aoMudar={setSenha} nova placeholder="Pelo menos 8 caracteres" />
             <label className="marcar">
@@ -272,6 +284,7 @@ export default function CriarSalao({ planos, whatsapp }) {
                 <a href="/privacidade" target="_blank" rel="noopener">política de privacidade</a>
               </span>
             </label>
+            <label className="marcar"><input type="checkbox" checked={contatoAutorizado} onChange={e=>setContatoAutorizado(e.target.checked)} /><span>Autorizo contato comercial do Tons Dellas (opcional).</span></label>
             {erro && <p className="erro" role="alert">{erro}</p>}
             <div className="acao-rodape cs-rodape-duplo">
               <button type="button" className="botao-linha" onClick={() => irPara(2)}>Voltar</button>

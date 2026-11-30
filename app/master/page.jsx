@@ -598,6 +598,9 @@ export default function Master() {
 
       <main className="tela">
         <MasterGeral token={token} versao={versao} aoAcao={acao} />
+        <Link href="/master/inteligencia-comercial" className="emp-precos vidro imp-atalho">
+          <span className="emp-precos-topo"><span><strong>Inteligência Comercial</strong><small>Visitas, oportunidades, funil e campanhas</small></span><span aria-hidden="true">›</span></span>
+        </Link>
         <h2 className="mg-titulo">Configurações</h2>
         <PlanosPrecos token={token} dados={planos} aoSalvo={(r) => { setPlanos(r); setAviso("Preços salvos."); }} />
         <Cobranca token={token} aoAviso={setAviso} />
