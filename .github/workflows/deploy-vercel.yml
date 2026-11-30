@@ -2,16 +2,18 @@
 #
 # Etapas, na ordem:
 #   1. validar   -> build de teste. Roda também em Pull Request e NÃO recebe nenhum Secret.
-#   2. publicar  -> SÓ MANUAL por enquanto (Actions > Run workflow). Confere o destino, sobe a versão SEM trocar o site,
+#   2. publicar  -> a cada push no main (ou manual em Actions > Run workflow). Confere o destino, sobe a versão SEM trocar o site,
 #                   testa essa versão, só então promove, testa o site de verdade e,
 #                   se algo falhar, volta sozinho para a versão anterior.
 #
 # Os Secrets só existem dentro do job "publicar" (ambiente "producao").
 name: Deploy Tons Dellas
 
-# Fase de testes: o push no main NÃO publica. Para ativar a publicação automática,
-# basta acrescentar de volta o gatilho "push" (ver o comentário em PROMOVER, abaixo).
+# Publicação automática ATIVA: cada push no main publica (depois de validar e testar).
+# Na execução manual, "Promover" continua desmarcado por padrão (só sobe e testa).
 on:
+  push:
+    branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -67,9 +69,8 @@ jobs:
       # Trava: só publica no projeto definitivo.
       ORG_ESPERADA: team_iRCuYoVIWPLNrQmFl3qiOhip
       PROJETO_ESPERADO: prj_EHbnomcRs5MMIlIAxouy5dtZpPbE
-      # Hoje só a execução manual com "Promover" marcado troca o site.
-      # Ao ativar o gatilho push, usar: github.event_name == 'push' || inputs.promover
-      PROMOVER: ${{ inputs.promover }}
+      # Push no main promove; na execução manual só promove se "Promover" estiver marcado.
+      PROMOVER: ${{ github.event_name == 'push' || inputs.promover }}
     steps:
       - name: Conferir o destino
         env:
