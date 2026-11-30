@@ -49,6 +49,7 @@ export function Rodape() {
           <Link href="/contato">Contato</Link>
           <Link href="/termos">Termos de uso</Link>
           <Link href="/privacidade">Privacidade</Link>
+          <a href="https://ricafibras.tonsdellas.com.br/master">Acesso Master</a>
         </nav>
         <div>
           <h2>Fale com a gente</h2>
