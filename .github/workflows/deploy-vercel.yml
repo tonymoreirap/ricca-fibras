@@ -129,11 +129,41 @@ jobs:
           alias_aponta_para() { # $1 domínio -> imprime o ID da versão ligada ao domínio (vazio se não souber)
             if vapi GET "/v4/aliases/$1"; then campo deploymentId; else echo ""; fi
           }
-          esperar_alias() { # $1 domínio, $2 ID esperado; confirma pela API (até ~4 min)
-            local i atual
+          # Os três endereços do Tons Dellas: o principal, o www e o curinga dos salões.
+          DOMINIOS=("tonsdellas.com.br" "www.tonsdellas.com.br" "*.tonsdellas.com.br")
+          alias_info() { # $1 domínio -> "ID_da_versão ID_do_projeto" (vazios se não souber)
+            local d=${1//\*/%2A} i p
+            if vapi GET "/v4/aliases/$d"; then i=$(campo deploymentId); p=$(campo projectId); echo "$i $p"; else echo " "; fi
+          }
+          todos_em() { # $1 ID esperado; mostra os 3 e só devolve 0 se TODOS apontam para ele, no projeto certo
+            local falhou=0 d info id proj
+            for d in "${DOMINIOS[@]}"; do
+              info=$(alias_info "$d"); id=${info%% *}; proj=${info##* }
+              echo "  $d -> ${id:-?}" >&2
+              if [ "$id" != "$1" ] || [ "$proj" != "$PROJETO_ESPERADO" ]; then falhou=1; fi
+            done
+            return $falhou
+          }
+          esperar_todos() { # $1 ID esperado; confirma pela API os 3 aliases (até ~4 min)
+            local i
             for i in $(seq 1 "${TENTATIVAS:-24}"); do
-              atual=$(alias_aponta_para "$1")
-              [ "$atual" = "$2" ] && return 0
+              todos_em "$1" && return 0
+              sleep "${ESPERA:-10}"
+            done
+            return 1
+          }
+          promocao_estado() { # imprime "pendentes falhas" da última promoção ("? ?" se a API não permitir ler)
+            if vapi GET "/v1/projects/$PROJETO_ESPERADO/promote/aliases?limit=100"; then
+              RESP="$RESP" node -e 'try{const j=JSON.parse(require("fs").readFileSync(process.env.RESP,"utf8"));const a=Array.isArray(j.aliases)?j.aliases:null;if(!a){console.log("? ?");process.exit()}let p=0,f=0;for(const x of a){const s=String(x.status||"").toLowerCase();if(s==="pending")p++;else if(s==="failed")f++}console.log(p+" "+f)}catch(e){console.log("? ?")}'
+            else echo "? ?"; fi
+          }
+          aguardar_promocao() { # espera a operação de promoção terminar; 0 = terminou (ou não dá para ler), 1 = ainda pendente
+            local i p f
+            for i in $(seq 1 "${TENTATIVAS:-24}"); do
+              read -r p f <<<"$(promocao_estado)"
+              if [ "$p" = "?" ]; then echo "::warning::A API não detalhou o estado da promoção; confio na checagem dos 3 aliases." >&2; return 0; fi
+              [ "$p" = "0" ] && return 0
+              echo "Promoção ainda com $p alias(es) pendente(s)..." >&2
               sleep "${ESPERA:-10}"
             done
             return 1
@@ -145,48 +175,21 @@ jobs:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
         run: |
+          . "$RUNNER_TEMP/vapi.sh"
           # Pergunta à API oficial da Vercel qual versão está ligada ao domínio hoje.
-          # Nada de ID fixo: o resultado muda a cada publicação. Erros aparecem no log (o token nunca é impresso).
-          consulta() { # $1 = caminho da API ; grava a resposta em /tmp/resp.json
-            local code
-            code=$(curl -sS -o /tmp/resp.json -w '%{http_code}' \
-              -H "Authorization: Bearer $VERCEL_TOKEN" \
-              "https://api.vercel.com$1?teamId=$VERCEL_ORG_ID") || code="falha-de-rede"
-            echo "GET $1 -> HTTP $code"
-            if [ "$code" != "200" ]; then
-              echo "Resposta da Vercel: $(head -c 400 /tmp/resp.json)"
-              case "$code" in
-                401|403) echo "::warning::Possível causa: token sem permissão neste escopo." ;;
-                404)     echo "::warning::Possível causa: a Vercel não resolveu o domínio nesta conta/projeto." ;;
-              esac
-              return 1
-            fi
-          }
-          extrair() { # $1 = campo do ID da versão
-            node -e 'const j=JSON.parse(require("fs").readFileSync("/tmp/resp.json","utf8"));console.log((j[process.argv[1]]||"")+" "+(j.projectId||""))' "$1"
-          }
-
-          dominio=tonsdellas.com.br
-          par=""
-          if consulta "/v4/aliases/$dominio"; then
-            par=$(extrair deploymentId)
-          elif consulta "/v13/deployments/$dominio"; then
-            par=$(extrair id)
-          fi
-
-          atual=${par%% *}
-          projeto=${par##* }
+          # Os três endereços precisam apontar para a MESMA versão, do projeto tonsdellas.
+          info=$(alias_info tonsdellas.com.br); atual=${info%% *}
           if [ -z "$atual" ]; then
             echo "::error::Não consegui identificar a versão que está no ar; sem ponto de volta, não publico."
             exit 1
           fi
-          if [ "$projeto" != "$PROJETO_ESPERADO" ]; then
-            echo "::error::A versão do domínio pertence a outro projeto ($projeto). Publicação cancelada."
+          echo "Conferindo os 3 endereços antes de publicar:"
+          if ! todos_em "$atual"; then
+            echo "::error::Os 3 endereços não apontam hoje para a mesma versão do projeto tonsdellas. Publicação cancelada."
             exit 1
           fi
           echo "ANTERIOR=$atual" >> "$GITHUB_ENV"
-          echo "Versão atual em produção: $atual (projeto tonsdellas confirmado)" >> "$GITHUB_STEP_SUMMARY"
-          echo "Versão atual em produção: $atual"
+          echo "Versão atual em produção: $atual (3 endereços confirmados, projeto tonsdellas)" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Montar a versão de produção
         env:
@@ -233,13 +236,17 @@ jobs:
         run: |
           . "$RUNNER_TEMP/vapi.sh"
           vapi POST "/v10/projects/$PROJETO_ESPERADO/promote/$NOVO" || { echo "::error::A Vercel recusou o pedido de promoção."; exit 1; }
-          # Só vale se a API confirmar que o domínio passou a apontar para a versão nova.
-          if ! esperar_alias tonsdellas.com.br "$NOVO"; then
-            echo "::error::O domínio tonsdellas.com.br não passou para a versão nova."
-            vapi GET "/v1/projects/$PROJETO_ESPERADO/promote/aliases?failedOnly=true" || true
+          # A operação precisa terminar, e os 3 endereços precisam apontar para a versão nova.
+          aguardar_promocao || { echo "::error::A promoção não terminou a tempo."; exit 1; }
+          read -r pend falhas <<<"$(promocao_estado)"
+          if [ "$falhas" != "?" ] && [ "$falhas" != "0" ]; then
+            echo "::error::A Vercel informou $falhas alias(es) com falha na promoção."; exit 1
+          fi
+          if ! esperar_todos "$NOVO"; then
+            echo "::error::Os 3 endereços não passaram todos para a versão nova (atualização parcial ou lenta)."
             exit 1
           fi
-          echo "Promovido: tonsdellas.com.br -> $NOVO (confirmado pela API)" >> "$GITHUB_STEP_SUMMARY"
+          echo "Promovido: os 3 endereços -> $NOVO (confirmado pela API)" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Testar o site de verdade
         id: teste
@@ -256,25 +263,27 @@ jobs:
             echo "$site OK" >> "$GITHUB_STEP_SUMMARY"
           done
 
-      - name: Voltar para a versão anterior (só se o site realmente mudou)
+      - name: Voltar para a versão anterior (só se os endereços realmente mudaram)
         if: failure() && steps.promover.conclusion != 'skipped'
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
         run: |
           . "$RUNNER_TEMP/vapi.sh"
-          atual=$(alias_aponta_para tonsdellas.com.br)
-          if [ "$atual" = "$ANTERIOR" ]; then
-            echo "A produção não mudou (ainda é $ANTERIOR). Rollback desnecessário." | tee -a "$GITHUB_STEP_SUMMARY"
-            exit 0
+          # 1) A promoção precisa ter terminado; senão ela ainda pode mudar endereços depois.
+          if aguardar_promocao; then terminou=1; else terminou=0; echo "::warning::A promoção ainda não terminou."; fi
+          # 2) Os 3 endereços precisam estar na versão anterior, e continuar assim numa segunda olhada.
+          echo "Conferindo os 3 endereços:"
+          if [ "$terminou" = "1" ] && todos_em "$ANTERIOR"; then
+            sleep "${ESPERA:-10}"
+            if todos_em "$ANTERIOR"; then
+              echo "Os 3 endereços continuam em $ANTERIOR e a promoção terminou. Rollback desnecessário." | tee -a "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
           fi
-          if [ -z "$atual" ]; then
-            echo "::warning::Não consegui confirmar qual versão está no ar; por segurança, volto para $ANTERIOR."
-          else
-            echo "::warning::O site está em $atual. Voltando para $ANTERIOR."
-          fi
+          echo "::warning::Algum endereço mudou (ou não deu para confirmar). Voltando todos para $ANTERIOR."
           vapi POST "/v1/projects/$PROJETO_ESPERADO/rollback/$ANTERIOR" || { echo "::error::A Vercel recusou o rollback. Volte manualmente no painel da Vercel para $ANTERIOR."; exit 1; }
-          if ! esperar_alias tonsdellas.com.br "$ANTERIOR"; then
-            echo "::error::O rollback não foi confirmado. Confira o painel da Vercel."; exit 1
+          if ! esperar_todos "$ANTERIOR"; then
+            echo "::error::O rollback não foi confirmado nos 3 endereços. Confira o painel da Vercel."; exit 1
           fi
-          echo "Rollback feito e confirmado: tonsdellas.com.br -> $ANTERIOR" >> "$GITHUB_STEP_SUMMARY"
+          echo "Rollback feito e confirmado nos 3 endereços -> $ANTERIOR" >> "$GITHUB_STEP_SUMMARY"
