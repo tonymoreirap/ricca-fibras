@@ -55,7 +55,7 @@ end $$;
 -- Keep the existing signup RPC and all its protections intact.
 -- Only this optional wrapper stores a successful acquisition from a real tracked session.
 create or replace function public.criar_salao_growth(p jsonb,p_sessao uuid default null) returns jsonb
-language plpgsql security definer set search_path='' as $
+language plpgsql security definer set search_path='' as $$
 declare r jsonb; eid uuid; sal text; d date:=(now() at time zone 'America/Fortaleza')::date; k text; rede text; h jsonb; a interno.growth_eventos;
 begin
  r:=public.criar_salao(p);
@@ -76,7 +76,7 @@ begin
   end;
  end if;
  return r;
-end $;
+end $$;
 revoke all on function public.criar_salao_growth(jsonb,uuid) from public,anon,authenticated,app_dono,service_role;
 grant execute on function public.criar_salao_growth(jsonb,uuid) to anon,authenticated;
 create or replace function public.master_growth(p_token text,p_dias int default 30) returns jsonb
