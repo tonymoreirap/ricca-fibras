@@ -2,16 +2,16 @@
 #
 # Etapas, na ordem:
 #   1. validar   -> build de teste. Roda também em Pull Request e NÃO recebe nenhum Secret.
-#   2. publicar  -> só no main (ou manual). Confere o destino, sobe a versão SEM trocar o site,
+#   2. publicar  -> SÓ MANUAL por enquanto (Actions > Run workflow). Confere o destino, sobe a versão SEM trocar o site,
 #                   testa essa versão, só então promove, testa o site de verdade e,
 #                   se algo falhar, volta sozinho para a versão anterior.
 #
 # Os Secrets só existem dentro do job "publicar" (ambiente "producao").
 name: Deploy Tons Dellas
 
+# Fase de testes: o push no main NÃO publica. Para ativar a publicação automática,
+# basta acrescentar de volta o gatilho "push" (ver o comentário em PROMOVER, abaixo).
 on:
-  push:
-    branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -23,6 +23,11 @@ on:
 
 permissions:
   contents: read
+
+# Bash com pipefail em todos os passos: se a Vercel CLI falhar dentro de um pipe, o passo falha.
+defaults:
+  run:
+    shell: bash
 
 # Uma publicação por vez. A seguinte espera; nunca cancela uma que já está publicando.
 concurrency:
@@ -62,7 +67,9 @@ jobs:
       # Trava: só publica no projeto definitivo.
       ORG_ESPERADA: team_iRCuYoVIWPLNrQmFl3qiOhip
       PROJETO_ESPERADO: prj_EHbnomcRs5MMIlIAxouy5dtZpPbE
-      PROMOVER: ${{ github.event_name == 'push' || inputs.promover }}
+      # Hoje só a execução manual com "Promover" marcado troca o site.
+      # Ao ativar o gatilho push, usar: github.event_name == 'push' || inputs.promover
+      PROMOVER: ${{ inputs.promover }}
     steps:
       - name: Conferir o destino
         env:
@@ -124,7 +131,8 @@ jobs:
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
         run: |
-          url=$(vercel deploy --prebuilt --prod --skip-domain --verify --token="$VERCEL_TOKEN" | tail -n1)
+          url=$(vercel deploy --prebuilt --prod --skip-domain --verify --token="$VERCEL_TOKEN" | grep -Eo 'https://[^ ]+' | tail -n1)
+          if [ -z "$url" ]; then echo "::error::A Vercel não devolveu o endereço da versão."; exit 1; fi
           echo "url=$url" >> "$GITHUB_OUTPUT"
           echo "Versão nova (ainda fora do ar): $url" >> "$GITHUB_STEP_SUMMARY"
 
