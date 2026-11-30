@@ -44,8 +44,9 @@ export default function EntrarEquipe() {
 
   useEffect(() => {
     if (window.location.hash.includes("passe=")) return;
-    if (lerSessao("admin")?.token) return router.replace("/admin");
     const q = new URLSearchParams(window.location.search);
+    const atual = lerSessao("admin");
+    if (atual?.token) return router.replace(atual.papel === "master" && q.get("destino") === "master" ? "/master" : "/admin");
     if (q.get("primeiro") === "1") setModo("primeiro");
     if (q.get("email")) setEmail(q.get("email"));
   }, [router]);
@@ -78,7 +79,7 @@ export default function EntrarEquipe() {
         return;
       }
       salvarSessao("admin", { token: r.token, nome: r.nome, papel: r.papel });
-      router.replace("/admin");
+      router.replace(r.papel === "master" && new URLSearchParams(window.location.search).get("destino") === "master" ? "/master" : "/admin");
     } catch {
       setErro("Não foi possível conectar. Verifique a internet e tente de novo.");
       setEnviando(false);

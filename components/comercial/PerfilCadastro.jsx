@@ -1,6 +1,7 @@
 "use client";
 import {useEffect,useState} from 'react';
 import {rpc} from '../../lib/supabase';
+import {growth} from '../../lib/growth';
 import s from './perfil.module.css';
 const UFS='AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' ');
 export const PERFIL_INICIAL={segmento:'',uf:'',cidade:'',porte:'',instagram:'',origem:'',sistema:'',dificuldade:''};
@@ -22,7 +23,7 @@ export function VerificarContato({destino,prova,aoProvar,disponivel}){
  useEffect(()=>{setId('');setCodigo('');setErro('');setAte(0);aoProvar('')},[destino]); // invalidate on contact change
  useEffect(()=>{if(!ate)return;setAgora(Date.now());const t=setInterval(()=>setAgora(Date.now()),1000);return()=>clearInterval(t)},[ate]);
  async function enviar(){setBusy(true);setErro('');try{const r=await rpc('comercial_enviar_codigo',{p_canal:'email',p_destino:destino});if(!r?.ok)throw new Error(r?.erro||'Envio indisponível.');setId(r.id);setCodigo('');aoProvar('');setAte(Date.now()+60000)}catch(e){setErro(e.message)}finally{setBusy(false)}}
- async function confirmar(){setBusy(true);setErro('');try{const r=await rpc('comercial_confirmar_codigo',{p_id:id,p_canal:'email',p_destino:destino,p_codigo:codigo});if(!r?.ok)throw new Error(r?.erro||'Código inválido.');aoProvar(r.id);setCodigo('')}catch(e){setErro(e.message)}finally{setBusy(false)}}
+ async function confirmar(){setBusy(true);setErro('');try{const r=await rpc('comercial_confirmar_codigo',{p_id:id,p_canal:'email',p_destino:destino,p_codigo:codigo});if(!r?.ok)throw new Error(r?.erro||'Código inválido.');aoProvar(r.id);growth('email_confirmado');setCodigo('')}catch(e){setErro(e.message)}finally{setBusy(false)}}
  if(!disponivel)return <p className={s.note}>Canal {label} ainda indisponível.</p>;
  return <div className={s.verify}><strong>{prova?'✓ ':''}Confirmar {label}</strong>{prova?<><p role="status">E-mail confirmado nesta sessão. Finalize o cadastro em até 15 minutos.</p><button type="button" className="botao-linha" onClick={()=>{aoProvar('');setId('');setCodigo('')}}>Verificar novamente</button></>:<><button type="button" className="botao-linha" disabled={busy||!destino||ate>agora} onClick={enviar}>{busy?'Aguarde…':ate>agora?`Reenviar em ${Math.ceil((ate-agora)/1000)}s`:id?'Reenviar código':'Enviar código de segurança'}</button>{id&&<><label>Código de 6 dígitos<input inputMode="numeric" autoComplete="one-time-code" value={codigo} maxLength={6} onChange={e=>setCodigo(e.target.value.replace(/\D/g,''))}/></label><button type="button" className="botao-ouro" disabled={busy||codigo.length!==6} onClick={confirmar}>Confirmar código</button></>}</>}{erro&&<p role="alert" className={s.error}>{erro}</p>}</div>
 }
