@@ -104,16 +104,49 @@ jobs:
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
         run: |
-          atual=$(vercel inspect tonsdellas.com.br --json --token="$VERCEL_TOKEN" 2>/dev/null \
-            | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const j=JSON.parse(s);console.log(j.id||"")}catch(e){console.log("")}})')
+          # Pergunta à API oficial da Vercel qual versão está ligada ao domínio hoje.
+          # Nada de ID fixo: o resultado muda a cada publicação. Erros aparecem no log (o token nunca é impresso).
+          consulta() { # $1 = caminho da API ; grava a resposta em /tmp/resp.json
+            local code
+            code=$(curl -sS -o /tmp/resp.json -w '%{http_code}' \
+              -H "Authorization: Bearer $VERCEL_TOKEN" \
+              "https://api.vercel.com$1?teamId=$VERCEL_ORG_ID") || code="falha-de-rede"
+            echo "GET $1 -> HTTP $code"
+            if [ "$code" != "200" ]; then
+              echo "Resposta da Vercel: $(head -c 400 /tmp/resp.json)"
+              case "$code" in
+                401|403) echo "::warning::Possível causa: token sem permissão neste escopo." ;;
+                404)     echo "::warning::Possível causa: a Vercel não resolveu o domínio nesta conta/projeto." ;;
+              esac
+              return 1
+            fi
+          }
+          extrair() { # $1 = campo do ID da versão
+            node -e 'const j=JSON.parse(require("fs").readFileSync("/tmp/resp.json","utf8"));console.log((j[process.argv[1]]||"")+" "+(j.projectId||""))' "$1"
+          }
+
+          dominio=tonsdellas.com.br
+          par=""
+          if consulta "/v4/aliases/$dominio"; then
+            par=$(extrair deploymentId)
+          elif consulta "/v13/deployments/$dominio"; then
+            par=$(extrair id)
+          fi
+
+          atual=${par%% *}
+          projeto=${par##* }
           if [ -z "$atual" ]; then
-            echo "::error::Não consegui identificar a versão atual em produção; sem ponto de volta, não publico."
+            echo "::error::Não consegui identificar a versão que está no ar; sem ponto de volta, não publico."
+            exit 1
+          fi
+          if [ "$projeto" != "$PROJETO_ESPERADO" ]; then
+            echo "::error::A versão do domínio pertence a outro projeto ($projeto). Publicação cancelada."
             exit 1
           fi
           echo "ANTERIOR=$atual" >> "$GITHUB_ENV"
-          echo "Versão atual em produção: $atual" >> "$GITHUB_STEP_SUMMARY"
+          echo "Versão atual em produção: $atual (projeto tonsdellas confirmado)" >> "$GITHUB_STEP_SUMMARY"
+          echo "Versão atual em produção: $atual"
 
       - name: Montar a versão de produção
         env:
