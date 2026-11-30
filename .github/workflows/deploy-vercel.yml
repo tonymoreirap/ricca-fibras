@@ -1,0 +1,96 @@
+# Publicação automática do Tons Dellas na Vercel (conta tonymoreirap-5313, projeto "tonsdellas").
+# Fluxo: confere se está apontando para o projeto certo -> valida o build -> só então publica.
+# Se qualquer etapa falhar, a versão que está no ar continua exatamente como está.
+name: Deploy Tons Dellas
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Uma publicação por vez; se chegar outra, a mais nova espera (nunca cancela uma que já está publicando).
+concurrency:
+  group: deploy-tonsdellas
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+  VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+  VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+  # Trava de segurança: só publica no projeto definitivo.
+  ORG_ESPERADA: team_iRCuYoVIWPLNrQmFl3qiOhip
+  PROJETO_ESPERADO: prj_EHbnomcRs5MMIlIAxouy5dtZpPbE
+
+jobs:
+  validar:
+    name: Validar build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Build de teste (se falhar, nada é publicado)
+        run: npm run build
+
+  publicar:
+    name: Publicar em produção
+    needs: validar
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: producao
+    steps:
+      - name: Conferir o destino (projeto definitivo)
+        run: |
+          for v in VERCEL_TOKEN VERCEL_ORG_ID VERCEL_PROJECT_ID; do
+            if [ -z "${!v}" ]; then echo "::error::Falta o Secret $v no GitHub."; exit 1; fi
+          done
+          if [ "$VERCEL_ORG_ID" != "$ORG_ESPERADA" ] || [ "$VERCEL_PROJECT_ID" != "$PROJETO_ESPERADO" ]; then
+            echo "::error::Os IDs não são os do projeto tonsdellas (conta nova). Publicação cancelada."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Instalar a Vercel CLI
+        run: npm install --global vercel@latest
+
+      - name: Baixar configuração do projeto
+        run: vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+
+      - name: Build de produção
+        run: vercel build --prod --token="$VERCEL_TOKEN"
+
+      - name: Publicar
+        id: deploy
+        run: |
+          url=$(vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN")
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "Publicado: $url" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Conferir se o site respondeu
+        run: |
+          for i in 1 2 3 4 5; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' https://tonsdellas.com.br/ || true)
+            [ "$code" = "200" ] && echo "Site no ar (200)." && exit 0
+            sleep 10
+          done
+          echo "::warning::tonsdellas.com.br respondeu $code. Confira o painel da Vercel."
