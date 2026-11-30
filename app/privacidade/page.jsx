@@ -38,7 +38,7 @@ function PrivacidadeSite() {
           <h2>Contagem de visitas</h2>
           <p>
             Para saber quantas pessoas visitam o site e os apps dos salões, contamos cada visita de forma anônima: guardamos só o dia,
-            a página de entrada, de onde a pessoa veio (por exemplo, Instagram) e se foi pelo celular. Não guardamos o IP bruto nem usamos cookies de propaganda. No site institucional, registramos também páginas permitidas, origem da campanha, cliques e atividade aproximada, com identificadores pseudônimos limitados ao dia. Não capturamos campos de formulários nem senhas.
+            a página de entrada, de onde a pessoa veio (por exemplo, Instagram) e se foi pelo celular. Não guardamos o IP bruto nem usamos cookies de propaganda. No site institucional, registramos também páginas permitidas, origem da campanha, cliques e atividade aproximada, com identificadores pseudônimos limitados ao dia. A localização é estimada pelo país, estado e cidade da conexão; não pedimos GPS nem endereço exato. Uma marca local guarda somente a data e a classificação de retorno do navegador, sem identificador persistente no servidor. Quando um salão é criado, podemos relacionar a campanha de origem ao cadastro e aos pagamentos. Não capturamos campos de formulários nem senhas.
           </p>
           <p>Para desativar a medição deste navegador, <a href="/?analytics=off">desativar contagem de visitas</a>. Para reativar, <a href="/?analytics=on">reativar contagem</a>. A opção vale neste navegador e não apaga registros anteriores.</p>
           <h2>Seus direitos</h2>
