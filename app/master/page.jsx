@@ -529,7 +529,7 @@ export default function Master() {
 
   const sair = useCallback(() => {
     limparSessao("admin");
-    router.replace("/admin/entrar");
+    router.replace("/admin/entrar?destino=master");
   }, [router]);
 
   const carregar = useCallback(
@@ -539,7 +539,7 @@ export default function Master() {
 
   useEffect(() => {
     const s = lerSessao("admin");
-    if (!s?.token) return router.replace("/admin/entrar");
+    if (!s?.token) return router.replace("/admin/entrar?destino=master");
     if (s.papel && s.papel !== "master") return router.replace("/admin");
     setToken(s.token);
     carregar(s.token);
