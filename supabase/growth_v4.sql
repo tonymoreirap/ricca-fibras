@@ -1,6 +1,6 @@
 -- Growth V4: additive, no changes to subscriptions, signup or legacy counters.
 create table if not exists interno.growth_eventos (
- dia date not null, sessao text not null, evento text not null,
+ dia date not null, sessao text not null, origem_rede text not null, evento text not null,
  pagina text not null, origem text not null, campanha text not null, conteudo text not null,
  primeiro timestamptz not null default now(), ultimo timestamptz not null default now(),
  primary key(dia,sessao,evento,pagina)
@@ -16,11 +16,12 @@ alter table interno.growth_eventos enable row level security;
 alter table interno.growth_crm enable row level security;
 alter table interno.growth_historico enable row level security;
 revoke all on interno.growth_eventos,interno.growth_crm,interno.growth_historico from public,anon,authenticated,app_dono,service_role;
+create index if not exists growth_eventos_rede on interno.growth_eventos(dia,origem_rede,sessao);
 create index if not exists growth_eventos_ultimo on interno.growth_eventos(ultimo);
 create index if not exists growth_historico_lead on interno.growth_historico(lead,criado desc);
 create or replace function public.registrar_growth(p_sessao uuid,p_evento text,p_pagina text,p_origem text,p_campanha text,p_conteudo text) returns void
 language plpgsql security definer set search_path='' as $$
-declare h jsonb; ua text; ip text; sal text; d date:=(now() at time zone 'America/Fortaleza')::date; k text;
+declare h jsonb; ua text; ip text; sal text; d date:=(now() at time zone 'America/Fortaleza')::date; k text; rede text;
 begin
  if p_sessao is null or p_evento is null or p_evento not in ('pagina','ativo','clicou_teste','clicou_planos','clicou_whatsapp','clicou_demo','cadastro_1','cadastro_2','cadastro_3','email_confirmado','cadastro_ok') or p_pagina is null or p_pagina not in ('/','/planos','/criar','/contato','/privacidade','/termos') then return; end if;
  if interno.empresa_atual() is not null then return; end if;
@@ -30,9 +31,14 @@ begin
  select valor into sal from interno.segredos where chave='visitas_sal';
  if coalesce(sal,'')='' then return; end if;
  k:=interno.hash(p_sessao::text||'|'||d::text||'|'||sal);
+ rede:=interno.hash(ip||'|'||ua||'|'||d::text||'|'||sal);
+ if not exists(select 1 from interno.growth_eventos where dia=d and origem_rede=rede and sessao=k) then
+  perform pg_advisory_xact_lock(hashtextextended('growth:'||rede,0));
+  if (select count(distinct sessao) from interno.growth_eventos where dia=d and origem_rede=rede)>=40 then return; end if;
+ end if;
  -- Per-session events are deduplicated; no raw identifiers are returned.
- insert into interno.growth_eventos(dia,sessao,evento,pagina,origem,campanha,conteudo)
- values(d,k,p_evento,p_pagina,case when p_origem in ('instagram','facebook','whatsapp','google','tiktok','busca','direto','outros') then p_origem else 'outros' end,
+ insert into interno.growth_eventos(dia,sessao,origem_rede,evento,pagina,origem,campanha,conteudo)
+ values(d,k,rede,p_evento,p_pagina,case when p_origem in ('instagram','facebook','whatsapp','google','tiktok','busca','direto','outros') then p_origem else 'outros' end,
  case when p_campanha ~ '^[a-z0-9_-]{1,60}$' then p_campanha else 'sem-campanha' end,
  case when p_conteudo ~ '^[a-z0-9_-]{1,60}$' then p_conteudo else 'sem-conteudo' end)
  on conflict(dia,sessao,evento,pagina) do update set ultimo=now() where growth_eventos.ultimo < now()-interval '15 seconds';
@@ -56,7 +62,7 @@ begin
  'rotas',coalesce((select jsonb_agg(jsonb_build_object('label',pagina,'n',n) order by n desc) from (select pagina,count(*) n from ev where evento='pagina' group by pagina) x),'[]'::jsonb),
  'cliques',coalesce((select jsonb_agg(jsonb_build_object('label',evento,'n',n) order by n desc) from (select evento,count(distinct (dia,sessao)) n from ev where evento like 'clicou_%' group by evento) x),'[]'::jsonb),
  'funil',(select jsonb_build_object('visitou',count(*) filter(where v is not null),'clicou',count(*) filter(where c>=v),'iniciou',count(*) filter(where a>=v),'etapa2',count(*) filter(where b>=a and a>=v),'etapa3',count(*) filter(where f>=b and b>=a and a>=v),'email',count(*) filter(where e>=f and f>=b and b>=a and a>=v),'concluiu',count(*) filter(where z>=f and f>=b and b>=a and a>=v)) from est),
- 'campanhas',coalesce((select jsonb_agg(to_jsonb(x) order by sessoes desc) from (select c.origem,c.campanha,c.conteudo,count(*) sessoes,count(*) filter(where e.z is not null) cadastros from campanhas c join est e using(dia,sessao) group by 1,2,3 limit 100) x),'[]'::jsonb),
+ 'campanhas',coalesce((select jsonb_agg(to_jsonb(x) order by sessoes desc) from (select c.origem,c.campanha,c.conteudo,count(*) sessoes,count(*) filter(where e.z is not null) cadastros from campanhas c join est e using(dia,sessao) group by 1,2,3 order by 4 desc limit 100) x),'[]'::jsonb),
  'regioes',coalesce((select jsonb_agg(to_jsonb(x) order by saloes desc) from (select dados->>'uf' uf,dados->>'cidade' cidade,count(*) saloes from interno.comercial_perfil where criado_em >= (ini::timestamp at time zone 'America/Fortaleza') group by 1,2 order by 3 desc limit 50) x),'[]'::jsonb),
  'crm',coalesce((select jsonb_object_agg(lead,jsonb_build_object('etapa',etapa,'nota',nota,'retorno',retorno,'atualizado',atualizado)) from interno.growth_crm),'{}'::jsonb)
  ));
