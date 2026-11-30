@@ -120,29 +120,60 @@ jobs:
             case "$code" in
               401|403) echo "::warning::Possível causa: token sem permissão neste escopo." >&2 ;;
               404) echo "::warning::Possível causa: recurso não encontrado neste projeto/conta." >&2 ;;
+              402) echo "::warning::Possível causa: o plano da Vercel não permite esta operação." >&2 ;;
+              409|422) echo "::warning::A Vercel rejeitou o estado atual (conflito ou operação já em andamento)." >&2 ;;
             esac
             return 1
           }
           campo() { # lê um campo da última resposta ($RESP); vazio se não existir
             RESP="$RESP" node -e 'try{const j=JSON.parse(require("fs").readFileSync(process.env.RESP,"utf8"));const v=j[process.argv[1]];console.log(v==null?"":v)}catch(e){console.log("")}' "$1"
           }
-          alias_aponta_para() { # $1 domínio -> imprime o ID da versão ligada ao domínio (vazio se não souber)
-            if vapi GET "/v4/aliases/$1"; then campo deploymentId; else echo ""; fi
-          }
           # Os três endereços do Tons Dellas: o principal, o www e o curinga dos salões.
-          DOMINIOS=("tonsdellas.com.br" "www.tonsdellas.com.br" "*.tonsdellas.com.br")
-          alias_info() { # $1 domínio -> "ID_da_versão ID_do_projeto" (vazios se não souber)
-            local d=${1//\*/%2A} i p
-            if vapi GET "/v4/aliases/$d"; then i=$(campo deploymentId); p=$(campo projectId); echo "$i $p"; else echo " "; fi
+          DOMINIOS="tonsdellas.com.br,www.tonsdellas.com.br,*.tonsdellas.com.br"
+          ALIASES="${RUNNER_TEMP:-/tmp}/aliases.json"
+          listar_aliases() { # GET /v4/aliases?projectId=... (com paginação) -> junta tudo em $ALIASES
+            local pag=0 q ate="" prox
+            echo "[]" > "$ALIASES"
+            while [ "$pag" -lt "${MAX_PAGINAS:-20}" ]; do
+              pag=$((pag+1))
+              q="/v4/aliases?projectId=$PROJETO_ESPERADO&limit=100"
+              [ -n "$ate" ] && q="$q&until=$ate"
+              vapi GET "$q" || return 1
+              # Soma os aliases desta página e devolve o marcador da próxima ("" quando acabou).
+              prox=$(RESP="$RESP" ALIASES="$ALIASES" node -e '
+                const fs=require("fs");
+                const j=JSON.parse(fs.readFileSync(process.env.RESP,"utf8"));
+                if(!Array.isArray(j.aliases)){console.error("Resposta sem a lista aliases.");process.exit(1)}
+                const tudo=JSON.parse(fs.readFileSync(process.env.ALIASES,"utf8")).concat(j.aliases);
+                fs.writeFileSync(process.env.ALIASES,JSON.stringify(tudo));
+                const n=j.pagination&&j.pagination.next;
+                console.log(n==null?"":n)') || { echo "::error::Resposta inesperada da lista de aliases." >&2; return 1; }
+              [ -z "$prox" ] && return 0
+              [ "$prox" = "$ate" ] && return 0 # sem avanço; evita repetir a mesma página
+              ate=$prox
+            done
+            echo "::warning::A lista de aliases passou de $pag páginas; usando só o que foi lido." >&2
+          }
+          id_do_alias() { # $1 domínio -> ID da versão ligada ao alias (vazio se não achar ou se divergir)
+            listar_aliases || { echo ""; return 0; }
+            ALIASES="$ALIASES" node -e '
+              const a=JSON.parse(require("fs").readFileSync(process.env.ALIASES,"utf8")).filter(x=>x.alias===process.argv[1]);
+              console.log(a.length===1&&a[0].deploymentId?a[0].deploymentId:"")' "$1"
           }
           todos_em() { # $1 ID esperado; mostra os 3 e só devolve 0 se TODOS apontam para ele, no projeto certo
-            local falhou=0 d info id proj
-            for d in "${DOMINIOS[@]}"; do
-              info=$(alias_info "$d"); id=${info%% *}; proj=${info##* }
-              echo "  $d -> ${id:-?}" >&2
-              if [ "$id" != "$1" ] || [ "$proj" != "$PROJETO_ESPERADO" ]; then falhou=1; fi
-            done
-            return $falhou
+            listar_aliases || return 1
+            ALIASES="$ALIASES" node -e '
+              const a=JSON.parse(require("fs").readFileSync(process.env.ALIASES,"utf8"));
+              const [esperado,projeto,dominios]=process.argv.slice(1);
+              let ok=true;
+              for(const d of dominios.split(",")){
+                const m=a.filter(x=>x.alias===d);            // comparação exata do nome
+                if(m.length===0){console.error("  "+d+" -> não encontrado");ok=false;continue}
+                const bom=m.every(x=>x.deploymentId===esperado&&x.projectId===projeto);
+                console.error("  "+d+" -> "+(m[0].deploymentId||"?")+(m[0].projectId===projeto?"":" (projeto diferente: "+m[0].projectId+")"));
+                if(!bom)ok=false;
+              }
+              process.exit(ok?0:1)' "$1" "$PROJETO_ESPERADO" "$DOMINIOS"
           }
           esperar_todos() { # $1 ID esperado; confirma pela API os 3 aliases (até ~4 min)
             local i
@@ -178,7 +209,7 @@ jobs:
           . "$RUNNER_TEMP/vapi.sh"
           # Pergunta à API oficial da Vercel qual versão está ligada ao domínio hoje.
           # Os três endereços precisam apontar para a MESMA versão, do projeto tonsdellas.
-          info=$(alias_info tonsdellas.com.br); atual=${info%% *}
+          atual=$(id_do_alias tonsdellas.com.br)
           if [ -z "$atual" ]; then
             echo "::error::Não consegui identificar a versão que está no ar; sem ponto de volta, não publico."
             exit 1
@@ -214,12 +245,13 @@ jobs:
           # Confere, pela API, quem é essa versão: ID, projeto e estado.
           host=${url#https://}; host=${host%%/*}
           vapi GET "/v13/deployments/$host" || { echo "::error::Não consegui consultar a versão nova."; exit 1; }
-          novo=$(campo id); projeto=$(campo projectId); estado=$(campo readyState)
+          novo=$(campo id); projeto=$(campo projectId); estado=$(campo readyState); alvo=$(campo target)
           if [ -z "$novo" ]; then echo "::error::A API não devolveu o ID da versão nova."; exit 1; fi
           if [ "$projeto" != "$PROJETO_ESPERADO" ]; then
             echo "::error::A versão nova pertence a outro projeto ($projeto). Cancelado."; exit 1
           fi
           if [ "$estado" != "READY" ]; then echo "::error::A versão nova não está pronta (estado: $estado)."; exit 1; fi
+          if [ "$alvo" != "production" ]; then echo "::error::A versão nova não é de produção (target: ${alvo:-vazio})."; exit 1; fi
           if [ "$novo" = "$ANTERIOR" ]; then echo "::error::A versão nova é igual à que está no ar; algo está errado."; exit 1; fi
 
           echo "url=$url" >> "$GITHUB_OUTPUT"
