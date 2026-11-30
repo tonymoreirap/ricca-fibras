@@ -1,28 +1,38 @@
-# Publicação automática do Tons Dellas na Vercel (conta tonymoreirap-5313, projeto "tonsdellas").
-# Fluxo: confere se está apontando para o projeto certo -> valida o build -> só então publica.
-# Se qualquer etapa falhar, a versão que está no ar continua exatamente como está.
+# Publicação do Tons Dellas na Vercel (conta tonymoreirap-5313, projeto "tonsdellas").
+#
+# Etapas, na ordem:
+#   1. validar   -> build de teste. Roda também em Pull Request e NÃO recebe nenhum Secret.
+#   2. publicar  -> SÓ MANUAL por enquanto (Actions > Run workflow). Confere o destino, sobe a versão SEM trocar o site,
+#                   testa essa versão, só então promove, testa o site de verdade e,
+#                   se algo falhar, volta sozinho para a versão anterior.
+#
+# Os Secrets só existem dentro do job "publicar" (ambiente "producao").
 name: Deploy Tons Dellas
 
+# Fase de testes: o push no main NÃO publica. Para ativar a publicação automática,
+# basta acrescentar de volta o gatilho "push" (ver o comentário em PROMOVER, abaixo).
 on:
-  push:
+  pull_request:
     branches: [main]
   workflow_dispatch:
-
-# Uma publicação por vez; se chegar outra, a mais nova espera (nunca cancela uma que já está publicando).
-concurrency:
-  group: deploy-tonsdellas
-  cancel-in-progress: false
+    inputs:
+      promover:
+        description: "Promover para produção? (desmarcado = só sobe e testa, sem trocar o site)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
-env:
-  VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-  VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-  VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
-  # Trava de segurança: só publica no projeto definitivo.
-  ORG_ESPERADA: team_iRCuYoVIWPLNrQmFl3qiOhip
-  PROJETO_ESPERADO: prj_EHbnomcRs5MMIlIAxouy5dtZpPbE
+# Bash com pipefail em todos os passos: se a Vercel CLI falhar dentro de um pipe, o passo falha.
+defaults:
+  run:
+    shell: bash
+
+# Uma publicação por vez. A seguinte espera; nunca cancela uma que já está publicando.
+concurrency:
+  group: deploy-tonsdellas-${{ github.event_name == 'pull_request' && github.ref || 'producao' }}
+  cancel-in-progress: false
 
 jobs:
   validar:
@@ -30,9 +40,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
           cache: npm
@@ -46,23 +58,38 @@ jobs:
   publicar:
     name: Publicar em produção
     needs: validar
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     environment: producao
+    env:
+      VERCEL_CLI: "68.0.0" # versão fixa; só muda por commit revisado
+      # Trava: só publica no projeto definitivo.
+      ORG_ESPERADA: team_iRCuYoVIWPLNrQmFl3qiOhip
+      PROJETO_ESPERADO: prj_EHbnomcRs5MMIlIAxouy5dtZpPbE
+      # Hoje só a execução manual com "Promover" marcado troca o site.
+      # Ao ativar o gatilho push, usar: github.event_name == 'push' || inputs.promover
+      PROMOVER: ${{ inputs.promover }}
     steps:
-      - name: Conferir o destino (projeto definitivo)
+      - name: Conferir o destino
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
         run: |
           for v in VERCEL_TOKEN VERCEL_ORG_ID VERCEL_PROJECT_ID; do
-            if [ -z "${!v}" ]; then echo "::error::Falta o Secret $v no GitHub."; exit 1; fi
+            if [ -z "${!v}" ]; then echo "::error::Falta o Secret $v."; exit 1; fi
           done
           if [ "$VERCEL_ORG_ID" != "$ORG_ESPERADA" ] || [ "$VERCEL_PROJECT_ID" != "$PROJETO_ESPERADO" ]; then
             echo "::error::Os IDs não são os do projeto tonsdellas (conta nova). Publicação cancelada."
             exit 1
           fi
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
           cache: npm
@@ -70,27 +97,76 @@ jobs:
       - name: Instalar dependências
         run: npm ci
 
-      - name: Instalar a Vercel CLI
-        run: npm install --global vercel@latest
+      - name: Instalar a Vercel CLI (versão fixa)
+        run: npm install --global "vercel@${VERCEL_CLI}"
 
-      - name: Baixar configuração do projeto
-        run: vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
-
-      - name: Build de produção
-        run: vercel build --prod --token="$VERCEL_TOKEN"
-
-      - name: Publicar
-        id: deploy
+      - name: Anotar a versão que está no ar (ponto de volta)
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
         run: |
-          url=$(vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN")
+          atual=$(vercel inspect tonsdellas.com.br --json --token="$VERCEL_TOKEN" 2>/dev/null \
+            | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const j=JSON.parse(s);console.log(j.id||"")}catch(e){console.log("")}})')
+          if [ -z "$atual" ]; then
+            echo "::error::Não consegui identificar a versão atual em produção; sem ponto de volta, não publico."
+            exit 1
+          fi
+          echo "ANTERIOR=$atual" >> "$GITHUB_ENV"
+          echo "Versão atual em produção: $atual" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Montar a versão de produção
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+          vercel build --prod --token="$VERCEL_TOKEN"
+
+      - name: Subir a versão SEM trocar o site e testá-la
+        id: subir
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          url=$(vercel deploy --prebuilt --prod --skip-domain --verify --token="$VERCEL_TOKEN" | grep -Eo 'https://[^ ]+' | tail -n1)
+          if [ -z "$url" ]; then echo "::error::A Vercel não devolveu o endereço da versão."; exit 1; fi
           echo "url=$url" >> "$GITHUB_OUTPUT"
-          echo "Publicado: $url" >> "$GITHUB_STEP_SUMMARY"
+          echo "Versão nova (ainda fora do ar): $url" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Conferir se o site respondeu
+      - name: Promover para produção
+        id: promover
+        if: env.PROMOVER == 'true'
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: vercel promote "${{ steps.subir.outputs.url }}" --yes --token="$VERCEL_TOKEN"
+
+      - name: Testar o site de verdade
+        id: teste
+        if: env.PROMOVER == 'true'
         run: |
-          for i in 1 2 3 4 5; do
-            code=$(curl -s -o /dev/null -w '%{http_code}' https://tonsdellas.com.br/ || true)
-            [ "$code" = "200" ] && echo "Site no ar (200)." && exit 0
-            sleep 10
+          for site in https://tonsdellas.com.br/ https://ricafibras.tonsdellas.com.br/; do
+            ok=0
+            for i in 1 2 3 4 5 6; do
+              code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$site" || true)
+              if [ "$code" = "200" ]; then ok=1; break; fi
+              sleep 10
+            done
+            if [ "$ok" != "1" ]; then echo "::error::$site respondeu $code."; exit 1; fi
+            echo "$site OK" >> "$GITHUB_STEP_SUMMARY"
           done
-          echo "::warning::tonsdellas.com.br respondeu $code. Confira o painel da Vercel."
+
+      - name: Voltar para a versão anterior (se o teste falhou)
+        if: failure() && (steps.promover.conclusion == 'failure' || steps.teste.conclusion == 'failure')
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          echo "::warning::Teste falhou. Voltando para $ANTERIOR."
+          vercel rollback "$ANTERIOR" --yes --token="$VERCEL_TOKEN"
+          echo "Rollback feito para $ANTERIOR" >> "$GITHUB_STEP_SUMMARY"
