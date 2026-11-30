@@ -29,7 +29,8 @@ export default function ContarVisita() {
     try {
       if (navigator.webdriver) return;
       if (["tonsdellas.com.br","www.tonsdellas.com.br"].includes(location.hostname) && !growthAtivo()) return;
-      const chave = `tons:visita:${caminho}`;
+      const dia = new Intl.DateTimeFormat("en-CA", {timeZone:"America/Fortaleza",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+      const chave = `tons:visita:${dia}:${caminho}`;
       if (sessionStorage.getItem(chave)) return;
       sessionStorage.setItem(chave, "1");
     } catch {}
