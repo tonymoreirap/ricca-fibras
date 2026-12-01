@@ -17,7 +17,7 @@ function PrivacidadeSite() {
           </p>
           <h2>Donas de salão</h2>
           <ul>
-            <li>Nome, e-mail, WhatsApp e senha (guardada criptografada), para criar e proteger o acesso ao painel.</li>
+            <li>Nome, e-mail, WhatsApp e senha (guardada como hash de proteção), para criar e proteger o acesso ao painel.</li>
             <li>Dados do salão: nome, endereço, horários, serviços, preços, chave Pix, logo e fotos, para montar o app.</li>
             <li>Histórico de mensalidades. Os pagamentos são processados pelo Mercado Pago; não recebemos nem guardamos dados de cartão.</li>
           </ul>
@@ -31,7 +31,7 @@ function PrivacidadeSite() {
           <h2>Com quem compartilhamos</h2>
           <p>
             Não vendemos nem alugamos dados. Eles ficam em serviços de hospedagem contratados pela plataforma (Supabase e Vercel), e os
-            pagamentos passam pelo Mercado Pago. Senhas são criptografadas e ninguém consegue lê-las.
+            pagamentos passam pelo Mercado Pago. Senhas são protegidas por hash, não armazenadas em texto legível. Registramos eventos de sessões administrativas e alterações de situação das cobranças para segurança e auditoria, sem guardar senhas ou tokens nesses registros.
           </p>
           <h2>Cookies e armazenamento</h2>
           <p>Usamos armazenamento do navegador para manter o acesso e medir sessões no site institucional. Não usamos cookies de propaganda.</p>
@@ -76,7 +76,7 @@ export default async function Privacidade() {
           <li>Nome e celular, para identificar você e enviar confirmações pelo WhatsApp.</li>
           <li>E-mail e nome da sua conta Google, só se você escolher entrar com o Google.</li>
           <li>Agendamentos, valores, sinais pagos e recibos.</li>
-          <li>Senha, guardada de forma criptografada (ninguém consegue lê-la, nem o salão).</li>
+          <li>Senha, guardada como hash de proteção, não em texto legível.</li>
         </ul>
 
         <h2>Para que usamos</h2>
