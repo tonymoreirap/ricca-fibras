@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "test:session": "node --test scripts/test-master-session-v53.mjs",
-    "prebuild": "npm run test:session"
+    "prebuild": "npm run test:session && npm run test:webhook",
+    "test:webhook": "node --test scripts/test-mp-webhook-v54.mjs"
   },
   "dependencies": {
     "@fontsource/jost": "5.3.0",
