@@ -79,11 +79,11 @@ const PERGUNTAS = [
   ["E se eu tiver dúvida ou problema?", `Fale com a gente pelo WhatsApp ${CONTATO.whatsappTexto} ou pelo e-mail ${CONTATO.email}. É gente de verdade do outro lado.`],
 ];
 
-export default function Site({ planos }) {
+export default function Site({ planos, preview=false }) {
   const ordenados = [...planos].sort((a, b) => a.preco - b.preco);
   return (
     <div className="st p9-site">
-      <Visitante />
+      {!preview&&<Visitante />}
       <Cabecalho />
 
       <main>
@@ -109,6 +109,7 @@ export default function Site({ planos }) {
             </div>
           </div>
           <div className="st-in">
+            <p className="p9-demo-caption">Telas demonstrativas com informações ilustrativas.</p>
             <div className="p9-site-feature">{[['calendar','Agenda que vende','Receba agendamentos online a qualquer hora.'],['trend','Resultados em tempo real','Acompanhe despesas, serviços e desempenho.'],['users','Experiência da cliente','Resultados privados, cuidados e agenda.'],['gift','Beauty Club e fidelização','Benefícios e pontos configuráveis pelo salão.']].map(([i,t,d])=><article key={t}><GrowthIcon name={i} size={29}/><div><h3>{t}</h3><p>{d}</p></div></article>)}</div>
             <div className="p9-proof">{[['calendar','7 dias de teste grátis'],['wallet','Sinal por Pix'],['shield','Dados privados por salão'],['globe','Seu próprio endereço']].map(([i,t])=><span key={t}><GrowthIcon name={i} size={20}/>{t}</span>)}</div>
             <div className="p9-site-split" id="experiencia"><div><span className="p9-kicker">Para o seu salão</span><h2>Mais controle, mais oportunidades.</h2><p>Organize sua rotina, acompanhe resultados e fortaleça o relacionamento com as clientes.</p></div><div><span className="p9-kicker">Para suas clientes</span><h2>Uma experiência premium, do agendamento ao salão.</h2><p>Reserve horários, consulte resultados e acompanhe seus cuidados no app com a marca da empresa.</p><Link href="/explorar">Encontrar salões →</Link></div></div>
