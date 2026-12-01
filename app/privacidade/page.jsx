@@ -96,6 +96,8 @@ export default async function Privacidade() {
 
         <h2>Relacionamento, pacotes e avaliações</h2>
         <p>O salão pode registrar pedidos de encaixe, pacotes de serviços, atendimentos associados e avaliações privadas. Mensagens comerciais exigem autorização registrada; você pode solicitar a revogação ao salão. A avaliação é limitada ao atendimento elegível e não é divulgada na vitrine pública.</p>
+        <h2>Minha Beleza e diário privado</h2>
+        <p>Clientes com cadastro confirmado podem registrar preferências, solicitações, benefícios e indicações, e acessar fichas e fotos de atendimentos vinculados. O diário fotográfico depende de autorização específica e é privado. A revogação remove as fotos do diário ativo, sem apagar cópias já baixadas ou compartilhadas pela cliente; cópias de segurança seguem a retenção aplicável. Uma arte para compartilhar só é gerada no dispositivo mediante escolha da cliente. O código de indicação não contém nome ou telefone; pontos dependem de atendimento elegível. Não há publicação automática de fotos em redes sociais.</p>
         <h2>Login com Google</h2>
         <p>
           Ao entrar com o Google, recebemos apenas seu nome, e-mail e um identificador da conta. Não temos acesso à sua senha

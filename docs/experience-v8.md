@@ -1,0 +1,13 @@
+# Tons Dellas Experience V8 — entrega integrada
+## Uso
+Cliente: /cliente/beleza, a partir de Minha Beleza na área existente. Requer conta confirmada pelo salão.
+Empresa: /admin/experiencia, card Experiência da cliente no painel. Gestão por salão, preservando os módulos V6/V7.
+## Regras
+- Diário privado por atendimento concluído, vinculado a conta confirmada. Fotos JPEG comprimidas no navegador, até 180.000 caracteres base64 por imagem; autorização específica da cliente e revogação remove fotos do diário ativo. Sem publicação automática; arte com nome do salão gerada localmente por escolha da cliente.
+- Preferências de profissional e estilo, catálogo interativo de cores, repetir serviço e primeiro horário disponível do mês consultado. O backend original continua responsável por confirmar vagas e pagamentos. Pedidos de reagendamento, inspiração e encaixe aguardam resposta do salão; não reservam horários.
+- Calendário .ics com alerta duas horas antes, sujeito ao calendário do dispositivo. Cuidados e manutenção aproveitam a área anterior; não há novo serviço de push/SMS/WhatsApp automático.
+- Clube desativado inicialmente; pontos por atendimento elegível vinculado à conta desde ativação, mais indicação convertida de nova cliente confirmada. Rate fixo após configuração; pausar resgates não pausa acúmulo. Um resgate em análise por cliente, pontos reservados, entrega/recusa manual. Nenhum desconto ou cobrança automática. Sem bonificação específica de aniversário ou campanhas. Pacotes existentes são exibidos; venda online e conciliação de pacotes não foram alteradas.
+- Performance: série mensal de serviços concluídos, meta, ticket, cancelamentos, média privada de avaliações e margem estimada por serviço somente quando todos os custos de materiais estão preenchidos. Comissão pela regra atual; não é lucro contábil; financeiro completo existente permanece.
+- Sem provador virtual por IA, sem novos serviços contratados. A ficha é compartilhada com a cliente, exceto custo interno. Não inserir informações clínicas desnecessárias.
+## Testes e reversão
+Testes SQL com fixtures em transação revertida, incluindo isolamento de salão e cliente, consentimento, leitura/revogação de foto, pontos, indicação, resgate e custos privados. Teste JPEG verifica formato mínimo e autorização, não decodificação real. Homologação do navegador com fotos reais e contas autorizadas continua necessária. Nenhuma alteração em preços, planos ou fluxo financeiro. Rollback de frontend pela esteira existente, mantendo tabelas aditivas e registros; não executar DROP em produção. Monitorar volume do diário e política de retenção/backups; não há novo backup real nesta versão.

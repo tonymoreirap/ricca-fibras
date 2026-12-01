@@ -246,6 +246,7 @@ export default function Cliente() {
           </p>
         )}
 
+        <section className="vazio vidro entra"><h2>Minha Beleza</h2><p>Seus resultados, cuidados, benefícios, pacotes e preferências em um só lugar.</p><Link className="botao-ouro" href="/cliente/beleza">Acessar Minha Beleza</Link></section>
         {proximo && <Proximo a={proximo} />}
 
         {outros.length > 0 && (
