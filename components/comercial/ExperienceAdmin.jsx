@@ -24,7 +24,7 @@ async function jpeg(file){
 export default function ExperienceAdmin(){
  const router=useRouter(),[token,T]=useState(''),[d,D]=useState(null),[tab,Tab]=useState('radar'),[msg,M]=useState(''),[busy,B]=useState(false),[clube,C]=useState(blank),[selected,A]=useState(''),[notes,N]=useState({produtos:'',cuidados:'',estilo:'',custo_material:''}),[reply,R]=useState({}),[photos,F]=useState({});
  const load=useCallback(async(t)=>{try{const r=await rpc('admin_experience',{p_token:t});if(!r?.ok)throw Error();D(r);return r}catch{D(null);M('Dados indisponíveis. Confirme sua sessão administrativa.');return null}},[]);
- useEffect(()=>{const a=lerSessao('admin');if(!a?.token){router.replace('/admin/entrar');return}T(a.token);load(a.token).then(r=>{if(r?.clube)C(r.clube)})},[load,router]);
+ useEffect(()=>{const initial=new URLSearchParams(window.location.search).get('aba');if(['radar','diario','pedidos','clube'].includes(initial))Tab(initial);const a=lerSessao('admin');if(!a?.token){router.replace('/admin/entrar');return}T(a.token);load(a.token).then(r=>{if(r?.clube)C(r.clube)})},[load,router]);
  async function save(action,p){B(true);M('');try{const r=await rpc('admin_experience_acao',{p_token:token,p_acao:action,p});if(!r?.ok)throw Error();await load(token);M('Registro atualizado.');return true}catch(e){M(e.message||'Operação recusada.');return false}finally{B(false)}}
  async function viewPhoto(lado){try{const r=await rpc('admin_experience_foto',{p_token:token,p_id:selected,p_lado:lado});if(!r?.ok)throw Error();F(prev=>({...prev,[selected+lado]:'data:image/jpeg;base64,'+r.base64}))}catch{M('Foto indisponível ou autorização revogada.')}}
  const a=d?.agenda?.find(x=>x.id===selected),m=d?.metricas;
