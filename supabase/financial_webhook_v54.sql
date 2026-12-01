@@ -102,14 +102,14 @@ begin
 end $$;
 create or replace function public.master_mp_webhook_config(p_token text,p_senha text,p_segredo text) returns jsonb
 language plpgsql security definer set search_path='' as $$
-declare c public.contas; erro text; chave text:=btrim(coalesce(p_segredo,''));
+declare c public.contas; erro text; v_chave text:=btrim(coalesce(p_segredo,''));
 begin
  c:=interno.so_master(p_token);
  erro:=interno.senha_ok(c,p_senha);
  if erro is not null then return jsonb_build_object('ok',false,'erro',erro);end if;
- if chave !~ '^[A-Za-z0-9_-]{16,256}$' or chave ~ '^(APP_USR|TEST)-' then
+ if v_chave !~ '^[A-Za-z0-9_-]{16,256}$' or v_chave ~ '^(APP_USR|TEST)-' then
   return jsonb_build_object('ok',false,'erro','Informe a assinatura secreta do webhook, não o Access Token.');end if;
- insert into interno.segredos(chave,valor) values('mp_webhook_secret',chave) on conflict(chave) do update set valor=excluded.valor;
+ insert into interno.segredos(chave,valor) values('mp_webhook_secret',v_chave) on conflict(chave) do update set valor=excluded.valor;
  insert into interno.security_audit(evento,conta_id) values('mp_webhook_configurado',c.id);
  return public.master_mp_webhook_status(p_token);
 end $$;
