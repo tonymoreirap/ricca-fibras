@@ -5,6 +5,7 @@ import "@fontsource/jost/500.css";
 import "@fontsource/jost/600.css";
 import "./globals.css";
 import "./site.css";
+import "./premium-v9.css";
 import RegistrarSW from "../components/RegistrarSW";
 import Gradientes from "../components/Gradientes";
 import TemaSazonal from "../components/TemaSazonal";
