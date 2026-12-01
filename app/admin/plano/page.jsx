@@ -75,18 +75,20 @@ export default function MeuPlano() {
   useEffect(() => {
     if (!pagarAgora || !p || !m) return;
     setPagarAgora(false);
-    if (m.online && p.situacao !== "ativa") pagar(p.plano?.codigo);
+    if (m.online && p.situacao !== "ativa") pagar(p.plano?.codigo, m.ciclo === "anual" ? "anual" : "mensal");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pagarAgora, p, m]);
 
   // abre o checkout do Mercado Pago (Pix, cartão ou boleto)
-  async function pagar(codigo) {
+  async function pagar(codigo, cicloEscolhido = ciclo) {
     setAbrindo(codigo);
     setErro("");
     try {
-      const r = await rpc("admin_mensalidade_ciclo", { p_token: token, p_plano: codigo, p_ciclo: ciclo });
+      const r = await rpc("admin_mensalidade_ciclo", { p_token: token, p_plano: codigo, p_ciclo: cicloEscolhido });
       if (!r.ok) throw new Error(r.erro);
-      window.location.href = r.link;
+      const url = new URL(r.link);
+      if (url.protocol !== "https:" || !/(^|\.)mercadopago\.com(\.br)?$/.test(url.hostname) || url.username || url.password) throw new Error("Endereço de pagamento inválido.");
+      window.location.href = url.href;
     } catch (e) {
       setErro(e.message || "Não foi possível abrir o pagamento. Tente de novo.");
       setAbrindo(null);
@@ -151,7 +153,7 @@ export default function MeuPlano() {
           {online && podePagar && (
             <p className="plano-nota">
               {anual
-                ? `Pague 12 meses de uma vez${promo ? " com 2 meses grátis" : ""}, no Pix, boleto ou em até 12x no cartão. Vale por 1 ano a partir do vencimento atual.`
+                ? `Pague 12 meses de uma vez${promo ? " com 2 meses grátis" : ""}, no Pix, boleto ou em até 12x no cartão, conforme disponibilidade e juros informados no checkout. Vale por 1 ano a partir do vencimento atual.`
                 : "Pix, cartão ou boleto pelo Mercado Pago. O app renova sozinho assim que o pagamento é aprovado."}
             </p>
           )}
