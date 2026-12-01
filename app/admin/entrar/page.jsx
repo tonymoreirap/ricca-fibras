@@ -13,6 +13,8 @@ export default function EntrarEquipe() {
   const salao = useSalao();
   const router = useRouter();
   const [modo, setModo] = useState("entrar");
+  const [desafio,setDesafio]=useState(null);
+  const [otp,setOtp]=useState("");
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
   const [codigo, setCodigo] = useState("");
@@ -53,7 +55,7 @@ export default function EntrarEquipe() {
 
   const emailOk = /^\S+@\S+\.\S+$/.test(email.trim());
   const valido =
-    modo === "entrar"
+    desafio ? otp.replace(/[\s-]/g,"").length >= 6 : modo === "entrar"
       ? emailOk && senha.length > 0
       : emailOk && codigo.replace(/[^a-z0-9]/gi, "").length === 8 && nova.length >= 8 && nova === repetir;
 
@@ -65,7 +67,7 @@ export default function EntrarEquipe() {
     try {
       const limpo = codigo.toUpperCase().replace(/[^A-Z0-9]/g, "");
       const r =
-        modo === "entrar"
+        desafio ? await rpc("admin_mfa_confirmar",{p_desafio:desafio,p_codigo:otp}) : modo === "entrar"
           ? await rpc("admin_entrar", { p_email: email.trim(), p_senha: senha })
           : await rpc("admin_primeiro_acesso", {
               p_email: email.trim(),
@@ -78,6 +80,7 @@ export default function EntrarEquipe() {
         setEnviando(false);
         return;
       }
+      if(r.mfa){setDesafio(r.desafio);setSenha("");setNova("");setOtp("");setEnviando(false);return;}
       salvarSessao("admin", { token: r.token, nome: r.nome, papel: r.papel });
       router.replace(r.papel === "master" && new URLSearchParams(window.location.search).get("destino") === "master" ? "/master" : "/admin");
     } catch {
@@ -86,6 +89,7 @@ export default function EntrarEquipe() {
     }
   }
 
+  if(desafio) return <div className="app"><BarraTopo voltar="/entrar"/><main className="tela tela-entrar"><LogoDe salao={salao} tamanho={90} className="entrar-monograma"/><h1>Verificação em duas etapas</h1><p className="tela-sub">Abra seu aplicativo autenticador e informe o código atual de 6 dígitos. Se perdeu o aparelho, use um código de recuperação.</p><form className="form" onSubmit={enviar}><label htmlFor="otp">Código do autenticador ou recuperação</label><input id="otp" autoComplete="one-time-code" autoCapitalize="characters" maxLength={40} value={otp} onChange={e=>setOtp(e.target.value)} required/>{erro&&<p role="alert" className="erro">{erro}</p>}<button type="submit" className="botao-ouro" disabled={!valido||enviando}>{enviando?"Verificando…":"Confirmar e entrar"}</button><button type="button" className="link-botao" onClick={()=>{setDesafio(null);setOtp("");setErro("");setModo("entrar")}}>Voltar ao login</button></form></main></div>;
   if (abrindo) {
     return (
       <div className="app">
