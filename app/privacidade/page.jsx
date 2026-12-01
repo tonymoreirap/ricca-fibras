@@ -10,7 +10,7 @@ function PrivacidadeSite() {
       <main className="st-pagina">
         <div className="st-in st-estreito">
           <h1>Política de privacidade</h1>
-          <p className="st-data">Atualizada em 30 de novembro de 2026</p>
+          <p className="st-data">Atualizada em 1 de dezembro de 2026</p>
           <p>
             Esta política vale para o site tonsdellas.com.br e para os apps dos salões que usam a plataforma Tons Dellas. Explicamos,
             em linguagem simples, quais dados usamos e por quê, de acordo com a Lei Geral de Proteção de Dados (LGPD).
@@ -27,23 +27,23 @@ function PrivacidadeSite() {
             clientes. Nesses dados, o salão é o controlador e a Tons Dellas trata as informações em nome dele, só para o app funcionar.
           </p>
           <h2>Formulário de contato</h2>
-          <p>O que você escreve no formulário fica guardado para que possamos responder. Não usamos para outra finalidade.</p>
+          <p>O formulário permite responder a dúvidas e solicitações. Comunicações promocionais dependem da autorização aplicável; você pode pedir a interrupção dessas comunicações.</p>
           <h2>Com quem compartilhamos</h2>
           <p>
             Não vendemos nem alugamos dados. Eles ficam em serviços de hospedagem contratados pela plataforma (Supabase e Vercel), e os
-            pagamentos passam pelo Mercado Pago. Senhas são protegidas por hash, não armazenadas em texto legível. Registramos eventos de sessões administrativas e alterações de situação das cobranças para segurança e auditoria, sem guardar senhas ou tokens nesses registros.
+            pagamentos passam pelo Mercado Pago. O Resend é usado para o envio de e-mails transacionais e, quando escolhido, o Google para autenticação. Senhas são protegidas por hash, não armazenadas em texto legível. Registramos eventos de sessões administrativas e alterações de situação das cobranças para segurança e auditoria, sem guardar senhas ou tokens nesses registros.
           </p>
           <h2>Cookies e armazenamento</h2>
           <p>Usamos armazenamento do navegador para manter o acesso e medir sessões no site institucional. No painel Master, a sessão usa um cookie essencial, HttpOnly, restrito ao domínio e ao HTTPS, com validade de até 24 horas; o armazenamento local contém apenas um marcador de sessão e dados de apresentação, não o token Master. Não usamos cookies de propaganda.</p>
           <h2>Contagem de visitas</h2>
           <p>
-            Para saber quantas pessoas visitam o site e os apps dos salões, contamos cada visita de forma anônima: guardamos só o dia,
+            Para saber quantas pessoas visitam o site e os apps dos salões, medimos visitas de forma agregada, com identificadores pseudônimos: guardamos só o dia,
             a página de entrada, de onde a pessoa veio (por exemplo, Instagram) e se foi pelo celular. Não guardamos o IP bruto nem usamos cookies de propaganda. No site institucional, registramos também páginas permitidas, origem da campanha, cliques e atividade aproximada, com identificadores pseudônimos limitados ao dia. A localização é estimada pelo país, estado e cidade da conexão; não pedimos GPS nem endereço exato. Uma marca local guarda somente a data e a classificação de retorno do navegador, sem identificador persistente no servidor. Quando um salão é criado, podemos relacionar a campanha de origem ao cadastro e aos pagamentos. Registramos também categorias de navegador, dispositivo e evidência da origem (link marcado, referência ou aplicativo interno detectado), sem armazenar o cabeçalho bruto. Não capturamos campos de formulários nem senhas.
           </p>
           <p>Para desativar a medição deste navegador, <a href="/?analytics=off">desativar contagem de visitas</a>. Para reativar, <a href="/?analytics=on">reativar contagem</a>. A opção vale neste navegador e não apaga registros anteriores.</p>
           <h2>Seus direitos</h2>
           <p>
-            Você pode pedir para ver, corrigir, levar ou apagar seus dados a qualquer momento: WhatsApp {CONTATO.whatsappTexto} ou{" "}
+            Você pode solicitar confirmação de tratamento, acesso, correção, portabilidade conforme regulamentação, informação sobre compartilhamentos, revogação de consentimento e exclusão, anonimização ou bloqueio quando cabível. Algumas informações podem precisar ser conservadas para obrigações legais ou exercício regular de direitos. Verificamos a identidade antes de entregar dados. Para solicitações relativas às clientes dos salões, encaminhamos ao respectivo controlador. O atendimento é gratuito, sem prejuízo do direito de peticionar à ANPD. Canal de atendimento: WhatsApp {CONTATO.whatsappTexto} ou{" "}
             <a href={`mailto:${CONTATO.email}`}>{CONTATO.email}</a>.
           </p>
         </div>
@@ -64,7 +64,7 @@ export default async function Privacidade() {
       <BarraTopo voltar="/" />
       <main className="tela privacidade">
         <h1>Política de privacidade</h1>
-        <p className="privacidade-data">Atualizada em 26 de novembro de 2026</p>
+        <p className="privacidade-data">Atualizada em 1 de dezembro de 2026</p>
 
         <p>
           Este app é usado por {salao} para agendamentos, recibos e acompanhamento das clientes. A plataforma é a Tons Dellas
@@ -100,7 +100,7 @@ export default async function Privacidade() {
 
         <h2>Seus direitos (LGPD)</h2>
         <p>
-          Você pode pedir a qualquer momento para ver, corrigir ou apagar seus dados. Fale com o salão pelo WhatsApp
+          O salão é o controlador dos dados de atendimento; a Tons Dellas atua como operadora quando trata esses dados em seu nome. Você pode pedir confirmação de tratamento, acesso, correção, portabilidade quando aplicável, revogação do consentimento, informações sobre compartilhamento e eliminação quando cabível. A identidade poderá ser verificada; informações necessárias a obrigações legais podem ser mantidas. Fale com o salão pelo WhatsApp
           {s?.whatsapp ? ` (${s.contato})` : ""} ou escreva para tonymoreirap@gmail.com.
         </p>
       </main>
