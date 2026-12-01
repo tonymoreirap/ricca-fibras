@@ -19,6 +19,10 @@ import { useVistaAgenda, TrocaVista, FolhaHorario } from "../../components/Vista
 import FolhaCliente from "../../components/admin/FolhaCliente";
 import { whatsCliente, msgBoasVindas } from "../../lib/mensagens";
 import MenuApp from "../../components/MenuApp";
+import {Brand,Waves} from "../../components/premium/PremiumBrand";
+import PremiumOverview from "../../components/premium/PremiumOverview";
+import GrowthIcon from "../../components/comercial/GrowthIcon";
+import {sairDeTudo} from "../../components/MenuApp";
 import { useTema } from "../../components/TemaSazonal";
 import { useAlertas, useResumoDoDia, BotaoSino, FolhaAlertas, ModalResumo } from "../../components/admin/Alertas";
 import { IconeConversa, IconeMais, IconeBusca, IconeRecibo, IconeCheck, IlustracaoServico } from "../../components/Icones";
@@ -484,22 +488,20 @@ export default function Painel() {
   const comEquipe = ativas.length > 1;
   const alternar = (k) => setAberto((v) => (v === k ? null : k));
 
+  const irSecao=(k)=>{setAba(k);setAberto(null);document.getElementById("p9-agenda")?.scrollIntoView({behavior:"smooth",block:"start"})};
+  const proximos=dados.agendamentos.filter(a=>!a.demo&&["confirmado","aguardando_sinal","aguardando_confirmacao"].includes(a.status)&&new Date(a.inicio).getTime()>=Date.now()).sort((a,b)=>new Date(a.inicio)-new Date(b.inicio)).slice(0,3);
   return (
-    <div className="app app-admin">
-      <header className="adm-topo">
-        <div>
-          <p className="c-saudacao">{tema === "natal" ? `Boas festas · Painel ${salao.nome}` : `Painel ${salao.nome}`}</p>
-          <h1>
-            Olá, {primeiroNome(eu.nome)}
-            {eu.papel === "master" && <span className="selo selo-master">Master</span>}
-          </h1>
-        </div>
+    <div className="app app-admin p9-surface p9-admin">
+      <Waves/>
+      <header className="p9-admin-top">
+        <Brand salao={salao}/>
         <div className="adm-topo-acoes">
           {eu.papel === "master" && <Link href="/master" className="adm-empresas">Empresas</Link>}
           <BotaoSino novos={alertas.novos} aoAbrir={abrirAlertas} />
         </div>
       </header>
-
+      <nav className="p9-profile-switch" aria-label="Ambiente"><span aria-current="page"><GrowthIcon name="store"/>Empresa</span><Link href="/entrar?perfil=cliente&volta=/cliente/beleza"><GrowthIcon name="users"/>Cliente</Link></nav>
+      <div className="p9-greeting">{salao.fotoCapa&&<img src={salao.fotoCapa} alt="" width="320" height="180"/>}<p>{tema==="natal"?"Boas festas · ":""}GESTÃO DA EMPRESA {eu.papel==="master"?" · MASTER":""}</p><h1>Olá, {primeiroNome(eu.nome)}</h1><p>Tudo do seu salão em um só lugar</p></div>
       <main className="tela">
         {resumo.exemplos > 0 && (
           <div className="aviso-demo">
@@ -515,34 +517,12 @@ export default function Painel() {
           </div>
         )}
 
-        <section className="kpis" aria-label="Resumo">
-          <div className="kpi vidro">
-            <span>Hoje</span>
-            <strong>{resumo.hoje}</strong>
-            <small>{resumo.hoje === 1 ? "atendimento" : "atendimentos"}</small>
-          </div>
-          <button type="button" className={`kpi vidro ${resumo.pendentes ? "kpi-alerta" : ""}`} onClick={() => setAba("sinais")}>
-            <span>Sinais pendentes</span>
-            <strong>{resumo.pendentes}</strong>
-            <small>aguardando Pix</small>
-          </button>
-          <div className="kpi vidro">
-            <span>Recebido no mês</span>
-            <strong className="kpi-valor">{real(resumo.recebido_mes)}</strong>
-            <small>sinais e concluídos</small>
-          </div>
-          <div className="kpi vidro">
-            <span>Previsto no mês</span>
-            <strong className="kpi-valor">{real(resumo.previsto_mes)}</strong>
-            <small>todos os horários</small>
-          </div>
-        </section>
-
+        <PremiumOverview salao={salao} resumo={resumo} proximos={proximos} irSecao={irSecao} aoNovoHorario={()=>setNovo({})} aoDetalhe={setDetalhe}/>
         <Primeiros nome={primeiroNome(eu.nome)} bemvinda={bemvinda} />
         <CartaoPlano token={sessao.token} soAlerta />
         <VisitasDoSalao token={sessao.token} />
 
-        <section className="gerenciar" aria-labelledby="ger-titulo">
+        <section className="gerenciar" id="p9-mais" aria-labelledby="ger-titulo">
           <h2 id="ger-titulo" className="gerenciar-titulo">Gerenciar</h2>
           <div className="gerenciar-grade">
             {[
@@ -576,9 +556,10 @@ export default function Painel() {
               );
             })}
           </div>
+          <div className="p9-profile-nav" style={{marginTop:12}}><Link className="p9-outline" href="/visitante">Ver salão</Link><button className="p9-outline" type="button" onClick={()=>sairDeTudo(router)}>Sair</button></div>
         </section>
 
-        <nav className="segmento" aria-label="Seções">
+        <nav id="p9-agenda" className="segmento" aria-label="Seções">
           {[
             ["agenda", "Agenda", 0],
             ["sinais", "Sinais", vis.sinais.length],
@@ -811,7 +792,7 @@ export default function Painel() {
           </FolhaHorario>
         ) : null;
       })()}
-      <MenuApp quem={{ tipo: "admin" }} aoNovoHorario={() => setNovo({})} />
+      <MenuApp quem={{ tipo: "admin" }} aoNovoHorario={() => setNovo({})} premiumAdmin aoIrSecao={irSecao} aoMais={()=>document.getElementById("p9-mais")?.scrollIntoView({behavior:"smooth",block:"start"})} />
 
       {novo && (
         <NovoHorario

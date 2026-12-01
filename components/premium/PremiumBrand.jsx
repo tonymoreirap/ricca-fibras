@@ -1,0 +1,6 @@
+import {LogoDe} from '../Empresa';
+import GrowthIcon from '../comercial/GrowthIcon';
+export function Waves(){return <div className="p9-waves" aria-hidden="true"><svg viewBox="0 0 1000 1400" preserveAspectRatio="xMidYMid slice" fill="none">{Array.from({length:28},(_,i)=><path key={i} d={`M ${1040+i*4} ${-100+i*8} C 720 ${140+i*5} 1040 ${420+i*8} 680 ${650+i*7} S 120 ${960+i*6} -60 ${1450+i*4}`} stroke="currentColor" strokeWidth={i===0?1.8:.55} opacity={i===0?.5:.08+i*.006}/>)}</svg></div>}
+export function Brand({salao,platform=false}){return <div className="p9-brand">{platform?<img src="/site/logo-tons-dellas-p.webp" alt="Tons Dellas" width="480" height="211" style={{width:'min(260px,72vw)',height:'auto',objectFit:'contain'}}/>:<><LogoDe salao={salao} tamanho={100} className="p9-logo"/><span className="p9-brand-name">{salao.nome}</span></>}</div>}
+export function Tiles({items}){return <div className="p9-feature-tiles">{items.map(([icon,label])=><div className="p9-tile" key={label}><GrowthIcon name={icon} size={30}/><span>{label}</span></div>)}</div>}
+export function Trust({items}){return <div className="p9-trust">{items.map(([icon,label])=><span key={label}><GrowthIcon name={icon} size={20}/>{label}</span>)}</div>}

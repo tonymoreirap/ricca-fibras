@@ -89,12 +89,13 @@ export default function EntrarEquipe() {
     }
   }
 
-  if(desafio) return <div className="app"><BarraTopo voltar="/entrar"/><main className="tela tela-entrar"><LogoDe salao={salao} tamanho={90} className="entrar-monograma"/><h1>Verificação em duas etapas</h1><p className="tela-sub">Abra seu aplicativo autenticador e informe o código atual de 6 dígitos. Se perdeu o aparelho, use um código de recuperação.</p><form className="form" onSubmit={enviar}><label htmlFor="otp">Código do autenticador ou recuperação</label><input id="otp" autoComplete="one-time-code" autoCapitalize="characters" maxLength={40} value={otp} onChange={e=>setOtp(e.target.value)} required/>{erro&&<p role="alert" className="erro">{erro}</p>}<button type="submit" className="botao-ouro" disabled={!valido||enviando}>{enviando?"Verificando…":"Confirmar e entrar"}</button><button type="button" className="link-botao" onClick={()=>{setDesafio(null);setOtp("");setErro("");setModo("entrar")}}>Voltar ao login</button></form></main></div>;
+  if(desafio) return <div className="app p9-surface p9-login"><BarraTopo voltar="/entrar"/><main className="tela tela-entrar"><LogoDe salao={salao} tamanho={90} className="entrar-monograma"/><h1>Verificação em duas etapas</h1><p className="tela-sub">Abra seu aplicativo autenticador e informe o código atual de 6 dígitos. Se perdeu o aparelho, use um código de recuperação.</p><form className="form" onSubmit={enviar}><label htmlFor="otp">Código do autenticador ou recuperação</label><input id="otp" autoComplete="one-time-code" autoCapitalize="characters" maxLength={40} value={otp} onChange={e=>setOtp(e.target.value)} required/>{erro&&<p role="alert" className="erro">{erro}</p>}<button type="submit" className="botao-ouro" disabled={!valido||enviando}>{enviando?"Verificando…":"Confirmar e entrar"}</button><button type="button" className="link-botao" onClick={()=>{setDesafio(null);setOtp("");setErro("");setModo("entrar")}}>Voltar ao login</button></form></main></div>;
   if (abrindo) {
     return (
       <div className="app">
         <main className="tela tela-entrar">
           <LogoDe salao={salao} tamanho={112} className="entrar-monograma" />
+        <p className="p9-login-label">EMPRESA · ACESSO ADMINISTRATIVO</p>
           <h1>Abrindo o seu painel…</h1>
         </main>
       </div>
@@ -106,6 +107,7 @@ export default function EntrarEquipe() {
       <BarraTopo voltar="/entrar" />
       <main className="tela tela-entrar">
         <LogoDe salao={salao} tamanho={112} className="entrar-monograma" />
+        <p className="p9-login-label">EMPRESA · ACESSO ADMINISTRATIVO</p>
         <h1>{modo === "entrar" ? "Painel da equipe" : "Primeiro acesso"}</h1>
         <p className="tela-sub">
           {modo === "entrar"

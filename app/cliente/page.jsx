@@ -184,7 +184,7 @@ export default function Cliente() {
 
   if (!dados) {
     return (
-      <div className="app app-cliente">
+      <div className="app app-cliente p9-surface">
         <main className="tela carregando-tela">
           {erro ? <p className="erro">{erro}</p> : <span className="pulso" aria-label="Carregando" />}
         </main>
@@ -213,6 +213,7 @@ export default function Cliente() {
       </header>
 
       <main className="tela">
+        <div className="p9-client-label">PERFIL · CLIENTE · {salao.nome}</div>
         <section className="cartao-rica entra" aria-label={`Cartão ${salao.nome}`}>
           <span className="cartao-brilho" aria-hidden="true" />
           <SoNoTema>
@@ -246,7 +247,7 @@ export default function Cliente() {
           </p>
         )}
 
-        <section className="vazio vidro entra"><small>ÁREA EXCLUSIVA DA CLIENTE</small><h2>Minha Beleza</h2><p>Seus resultados, fotos, cuidados, benefícios, pacotes e preferências. Somente você acessa seu espaço pessoal.</p><Link className="botao-ouro" href="/cliente/beleza">Acessar Minha Beleza</Link></section>
+        <section className="p9-experience entra">{salao.fotoCapa&&<img src={salao.fotoCapa} alt="" loading="lazy"/>}<small className="p9-kicker">Área exclusiva da cliente</small><h2>Minha Beleza</h2><p>Seus resultados, cuidados, benefícios e preferências. Um espaço só seu.</p><Link className="p9-primary" href="/cliente/beleza">Acessar Minha Beleza →</Link></section>
         {proximo && <Proximo a={proximo} />}
 
         {outros.length > 0 && (

@@ -93,6 +93,7 @@ function Formulario() {
   return (
     <main className="tela tela-entrar">
       <LogoDe salao={salao} tamanho={112} className="entrar-monograma" />
+        <p className="p9-login-label">ÁREA DE ACESSO · SUA CONTA</p>
       <h1>{modo === "entrar" ? (soCliente ? "Entrar como cliente" : "Entrar") : "Criar sua conta"}</h1>
       <p className="tela-sub">
         {modo === "entrar"
@@ -167,7 +168,7 @@ function Formulario() {
 
 export default function Entrar() {
   return (
-    <div className="app">
+    <div className="app p9-surface p9-login">
       <BarraTopo voltar="/" />
       <Suspense>
         <Formulario />
