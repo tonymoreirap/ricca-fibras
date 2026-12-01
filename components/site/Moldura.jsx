@@ -11,6 +11,7 @@ export function Cabecalho({ cta = true }) {
           <a href="/#recursos">Recursos</a>
           <a href="/#planos">Planos</a>
           <a href="/#duvidas">Dúvidas</a>
+          <Link href="/explorar">Encontrar salões</Link>
           <Link href="/contato">Contato</Link>
         </nav>
         {cta && <a className="st-botao st-botao-p" href="/criar">Testar grátis</a>}
@@ -21,7 +22,8 @@ export function Cabecalho({ cta = true }) {
             <a href="/#recursos">Recursos</a>
             <a href="/#planos">Planos e preços</a>
             <a href="/#duvidas">Dúvidas</a>
-            <Link href="/contato">Contato</Link>
+            <Link href="/explorar">Encontrar salões</Link>
+          <Link href="/contato">Contato</Link>
           </div>
         </details>
       </div>
@@ -46,6 +48,7 @@ export function Rodape() {
         </nav>
         <nav aria-label="Empresa">
           <h2>Empresa</h2>
+          <Link href="/explorar">Encontrar salões</Link>
           <Link href="/contato">Contato</Link>
           <Link href="/termos">Termos de uso</Link>
           <Link href="/privacidade">Privacidade</Link>

@@ -26,6 +26,8 @@ function PrivacidadeSite() {
             Nome, celular, agendamentos, recibos e, se a cliente escolher, o e-mail da conta Google. Cada salão vê apenas as próprias
             clientes. Nesses dados, o salão é o controlador e a Tons Dellas trata as informações em nome dele, só para o app funcionar.
           </p>
+          <h2>Vitrine de salões</h2>
+          <p>A divulgação é opcional e inclui nome comercial, cidade, estado, categoria e endereço do app. A proprietária pode retirar o estabelecimento do diretório a qualquer momento. Não divulgamos cadastros de clientes nem avaliações privadas.</p>
           <h2>Formulário de contato</h2>
           <p>O formulário permite responder a dúvidas e solicitações. Comunicações promocionais dependem da autorização aplicável; você pode pedir a interrupção dessas comunicações.</p>
           <h2>Com quem compartilhamos</h2>
@@ -92,6 +94,8 @@ export default async function Privacidade() {
           Vercel) e só o salão em que você é cliente tem acesso a eles. Cada salão da plataforma vê apenas as próprias clientes.
         </p>
 
+        <h2>Relacionamento, pacotes e avaliações</h2>
+        <p>O salão pode registrar pedidos de encaixe, pacotes de serviços, atendimentos associados e avaliações privadas. Mensagens comerciais exigem autorização registrada; você pode solicitar a revogação ao salão. A avaliação é limitada ao atendimento elegível e não é divulgada na vitrine pública.</p>
         <h2>Login com Google</h2>
         <p>
           Ao entrar com o Google, recebemos apenas seu nome, e-mail e um identificador da conta. Não temos acesso à sua senha
