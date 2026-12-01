@@ -1,0 +1,7 @@
+import Link from 'next/link';
+import {Brand,Waves,Tiles,Trust} from './PremiumBrand';
+import BotaoGoogle from '../BotaoGoogle';
+import Assinatura from '../Assinatura';
+import {SoNoTema} from '../TemaSazonal';
+import RedirecionarLogado from '../RedirecionarLogado';
+export default function PremiumWelcome({salao}){return <main className="p9-surface p9-welcome"><RedirecionarLogado/><Waves/><Brand salao={salao}/><SoNoTema><p className="entrada-natal">Edição de Natal</p></SoNoTema><p className="p9-kicker">Seu espaço exclusivo de beleza</p><h1>Seu momento de beleza, <em>do seu jeito.</em></h1><p className="p9-copy">{salao.frase||'Agende seus horários, acompanhe seus cuidados e descubra os benefícios do seu salão.'}</p>{salao.fotoCapa&&<div className="p9-capa"><img src={salao.fotoCapa} alt={'Foto de apresentação de '+salao.nome} width="720" height="480" fetchPriority="high"/><span>{salao.nome}</span></div>}<Tiles items={ [['calendar','Agenda online'],['image','Meus resultados'],['gift','Meus benefícios']] }/><div className="p9-actions"><Link className="p9-primary" href="/entrar?perfil=cliente">Entrar</Link><Link className="p9-outline" href="/entrar?nova=1&perfil=cliente">Criar minha conta</Link><BotaoGoogle perfil="cliente" destino="/cliente" /><Link className="p9-outline" href="/visitante">Continuar como visitante</Link></div><Link className="p9-rolelink" href="/admin/entrar">Sou da empresa · painel administrativo</Link><Trust items={ [['calendar','Agende online'],['shield','Acesso privado'],['heart','Seu salão']] }/><Assinatura/></main>}
