@@ -169,7 +169,7 @@ export default function Cliente() {
     setOla(saudacao());
     const s = lerSessao("cliente");
     if (!s?.token) {
-      router.replace("/entrar");
+      router.replace("/entrar?perfil=cliente&volta=/cliente");
       return;
     }
     rpc("cliente_area", { p_token: s.token })
@@ -246,7 +246,7 @@ export default function Cliente() {
           </p>
         )}
 
-        <section className="vazio vidro entra"><h2>Minha Beleza</h2><p>Seus resultados, cuidados, benefícios, pacotes e preferências em um só lugar.</p><Link className="botao-ouro" href="/cliente/beleza">Acessar Minha Beleza</Link></section>
+        <section className="vazio vidro entra"><small>ÁREA EXCLUSIVA DA CLIENTE</small><h2>Minha Beleza</h2><p>Seus resultados, fotos, cuidados, benefícios, pacotes e preferências. Somente você acessa seu espaço pessoal.</p><Link className="botao-ouro" href="/cliente/beleza">Acessar Minha Beleza</Link></section>
         {proximo && <Proximo a={proximo} />}
 
         {outros.length > 0 && (
