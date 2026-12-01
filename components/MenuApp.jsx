@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import GrowthIcon from "./comercial/GrowthIcon";
 import { usePathname, useRouter } from "next/navigation";
 import { rpc } from "../lib/supabase";
 import { MASTER_MARKER } from "../lib/masterSessionPolicy.mjs";
@@ -28,12 +29,13 @@ export async function sairDeTudo(router) {
 }
 
 // Menu fixo do rodapé para quem entrou. A dona vê o Painel; a cliente vê a área dela.
-export default function MenuApp({ quem, aoNovoHorario }) {
+export default function MenuApp({ quem, aoNovoHorario, premiumAdmin=false, aoIrSecao, aoMais }) {
   const router = useRouter();
   const rota = usePathname();
   if (!quem) return null;
   const atual = (h) => (rota === h ? "page" : undefined);
   const admin = quem.tipo === "admin";
+  if(admin&&premiumAdmin)return <nav className="abas p9-bottom" aria-label="Menu empresa"><button type="button" aria-current="page" onClick={()=>window.scrollTo({top:0,behavior:"smooth"})}><IconeCasa/>Início</button><button type="button" onClick={()=>aoIrSecao?.("agenda")}><IconeCalendario/>Agenda</button><button type="button" onClick={()=>aoIrSecao?.("clientes")}><GrowthIcon name="users"/>Clientes</button><Link href="/admin/resultados"><GrowthIcon name="wallet"/>Financeiro</Link><button type="button" onClick={aoMais}><GrowthIcon name="more"/>Mais</button></nav>;
 
   return (
     <nav className="abas" aria-label="Menu">
