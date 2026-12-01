@@ -5,7 +5,9 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "test:session": "node --test scripts/test-master-session-v53.mjs",
+    "prebuild": "npm run test:session"
   },
   "dependencies": {
     "@fontsource/jost": "5.3.0",
