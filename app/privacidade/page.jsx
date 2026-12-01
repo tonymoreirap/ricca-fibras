@@ -34,7 +34,7 @@ function PrivacidadeSite() {
             pagamentos passam pelo Mercado Pago. Senhas são protegidas por hash, não armazenadas em texto legível. Registramos eventos de sessões administrativas e alterações de situação das cobranças para segurança e auditoria, sem guardar senhas ou tokens nesses registros.
           </p>
           <h2>Cookies e armazenamento</h2>
-          <p>Usamos armazenamento do navegador para manter o acesso e medir sessões no site institucional. Não usamos cookies de propaganda.</p>
+          <p>Usamos armazenamento do navegador para manter o acesso e medir sessões no site institucional. No painel Master, a sessão usa um cookie essencial, HttpOnly, restrito ao domínio e ao HTTPS, com validade de até 24 horas; o armazenamento local contém apenas um marcador de sessão e dados de apresentação, não o token Master. Não usamos cookies de propaganda.</p>
           <h2>Contagem de visitas</h2>
           <p>
             Para saber quantas pessoas visitam o site e os apps dos salões, contamos cada visita de forma anônima: guardamos só o dia,

@@ -1,6 +1,6 @@
 // Service worker simples: busca na rede primeiro e guarda uma cópia
 // para o site abrir mesmo sem internet.
-const CACHE = "rica-v8";
+const CACHE = "rica-v9";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.add("/")));
@@ -20,11 +20,15 @@ self.addEventListener("fetch", (event) => {
   const req = event.request;
   const url = new URL(req.url);
   if (req.method !== "GET" || url.origin !== self.location.origin || url.pathname.startsWith("/api/")) return;
+  // Never cache administrative navigation, login or private Next.js payloads.
+  if (/^\/(master|admin|equipe|cliente|google)(\/|$)/.test(url.pathname) || req.headers.get("RSC")==="1" || url.searchParams.has("_rsc")) return;
   event.respondWith(
     fetch(req)
       .then((res) => {
-        const copia = res.clone();
-        caches.open(CACHE).then((c) => c.put(req, copia));
+        if(res.ok&&!/private|no-store/i.test(res.headers.get("cache-control")||"")){
+          const copia = res.clone();
+          caches.open(CACHE).then((c) => c.put(req, copia));
+        }
         return res;
       })
       .catch(() => caches.match(req).then((r) => r || caches.match("/")))

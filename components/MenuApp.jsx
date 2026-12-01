@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { rpc } from "../lib/supabase";
+import { MASTER_MARKER } from "../lib/masterSessionPolicy.mjs";
 import { lerSessao, limparSessao } from "../lib/sessao";
 import { IconeCasa, IconeBrilho, IconeCalendario, IconeSair, IconeCoroa, IconeMais } from "./Icones";
 
@@ -20,9 +21,9 @@ export function useQuemEsta() {
 
 export async function sairDeTudo(router) {
   const tokens = [lerSessao("admin")?.token, lerSessao("cliente")?.token].filter(Boolean);
-  limparSessao("admin");
+  const encerramento=limparSessao("admin");
   limparSessao("cliente");
-  await Promise.all(tokens.map((t) => rpc("sair", { p_token: t }).catch(() => {})));
+  await Promise.all([encerramento,...tokens.filter(t=>t!==MASTER_MARKER).map(t=>rpc("sair",{p_token:t}).catch(()=>{}))]);
   router.replace("/");
 }
 
