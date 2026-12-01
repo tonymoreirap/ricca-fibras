@@ -34,6 +34,17 @@ alter table interno.exp_clube enable row level security;
 alter table interno.exp_resgates enable row level security;
 alter table interno.exp_pedidos enable row level security;
 revoke all on interno.exp_perfil,interno.exp_diario,interno.exp_clube,interno.exp_resgates,interno.exp_pedidos from public,anon,authenticated,app_dono,service_role;
+create table interno.exp_indicadores (
+ conta_id uuid primary key references public.contas(id), empresa_id uuid not null references public.empresas(id),
+ codigo text not null unique default encode(extensions.gen_random_bytes(8),'hex'), criado timestamptz not null default now()
+);
+create table interno.exp_indicacoes (
+ indicada uuid primary key references public.contas(id), indicador uuid not null references interno.exp_indicadores(conta_id),
+ empresa_id uuid not null references public.empresas(id), criado timestamptz not null default now(), check(indicada<>indicador)
+);
+alter table interno.exp_indicadores enable row level security;
+alter table interno.exp_indicacoes enable row level security;
+revoke all on interno.exp_indicadores,interno.exp_indicacoes from public,anon,authenticated,app_dono,service_role;
 create or replace function interno.exp_cliente(p_token text) returns public.contas
 language plpgsql stable security definer set search_path='' as $$
 declare c public.contas;
@@ -45,6 +56,7 @@ end $$;
 create or replace function interno.exp_saldo(e uuid,c uuid) returns bigint
 language sql stable security definer set search_path='' as $$
  select coalesce((select count(*)*k.pontos from public.agendamentos a where a.empresa_id=e and a.conta_id=c and a.status='concluido' and not a.demo and a.fim>=k.inicio and a.fim<=now()),0)
++ coalesce((select count(*)*k.pontos from interno.exp_indicacoes i where i.empresa_id=e and i.indicador=c and i.criado>=k.inicio and exists(select 1 from public.agendamentos a where a.empresa_id=e and a.conta_id=i.indicada and a.status='concluido' and not a.demo and a.inicio>=i.criado and a.fim<=now())),0)
  - coalesce((select sum(r.pontos) from interno.exp_resgates r where r.empresa_id=e and r.conta_id=c and r.estado in ('solicitado','entregue')),0)
  from interno.exp_clube k where k.empresa_id=e
 $$;
@@ -59,12 +71,13 @@ begin
  'diario',coalesce((select jsonb_agg(to_jsonb(t)) from (select d.agendamento_id,a.servico_nome,a.inicio,d.produtos,d.cuidados,d.estilo,(d.antes is not null and p.fotos) as tem_antes,(d.depois is not null and p.fotos) as tem_depois from interno.exp_diario d join public.agendamentos a on a.id=d.agendamento_id left join interno.exp_perfil p on p.conta_id=d.conta_id and p.empresa_id=e where d.empresa_id=e and d.conta_id=c.id order by a.inicio desc limit 50)t),'[]'),
  'pacotes',coalesce((select jsonb_agg(to_jsonb(t)) from (select nome,sessoes,usadas,validade from interno.suite_pacotes where empresa_id=e and celular=c.celular order by criado desc limit 50)t),'[]'),
  'clube',(select jsonb_build_object('ativo',ativo,'pontos',pontos,'custo',custo,'beneficio',beneficio,'saldo',greatest(0,interno.exp_saldo(e,c.id))) from interno.exp_clube where empresa_id=e),
+ 'indicacao',jsonb_build_object('codigo',(select codigo from interno.exp_indicadores where conta_id=c.id and empresa_id=e),'usou',exists(select 1 from interno.exp_indicacoes where indicada=c.id and empresa_id=e),'confirmadas',(select count(*) from interno.exp_indicacoes i where i.indicador=c.id and i.empresa_id=e and exists(select 1 from public.agendamentos a where a.empresa_id=e and a.conta_id=i.indicada and a.status='concluido' and not a.demo and a.inicio>=i.criado and a.fim<=now()))),
  'resgates',coalesce((select jsonb_agg(to_jsonb(t)) from (select id,pontos,beneficio,estado,criado from interno.exp_resgates where empresa_id=e and conta_id=c.id order by criado desc limit 50)t),'[]'),
  'pedidos',coalesce((select jsonb_agg(to_jsonb(t)) from (select id,tipo,dia,texto,estado,resposta,criado from interno.exp_pedidos where empresa_id=e and conta_id=c.id order by criado desc limit 50)t),'[]'));
 end $$;
 create or replace function public.cliente_experience_acao(p_token text,p_acao text,p jsonb) returns jsonb
 language plpgsql security definer set search_path='' as $$
-declare c public.contas:=interno.exp_cliente(p_token); e uuid:=c.empresa_id; k interno.exp_clube; aid uuid; fav uuid;
+declare c public.contas:=interno.exp_cliente(p_token); e uuid:=c.empresa_id; k interno.exp_clube; aid uuid; fav uuid; indicador_id uuid;
 begin
  perform pg_advisory_xact_lock(hashtextextended('exp-client:'||c.id::text,0));
  case p_acao
@@ -81,6 +94,15 @@ begin
  if aid is not null and not exists(select 1 from public.agendamentos where id=aid and empresa_id=e and cliente_celular=c.celular and not demo) then raise exception 'Atendimento inválido.';end if;
  if p->>'tipo' in ('encaixe','reagendar') and (nullif(p->>'dia','') is null or (p->>'dia')::date<interno.hoje() or (p->>'dia')::date>interno.hoje()+120) then raise exception 'Data inválida.';end if;
  insert into interno.exp_pedidos(empresa_id,conta_id,tipo,agendamento_id,dia,texto) values(e,c.id,p->>'tipo',aid,nullif(p->>'dia','')::date,btrim(p->>'texto'));
+ when 'gerar_indicacao' then
+ if not exists(select 1 from interno.exp_clube where empresa_id=e and ativo) then raise exception 'Clube indisponível.';end if;
+ insert into interno.exp_indicadores(conta_id,empresa_id) values(c.id,e) on conflict(conta_id) do nothing;
+ when 'usar_indicacao' then
+ if not exists(select 1 from interno.exp_clube where empresa_id=e and ativo) then raise exception 'Clube indisponível.';end if;
+ select conta_id into indicador_id from interno.exp_indicadores where empresa_id=e and codigo=lower(btrim(p->>'codigo'));
+ if indicador_id is null or indicador_id=c.id or exists(select 1 from public.agendamentos where empresa_id=e and cliente_celular=c.celular and not demo and status='concluido') then raise exception 'Código inválido ou cliente já atendida.';end if;
+ insert into interno.exp_indicacoes(indicada,indicador,empresa_id) values(c.id,indicador_id,e) on conflict(indicada) do nothing;
+ if not found then raise exception 'Indicação já registrada.';end if;
  when 'resgate' then
  select * into k from interno.exp_clube where empresa_id=e and ativo for share;
  if not found or coalesce(interno.exp_saldo(e,c.id),0)<k.custo then raise exception 'Saldo insuficiente ou clube indisponível.';end if;
