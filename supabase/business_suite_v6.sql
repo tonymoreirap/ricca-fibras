@@ -36,7 +36,7 @@ declare c public.contas; e uuid;
 begin
  c:=interno.conta_da_sessao(p_token,array['admin','master']);
  e:=interno.empresa_atual();
- if e is null or (c.papel<>'master' and c.empresa_id is distinct from e) or not exists(select 1 from public.empresas where id=e and ativa and situacao in ('ativa','teste','cortesia')) then raise exception 'Salão indisponível.';end if;
+ if e is null or (c.papel<>'master' and c.empresa_id is distinct from e) or not exists(select 1 from public.empresas where id=e and ativa and situacao in ('ativa','teste')) then raise exception 'Salão indisponível.';end if;
  return e;
 end $$;
 create or replace function public.admin_suite(p_token text) returns jsonb
@@ -96,17 +96,17 @@ begin
 end $$;
 create or replace function public.suite_vitrine_publica() returns jsonb
 language sql stable security definer set search_path='' as $$
- select coalesce(jsonb_agg(to_jsonb(t)),'[]') from (select e.nome,e.slug,v.cidade,v.uf,v.categoria from interno.suite_vitrine v join public.empresas e on e.id=v.empresa_id where v.publicada and e.ativa and e.situacao in ('ativa','teste','cortesia') and e.slug ~ '^[a-z0-9-]+$' order by e.nome limit 500)t
+ select coalesce(jsonb_agg(to_jsonb(t)),'[]') from (select e.nome,e.slug,interno.host_empresa(e) as host,v.cidade,v.uf,v.categoria from interno.suite_vitrine v join public.empresas e on e.id=v.empresa_id where v.publicada and e.ativa and e.situacao in ('ativa','teste') and e.slug ~ '^[a-z0-9-]+$' order by e.nome limit 500)t
 $$;
 create or replace function public.master_suite_status(p_token text) returns jsonb
 language plpgsql stable security definer set search_path='' as $$
 begin
  perform interno.so_master(p_token);
- return jsonb_build_object('ok',true,'saloes_publicados',(select count(*) from interno.suite_vitrine v join public.empresas e on e.id=v.empresa_id where v.publicada and e.ativa),
+ return jsonb_build_object('ok',true,'saloes_publicados',(select count(*) from interno.suite_vitrine v join public.empresas e on e.id=v.empresa_id where v.publicada and e.ativa and e.situacao in ('ativa','teste')),
  'webhook_pendentes',(select count(*) from interno.mp_webhook_fila where estado='pendente'),
  'webhook_falhas',(select count(*) from interno.mp_webhook_fila where estado='falha'),
  'saloes_sem_atividade_30d',(select count(*) from public.empresas e where e.ativa and not exists(select 1 from public.agendamentos a where a.empresa_id=e.id and not a.demo and a.criado_em>=now()-interval '30 days')),
- 'geografia',coalesce((select jsonb_agg(to_jsonb(t)) from (select v.uf,count(*) total from interno.suite_vitrine v join public.empresas e on e.id=v.empresa_id where v.publicada and e.ativa group by v.uf order by count(*) desc)t),'[]'));
+ 'geografia',coalesce((select jsonb_agg(to_jsonb(t)) from (select v.uf,count(*) total from interno.suite_vitrine v join public.empresas e on e.id=v.empresa_id where v.publicada and e.ativa and e.situacao in ('ativa','teste') group by v.uf order by count(*) desc)t),'[]'));
 end $$;
 revoke all on function interno.suite_empresa(text),public.admin_suite(text),public.admin_suite_acao(text,text,jsonb),public.suite_vitrine_publica(),public.master_suite_status(text) from public,anon,authenticated,app_dono,service_role;
 grant execute on function public.admin_suite(text),public.admin_suite_acao(text,text,jsonb),public.suite_vitrine_publica(),public.master_suite_status(text) to anon,authenticated;
