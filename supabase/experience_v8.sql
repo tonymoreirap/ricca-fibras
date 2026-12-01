@@ -9,6 +9,7 @@ create table interno.exp_diario (
  conta_id uuid not null references public.contas(id), produtos text not null default '' check(length(produtos)<=500),
  cuidados text not null default '' check(length(cuidados)<=1000), estilo text not null default '' check(length(estilo)<=200),
  antes text check(length(antes)<=180000), depois text check(length(depois)<=180000),
+ custo_material numeric(12,2) check(custo_material>=0),
  atualizado timestamptz not null default now()
 );
 create table interno.exp_clube (
@@ -101,10 +102,12 @@ language plpgsql stable security definer set search_path='' as $$
 declare e uuid:=interno.suite_empresa(p_token); m timestamptz:=date_trunc('month',now() at time zone 'America/Fortaleza') at time zone 'America/Fortaleza';
 begin
  return jsonb_build_object('ok',true,
- 'agenda',coalesce((select jsonb_agg(to_jsonb(t)) from (select a.id,a.cliente_nome,a.servico_nome,a.inicio,c.id conta_id,coalesce(p.fotos,false) fotos,d.produtos,d.cuidados,d.estilo,(d.antes is not null) tem_antes,(d.depois is not null) tem_depois from public.agendamentos a join public.contas c on c.id=a.conta_id and c.empresa_id=e and c.papel='cliente' and c.verificado and not c.demo left join interno.exp_perfil p on p.conta_id=c.id and p.empresa_id=e left join interno.exp_diario d on d.agendamento_id=a.id and d.empresa_id=e where a.empresa_id=e and a.status='concluido' and not a.demo order by a.inicio desc limit 100)t),'[]'),
+ 'agenda',coalesce((select jsonb_agg(to_jsonb(t)) from (select a.id,a.cliente_nome,a.servico_nome,a.inicio,c.id conta_id,coalesce(p.fotos,false) fotos,d.produtos,d.cuidados,d.estilo,d.custo_material,(d.antes is not null) tem_antes,(d.depois is not null) tem_depois from public.agendamentos a join public.contas c on c.id=a.conta_id and c.empresa_id=e and c.papel='cliente' and c.verificado and not c.demo left join interno.exp_perfil p on p.conta_id=c.id and p.empresa_id=e left join interno.exp_diario d on d.agendamento_id=a.id and d.empresa_id=e where a.empresa_id=e and a.status='concluido' and not a.demo order by a.inicio desc limit 100)t),'[]'),
  'pedidos',coalesce((select jsonb_agg(to_jsonb(t)) from (select p.id,p.tipo,p.dia,p.texto,p.estado,p.resposta,p.criado,c.nome from interno.exp_pedidos p join public.contas c on c.id=p.conta_id and c.empresa_id=e where p.empresa_id=e order by (p.estado='aberto') desc,p.criado desc limit 100)t),'[]'),
  'resgates',coalesce((select jsonb_agg(to_jsonb(t)) from (select r.id,r.pontos,r.beneficio,r.estado,r.criado,c.nome from interno.exp_resgates r join public.contas c on c.id=r.conta_id and c.empresa_id=e where r.empresa_id=e order by (r.estado='solicitado') desc,r.criado desc limit 100)t),'[]'),
  'clube',(select to_jsonb(k)-'empresa_id' from interno.exp_clube k where empresa_id=e),
+ 'serie',coalesce((select jsonb_agg(to_jsonb(t) order by mes) from (select g::date mes,coalesce((select sum(a.valor) from public.agendamentos a where a.empresa_id=e and not a.demo and a.status='concluido' and a.inicio>=g and a.inicio<g+interval '1 month' and a.inicio<=now()),0) valor from generate_series(m-interval '5 months',m,interval '1 month') g)t),'[]'),
+ 'servicos',coalesce((select jsonb_agg(to_jsonb(t)) from (select a.servico_nome, count(*) qtd,sum(a.valor) faturado,count(d.custo_material) custos_informados,coalesce(sum(d.custo_material),0) custo_material,coalesce(sum(a.valor*coalesce(q.comissao_pct,0)/100),0) comissao_estimada from public.agendamentos a left join interno.exp_diario d on d.agendamento_id=a.id and d.empresa_id=e left join public.equipe q on q.id=a.profissional_id and q.empresa_id=e where a.empresa_id=e and a.status='concluido' and not a.demo and a.inicio>=m and a.inicio<=now() group by a.servico_nome order by sum(a.valor) desc limit 50)t),'[]'),
  'metricas',jsonb_build_object('faturado',(select coalesce(sum(valor),0) from public.agendamentos where empresa_id=e and status='concluido' and not demo and inicio>=m and inicio<=now()),
  'anterior',(select coalesce(sum(valor),0) from public.agendamentos where empresa_id=e and status='concluido' and not demo and inicio>=m-interval '1 month' and inicio<m),
  'atendimentos',(select count(*) from public.agendamentos where empresa_id=e and status='concluido' and not demo and inicio>=m and inicio<=now()),
@@ -128,7 +131,7 @@ begin
  if cid is null then raise exception 'Cliente precisa ter conta confirmada e vinculada.';end if;
  perform pg_advisory_xact_lock(hashtextextended('exp-client:'||cid::text,0));
  if p_acao='diario' then
- insert into interno.exp_diario(agendamento_id,empresa_id,conta_id,produtos,cuidados,estilo) values(a.id,e,cid,coalesce(p->>'produtos',''),coalesce(p->>'cuidados',''),coalesce(p->>'estilo','')) on conflict(agendamento_id) do update set produtos=excluded.produtos,cuidados=excluded.cuidados,estilo=excluded.estilo,atualizado=now() where interno.exp_diario.empresa_id=e and interno.exp_diario.conta_id=cid;
+ insert into interno.exp_diario(agendamento_id,empresa_id,conta_id,produtos,cuidados,estilo,custo_material) values(a.id,e,cid,coalesce(p->>'produtos',''),coalesce(p->>'cuidados',''),coalesce(p->>'estilo',''),nullif(p->>'custo_material','')::numeric) on conflict(agendamento_id) do update set produtos=excluded.produtos,cuidados=excluded.cuidados,estilo=excluded.estilo,custo_material=excluded.custo_material,atualizado=now() where interno.exp_diario.empresa_id=e and interno.exp_diario.conta_id=cid;
  else
  if not exists(select 1 from interno.exp_perfil where conta_id=cid and empresa_id=e and fotos) then raise exception 'Cliente ainda não autorizou fotos privadas.';end if;
  lado:=p->>'lado';foto:=p->>'base64';
