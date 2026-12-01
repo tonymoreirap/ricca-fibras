@@ -10,7 +10,7 @@ import GrowthDashboard from '../../../components/comercial/GrowthDashboard';
 const num=v=>v==null?'—':Number(v).toLocaleString('pt-BR');
 const money=v=>v==null?'—':Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const date=v=>v?new Date(v.length===10?v+'T12:00:00-03:00':v).toLocaleString('pt-BR',{timeZone:'America/Fortaleza',dateStyle:'short',...(v.length>10?{timeStyle:'short'}:{})}):'—';
-const sourceLabels={direto:'Direto / sem referência',instagram:'Instagram',facebook:'Facebook',whatsapp:'WhatsApp',google:'Google',tiktok:'TikTok',busca:'Outras buscas','outros sites':'Outros sites'};
+const sourceLabels={direto:'Origem não identificada',instagram:'Instagram',facebook:'Facebook',whatsapp:'WhatsApp',google:'Google',tiktok:'TikTok',busca:'Outras buscas','outros sites':'Outros sites'};
 const states={teste:'Em teste',ativa:'Ativa',atrasada:'Atrasada',suspensa:'Suspensa'};
 const fields={1:'hoje',7:'semana',30:'mes'};
 function Icon({name}){const paths={users:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8m13 10v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75',phone:'M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2m4 16h.01',chart:'M3 3v18h18M7 14l4-4 4 4 6-7',clock:'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20m0-16v6l4 2',mail:'M3 5h18v14H3zm0 1 9 7 9-7',store:'M3 9l2-6h14l2 6M4 10v11h16V10M9 21v-7h6v7',crown:'m2 8 5 4 5-7 5 7 5-4-3 12H5z'};return <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[name]||paths.chart}/></svg>}
