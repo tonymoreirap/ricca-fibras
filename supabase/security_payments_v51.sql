@@ -194,6 +194,10 @@ begin
 end;
 $function$
 ;
+-- Checkout reads private billing tables and the gateway through the validated owner guard.
+alter function public.admin_mensalidade_ciclo(text,text,text) owner to postgres;
+revoke all on function public.admin_mensalidade_ciclo(text,text,text) from public,anon,authenticated;
+grant execute on function public.admin_mensalidade_ciclo(text,text,text) to anon,authenticated;
 -- Route the legacy monthly endpoint through the same protected implementation.
 create or replace function public.admin_mensalidade(p_token text,p_plano text default null) returns jsonb
 language sql security definer set search_path='' as $$
@@ -202,4 +206,50 @@ $$;
 -- Explicitly maintain ownership and grants of existing RPCs.
 revoke execute on function interno.cobranca_paga(uuid,text,text),interno.mp_conferir(uuid),interno.mp_revisar_pagas(),interno.pagamento_manual(uuid,integer),interno.conciliar_cobrancas() from public,anon,authenticated;
 grant execute on function interno.cobranca_paga(uuid,text,text),interno.mp_conferir(uuid),interno.mp_revisar_pagas(),interno.pagamento_manual(uuid,integer),interno.conciliar_cobrancas() to app_dono;
+-- Minimal audit trail: never persist tokens, passwords, card data or raw headers.
+create table if not exists interno.security_audit (
+ id bigint generated always as identity primary key,
+ criado timestamptz not null default now(), evento text not null,
+ empresa_id uuid, conta_id uuid, referencia uuid, detalhe jsonb not null default '{}'::jsonb
+);
+alter table interno.security_audit enable row level security;
+revoke all on interno.security_audit from public,anon,authenticated,app_dono,service_role;
+create index if not exists security_audit_criado_v51 on interno.security_audit(criado desc);
+create or replace function interno.security_audit_sessao() returns trigger
+language plpgsql security definer set search_path='' as $$
+declare c public.contas;
+begin
+ select * into c from public.contas where id=new.conta_id;
+ if c.papel in ('admin','master','profissional') then
+  insert into interno.security_audit(evento,empresa_id,conta_id,detalhe) values('sessao_criada',c.empresa_id,c.id,jsonb_build_object('perfil',c.papel,'expira_em',new.expira_em));
+ end if;
+ return new;
+end $$;
+create or replace function interno.security_audit_cobranca() returns trigger
+language plpgsql security definer set search_path='' as $$
+begin
+ if tg_op='INSERT' then
+  insert into interno.security_audit(evento,empresa_id,referencia,detalhe) values('cobranca_criada',new.empresa_id,new.id,jsonb_build_object('valor',new.valor,'meses',new.meses,'plano',new.plano));
+ elsif new.status is distinct from old.status then
+  insert into interno.security_audit(evento,empresa_id,referencia,detalhe) values('cobranca_status',new.empresa_id,new.id,jsonb_build_object('antes',old.status,'depois',new.status,'meses',new.meses));
+ end if;
+ return new;
+end $$;
+revoke all on function interno.security_audit_sessao(),interno.security_audit_cobranca() from public,anon,authenticated,app_dono,service_role;
+drop trigger if exists security_audit_sessao_v51 on public.sessoes;
+create trigger security_audit_sessao_v51 after insert on public.sessoes for each row execute function interno.security_audit_sessao();
+drop trigger if exists security_audit_cobranca_v51 on public.cobrancas;
+create trigger security_audit_cobranca_v51 after insert or update of status on public.cobrancas for each row execute function interno.security_audit_cobranca();
+create or replace function public.master_security_status(p_token text) returns jsonb
+language plpgsql stable security definer set search_path='' as $$
+begin
+ perform interno.so_master(p_token);
+ return jsonb_build_object('ok',true,
+ 'auditoria_7d',(select count(*) from interno.security_audit where criado>=now()-interval '7 days'),
+ 'sessoes_admin_7d',(select count(*) from interno.security_audit where evento='sessao_criada' and criado>=now()-interval '7 days'),
+ 'cobrancas_7d',(select count(*) from interno.security_audit where evento='cobranca_criada' and criado>=now()-interval '7 days'),
+ 'ultimos',coalesce((select jsonb_agg(to_jsonb(x) order by criado desc) from (select a.criado,a.evento,e.nome as empresa,a.detalhe from interno.security_audit a left join public.empresas e on e.id=a.empresa_id order by a.criado desc limit 30) x),'[]'::jsonb));
+end $$;
+revoke all on function public.master_security_status(text) from public,anon,authenticated;
+grant execute on function public.master_security_status(text) to anon,authenticated;
 notify pgrst,'reload schema';
