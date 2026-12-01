@@ -171,13 +171,13 @@ begin
  return jsonb_build_object('ok',true);
 end $$;
 create or replace function public.admin_experience_foto(p_token text,p_id uuid,p_lado text) returns jsonb
-language plpgsql stable security definer set search_path='' as $
+language plpgsql stable security definer set search_path='' as $$
 declare e uuid:=interno.suite_empresa(p_token); v text;
 begin
  if p_lado is null or p_lado not in ('antes','depois') then raise exception 'Foto inválida.';end if;
  select case when p_lado='antes' then d.antes else d.depois end into v from interno.exp_diario d join interno.exp_perfil p on p.conta_id=d.conta_id and p.empresa_id=d.empresa_id and p.fotos where d.agendamento_id=p_id and d.empresa_id=e;
  return jsonb_build_object('ok',v is not null,'base64',v);
-end $;
+end $$;
 revoke all on function interno.exp_cliente(text),interno.exp_saldo(uuid,uuid),public.cliente_experience(text),public.cliente_experience_acao(text,text,jsonb),public.cliente_experience_foto(text,uuid,text),public.admin_experience(text),public.admin_experience_foto(text,uuid,text),public.admin_experience_acao(text,text,jsonb) from public,anon,authenticated,app_dono,service_role;
 grant execute on function public.cliente_experience(text),public.cliente_experience_acao(text,text,jsonb),public.cliente_experience_foto(text,uuid,text),public.admin_experience(text),public.admin_experience_acao(text,text,jsonb) to anon,authenticated;
 notify pgrst,'reload schema';
