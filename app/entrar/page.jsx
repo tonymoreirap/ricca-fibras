@@ -17,6 +17,7 @@ function Formulario() {
   const salao = useSalao();
   const router = useRouter();
   const busca = useSearchParams();
+  const soCliente = busca.get("perfil") === "cliente";
   const [modo, setModo] = useState(busca.get("nova") === "1" ? "criar" : "entrar");
   const convite = (busca.get("convite") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12);
   const [nome, setNome] = useState("");
@@ -28,7 +29,7 @@ function Formulario() {
   const volta = /^\/(?!\/)[\w\-/]*$/.test(pedidoVolta) ? pedidoVolta : "/cliente";
 
   useEffect(() => {
-    if (lerSessao("admin")?.token) return router.replace("/admin");
+    if (!soCliente && lerSessao("admin")?.token) return router.replace("/admin");
     if (lerSessao("cliente")?.token) return router.replace(volta);
     try {
       const salvo = JSON.parse(localStorage.getItem("rica:cliente") || "null");
@@ -39,10 +40,10 @@ function Formulario() {
     } catch {}
     const c = (busca.get("c") || "").replace(/\D/g, "");
     if (c) setCelular(mascaraCelular(c));
-  }, [router, busca, volta]);
+  }, [router, busca, volta, soCliente]);
 
   // no "Já tenho conta" o mesmo campo aceita celular (cliente) ou e-mail (dona e equipe)
-  const ehEmail = modo === "entrar" && /[a-z@]/i.test(celular);
+  const ehEmail = !soCliente && modo === "entrar" && /[a-z@]/i.test(celular);
   const digitos = celular.replace(/\D/g, "");
   const valido = ehEmail
     ? /^\S+@\S+\.\S+$/.test(celular.trim()) && senha.length > 0
@@ -92,10 +93,10 @@ function Formulario() {
   return (
     <main className="tela tela-entrar">
       <LogoDe salao={salao} tamanho={112} className="entrar-monograma" />
-      <h1>{modo === "entrar" ? "Entrar" : "Criar sua conta"}</h1>
+      <h1>{modo === "entrar" ? (soCliente ? "Entrar como cliente" : "Entrar") : "Criar sua conta"}</h1>
       <p className="tela-sub">
         {modo === "entrar"
-          ? "Clientes entram com o celular. A equipe do salão, com o e-mail."
+          ? (soCliente ? "Acesse sua conta pessoal com seu celular. Sua sessão administrativa permanece separada." : "Clientes entram com o celular. A equipe do salão, com o e-mail.")
           : "Seus horários, recibos e manutenções em um só lugar."}
       </p>
 
@@ -108,7 +109,7 @@ function Formulario() {
         </button>
       </div>
 
-      <BotaoGoogle convite={convite} texto={convite ? "Ativar meu acesso com Google" : "Continuar com Google"} />
+      {!soCliente && <BotaoGoogle convite={convite} texto={convite ? "Ativar meu acesso com Google" : "Continuar com Google"} />}
 
       <form className="form" onSubmit={enviar}>
         {modo === "criar" && convite && (
@@ -120,17 +121,17 @@ function Formulario() {
             <input id="nome" autoComplete="name" value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Como você gosta de ser chamada" />
           </>
         )}
-        <label htmlFor="celular">{modo === "entrar" ? "Celular ou e-mail" : "Celular com WhatsApp"}</label>
+        <label htmlFor="celular">{modo === "entrar" && !soCliente ? "Celular ou e-mail" : "Celular com WhatsApp"}</label>
         <input
           id="celular"
-          inputMode={modo === "entrar" ? "email" : "numeric"}
+          inputMode={modo === "entrar" && !soCliente ? "email" : "numeric"}
           autoComplete={modo === "entrar" ? "username" : "tel"}
           autoCapitalize="none"
-          placeholder={modo === "entrar" ? "(85) 90000-0000 ou seu@email.com" : "(85) 90000-0000"}
+          placeholder={modo === "entrar" && !soCliente ? "(85) 90000-0000 ou seu@email.com" : "(85) 90000-0000"}
           value={celular}
           onChange={(e) => {
             const v = e.target.value;
-            setCelular(modo === "entrar" && /[a-z@]/i.test(v) ? v.replace(/\s/g, "") : mascaraCelular(v));
+            setCelular(!soCliente && modo === "entrar" && /[a-z@]/i.test(v) ? v.replace(/\s/g, "") : mascaraCelular(v));
           }}
         />
         <label htmlFor="senha">{modo === "entrar" ? "Senha" : "Crie uma senha"}</label>
@@ -157,7 +158,7 @@ function Formulario() {
         Só quer conhecer? <Link href="/visitante">Continuar como visitante</Link>
       </p>
       <p className="tela-equipe">
-        <Link href="/equipe/entrar">Profissional do salão? Entre por aqui</Link>
+        {soCliente ? <Link href="/admin">Voltar ao painel da empresa</Link> : <Link href="/equipe/entrar">Profissional do salão? Entre por aqui</Link>}
       </p>
       <Assinatura />
     </main>
