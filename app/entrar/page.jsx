@@ -109,7 +109,7 @@ function Formulario() {
         </button>
       </div>
 
-      {!soCliente && <BotaoGoogle convite={convite} texto={convite ? "Ativar meu acesso com Google" : "Continuar com Google"} />}
+      <BotaoGoogle convite={convite} perfil={soCliente ? "cliente" : ""} destino={volta} texto={convite ? "Ativar meu acesso com Google" : "Continuar com Google"} />
 
       <form className="form" onSubmit={enviar}>
         {modo === "criar" && convite && (
