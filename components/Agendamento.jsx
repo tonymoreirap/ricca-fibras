@@ -76,6 +76,7 @@ export default function Agendamento() {
   const [mesBase, setMesBase] = useState(() => hojeISO().slice(0, 7));
   const [ocupados, setOcupados] = useState([]);
   const [carregandoAgenda, setCarregandoAgenda] = useState(false);
+  const [mesConsultado, setMesConsultado] = useState("");
   const [dia, setDia] = useState(null);
   const [inicio, setInicio] = useState(null);
   const [equipe, setEquipe] = useState([]);
@@ -120,11 +121,13 @@ export default function Agendamento() {
     if (etapa !== "data") return;
     const de = `${mesBase}-01`;
     const ate = somaDias(`${mesBase}-01`, 41);
-    setCarregandoAgenda(true);
+    let vivo = true;
+    setCarregandoAgenda(true);setMesConsultado("");
     ocupadosDaEquipe(rpc, de, ate)
-      .then(setOcupados)
-      .catch(() => setOcupados([]))
-      .finally(() => setCarregandoAgenda(false));
+      .then(v => {if(vivo){setOcupados(v);setMesConsultado(mesBase)}})
+      .catch(() => {if(vivo)setOcupados([])})
+      .finally(() => {if(vivo)setCarregandoAgenda(false)});
+    return () => {vivo=false};
   }, [mesBase, etapa]);
 
   // quem faz o serviço escolhido
@@ -136,7 +139,7 @@ export default function Agendamento() {
         if (!vivo) return;
         const lista = Array.isArray(l) ? l : [];
         setEquipe(lista);
-        setProf((p) => (lista.some((x) => x.id === p) ? p : null));
+        setProf((p) => (lista.some((x) => x.id === p) ? p : lista.find(x=>x.id===params.get("profissional"))?.id || null));
       })
       .catch(() => vivo && setEquipe([]));
     return () => {
@@ -150,7 +153,7 @@ export default function Agendamento() {
   const limite = somaDias(hoje, JANELA_DIAS);
 
   function vagasDoDia(iso) {
-    if (!servico || iso < hoje || iso > limite) return [];
+    if (!servico || iso < hoje || iso > limite || mesConsultado !== mesBase || carregandoAgenda) return [];
     return blocosEquipe(salao, iso, servico.duracao_min, ocupados, ids, 60);
   }
 
@@ -353,6 +356,9 @@ export default function Agendamento() {
             )}
 
             <h1 className="etapa-titulo">Escolha o dia</h1>
+            <button type="button" className="botao-linha" disabled={carregandoAgenda || mesConsultado!==mesBase} onClick={()=>{for(let n=1;n<=diasNoMes;n++){const iso=mesBase+"-"+String(n).padStart(2,"0");const livre=vagasDoDia(iso).find(x=>x.livre);if(livre){setDia(iso);setInicio(livre.ini);return}}setErro("Nenhum horário livre neste mês. Consulte o próximo mês.");}}>Primeiro horário disponível neste mês</button>
+            {mesConsultado!==mesBase&&!carregandoAgenda&&<p>Não foi possível consultar os horários. Atualize a página para tentar novamente.</p>}
+            <Link className="botao-linha" href="/cliente/beleza">Solicitar encaixe na Minha Beleza</Link>
             <div className="calendario vidro">
               <div className="cal-topo">
                 <button type="button" onClick={() => trocarMes(-1)} disabled={!podeVoltar} aria-label="Mês anterior">
