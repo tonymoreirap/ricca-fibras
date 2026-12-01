@@ -17,7 +17,7 @@ export const LogoGoogle = () => (
 let ativoCache;
 
 // Só aparece quando o Google estiver ativado no banco
-export default function BotaoGoogle({ convite = "", texto = "Continuar com Google" }) {
+export default function BotaoGoogle({ convite = "", texto = "Continuar com Google", perfil = "", destino = "" }) {
   const [ativo, setAtivo] = useState(ativoCache ?? null);
   useEffect(() => {
     if (ativoCache !== undefined) return;
@@ -28,7 +28,7 @@ export default function BotaoGoogle({ convite = "", texto = "Continuar com Googl
   if (!ativo) return null;
   return (
     <div className="google-bloco">
-      <button type="button" className="botao-google" onClick={() => iniciarGoogle({ convite })}>
+      <button type="button" className="botao-google" onClick={() => iniciarGoogle({ convite, perfil, destino })}>
         <LogoGoogle />
         {texto}
       </button>

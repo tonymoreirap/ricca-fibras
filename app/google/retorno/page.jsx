@@ -23,10 +23,15 @@ export default function RetornoGoogle() {
   const [enviando, setEnviando] = useState(false);
 
   function entrar(r) {
+    const pedido = lerPedidoGoogle();
+    if (pedido?.perfil === "cliente" && r.papel !== "cliente") {
+      if (r.token) rpc("sair", { p_token: r.token }).catch(()=>{});
+      setEstado("erro");setErro("Esta conta Google pertence à administração. Escolha uma conta de cliente.");setEnviando(false);return;
+    }
     limparPedidoGoogle();
     if (r.papel === "cliente") {
       salvarSessao("cliente", { token: r.token, nome: r.nome, celular: r.celular });
-      router.replace("/cliente");
+      router.replace(pedido?.destino === "/cliente/beleza" ? "/cliente/beleza" : "/cliente");
     } else {
       salvarSessao("admin", { token: r.token, nome: r.nome, papel: r.papel });
       router.replace("/admin");
@@ -129,11 +134,11 @@ export default function RetornoGoogle() {
           <>
             <h1>Não deu certo</h1>
             {erro && <p className="erro">{erro}</p>}
-            <button type="button" className="botao-ouro google-tentar" onClick={() => iniciarGoogle({ convite: lerPedidoGoogle()?.convite || "" })}>
+            <button type="button" className="botao-ouro google-tentar" onClick={() => iniciarGoogle({ convite: lerPedidoGoogle()?.convite || "", perfil: lerPedidoGoogle()?.perfil, destino: lerPedidoGoogle()?.destino })}>
               Tentar de novo com Google
             </button>
             <p className="tela-rodape">
-              <a href="/entrar">Entrar com celular e senha</a>
+              <a href={lerPedidoGoogle()?.perfil === "cliente" ? "/entrar?perfil=cliente&volta=/cliente/beleza" : "/entrar"}>Entrar com celular e senha</a>
             </p>
           </>
         )}
