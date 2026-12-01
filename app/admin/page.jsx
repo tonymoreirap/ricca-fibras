@@ -546,6 +546,7 @@ export default function Painel() {
           <h2 id="ger-titulo" className="gerenciar-titulo">Gerenciar</h2>
           <div className="gerenciar-grade">
             {[
+              { href: "/admin/crescimento", titulo: "Central de crescimento", sub: "Clientes, estoque, encaixes e vitrine", arte: "brilho", destaque: true },
               { href: "/admin/resultados", titulo: "Resultados do mês", sub: "Lucro, despesas, perdas e alertas", arte: "brilho", destaque: true },
               { href: "/admin/salao", titulo: "Meu salão", sub: "Fotos, cores, Pix", arte: "flor" },
               { href: "/admin/servicos", titulo: "Serviços", sub: "Preços e ofertas", arte: "manicure" },
