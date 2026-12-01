@@ -1,4 +1,5 @@
 "use client";
+import ClientReviews from "../../components/comercial/ClientReviews";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -281,6 +282,7 @@ export default function Cliente() {
           )
         )}
 
+        <ClientReviews token={lerSessao("cliente")?.token}/>
         <section className="bloco" id="historico">
           <div className="bloco-cabeca">
             <h2>Atendimentos e recibos</h2>
