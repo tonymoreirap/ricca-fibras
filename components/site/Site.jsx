@@ -1,4 +1,6 @@
 import Link from "next/link";
+import {Waves} from "../premium/PremiumBrand";
+import GrowthIcon from "../comercial/GrowthIcon";
 import { Cabecalho, Rodape } from "./Moldura";
 import Visitante from "./Visitante";
 import GradePlanos from "./GradePlanos";
@@ -80,47 +82,36 @@ const PERGUNTAS = [
 export default function Site({ planos }) {
   const ordenados = [...planos].sort((a, b) => a.preco - b.preco);
   return (
-    <div className="st">
+    <div className="st p9-site">
       <Visitante />
       <Cabecalho />
 
       <main>
         {/* ---------------- capa ---------------- */}
-        <section className="st-capa">
+        <section className="st-capa p9-site-hero"><Waves/>
           <div className="st-in st-capa-in">
             <div className="st-capa-texto">
-              <img src="/site/logo-tons-dellas.webp" alt="Tons Dellas" width="900" height="462" className="st-logo-capa" />
-              <p className="st-capa-pre">Para manicures, estúdios e salões de beleza</p>
-              <h1>O app de agendamento do seu salão, com a sua marca.</h1>
+              <p className="st-capa-pre">Plataforma premium para salões</p>
+              <h1>Seu salão mais desejado, <em>organizado e lucrativo</em></h1>
               <p className="st-capa-sub">
-                Suas clientes agendam sozinhas, a qualquer hora, e pagam o sinal por Pix. Você acompanha tudo num painel simples, no
-                celular. Chega de responder “tem horário?” às onze da noite.
+                Agenda online, pagamentos, resultados, relacionamento com clientes e uma experiência encantadora para quem agenda com você.
               </p>
               <div className="st-capa-acoes">
-                <a className="st-botao st-botao-g" href="/criar">Testar 7 dias grátis</a>
-                <a className="st-botao st-botao-l" href="#video">Ver o vídeo (1 min)</a>
+                <a className="st-botao st-botao-g" href="/criar">Criar conta grátis <span aria-hidden="true">→</span></a>
+                <a className="st-botao st-botao-l" href="#video">Ver demonstração</a>
               </div>
               <p className="st-capa-nota">7 dias grátis · sem cartão · sem fidelidade</p>
             </div>
-            <div className="st-capa-cena" aria-label="Telas do app: página do salão, agendamento e painel">
-              <Celular className="st-cel-capa" prioridade>
-                <div className="st-carrossel">
-                  <img src="/site/vitrine-borboleta.webp" alt="" width="390" height="844" />
-                  <img src="/site/agendar-1.webp" alt="" width="390" height="844" />
-                  <img src="/site/agendar-2.webp" alt="" width="390" height="844" />
-                  <img src="/site/recibo.webp" alt="" width="390" height="844" />
-                  <img src="/site/painel-1.webp" alt="" width="390" height="844" />
-                </div>
-              </Celular>
-              <div className="st-aviso st-aviso-1" aria-hidden="true">
-                <span className="st-aviso-ic">{ICONES.agenda}</span>
-                <span><strong>Novo agendamento</strong><small>Juliana · seg. 16h · com Bia</small></span>
-              </div>
-              <div className="st-aviso st-aviso-2" aria-hidden="true">
-                <span className="st-aviso-ic st-aviso-ok">{ICONES.pix}</span>
-                <span><strong>Sinal recebido</strong><small>R$ 51,00 por Pix</small></span>
-              </div>
+            <div className="p9-phone-cluster" aria-label="Demonstrações do aplicativo, com dados ilustrativos">
+              <figure className="p9-phone"><img src="/site/vitrine-borboleta.webp" alt="Exemplo da página personalizada de um salão" width="390" height="844" fetchPriority="high"/></figure>
+              <figure className="p9-phone"><div className="p9-mini"><img src="/site/logo-tons-dellas-p.webp" alt="Tons Dellas" width="480" height="211"/><small>PLATAFORMA PREMIUM PARA SALÕES</small><b>Transforme seu salão em uma experiência irresistível</b><span className="p9-mini-icons"><GrowthIcon name="calendar"/><GrowthIcon name="trend"/><GrowthIcon name="users"/></span><span className="p9-mini-btn">Entrar →</span><span className="p9-mini-btn p9-mini-outline">Criar conta grátis</span></div></figure>
+              <figure className="p9-phone"><img src="/site/painel-1.webp" alt="Exemplo ilustrativo do painel de gestão" width="390" height="844" fetchPriority="high"/></figure>
             </div>
+          </div>
+          <div className="st-in">
+            <div className="p9-site-feature">{[['calendar','Agenda que vende','Receba agendamentos online a qualquer hora.'],['trend','Resultados em tempo real','Acompanhe despesas, serviços e desempenho.'],['users','Experiência da cliente','Resultados privados, cuidados e agenda.'],['gift','Beauty Club e fidelização','Benefícios e pontos configuráveis pelo salão.']].map(([i,t,d])=><article key={t}><GrowthIcon name={i} size={29}/><div><h3>{t}</h3><p>{d}</p></div></article>)}</div>
+            <div className="p9-proof">{[['calendar','7 dias de teste grátis'],['wallet','Sinal por Pix'],['shield','Dados privados por salão'],['globe','Seu próprio endereço']].map(([i,t])=><span key={t}><GrowthIcon name={i} size={20}/>{t}</span>)}</div>
+            <div className="p9-site-split" id="experiencia"><div><span className="p9-kicker">Para o seu salão</span><h2>Mais controle, mais oportunidades.</h2><p>Organize sua rotina, acompanhe resultados e fortaleça o relacionamento com as clientes.</p></div><div><span className="p9-kicker">Para suas clientes</span><h2>Uma experiência premium, do agendamento ao salão.</h2><p>Reserve horários, consulte resultados e acompanhe seus cuidados no app com a marca da empresa.</p><Link href="/explorar">Encontrar salões →</Link></div></div>
           </div>
         </section>
 
