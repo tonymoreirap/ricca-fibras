@@ -14,7 +14,7 @@ create table interno.exp_diario (
 );
 create table interno.exp_clube (
  empresa_id uuid primary key references public.empresas(id), ativo boolean not null default false,
- inicio timestamptz not null default now(), pontos int not null check(pontos between 1 and 1000),
+ inicio timestamptz not null default 'infinity', pontos int not null check(pontos between 1 and 1000),
  custo int not null check(custo between 1 and 100000), beneficio text not null check(length(beneficio) between 1 and 120),
  meta numeric(12,2) not null default 0 check(meta>=0)
 );
@@ -115,7 +115,7 @@ create or replace function public.cliente_experience_foto(p_token text,p_id uuid
 language plpgsql stable security definer set search_path='' as $$
 declare c public.contas:=interno.exp_cliente(p_token); v text;
 begin
- if p_lado not in ('antes','depois') then raise exception 'Foto inválida.';end if;
+ if p_lado is null or p_lado not in ('antes','depois') then raise exception 'Foto inválida.';end if;
  select case when p_lado='antes' then d.antes else d.depois end into v from interno.exp_diario d join interno.exp_perfil p on p.conta_id=d.conta_id and p.empresa_id=d.empresa_id and p.fotos where d.agendamento_id=p_id and d.empresa_id=c.empresa_id and d.conta_id=c.id;
  return jsonb_build_object('ok',v is not null,'base64',v);
 end $$;
@@ -124,7 +124,7 @@ language plpgsql stable security definer set search_path='' as $$
 declare e uuid:=interno.suite_empresa(p_token); m timestamptz:=date_trunc('month',now() at time zone 'America/Fortaleza') at time zone 'America/Fortaleza';
 begin
  return jsonb_build_object('ok',true,
- 'agenda',coalesce((select jsonb_agg(to_jsonb(t)) from (select a.id,a.cliente_nome,a.servico_nome,a.inicio,c.id conta_id,coalesce(p.fotos,false) fotos,d.produtos,d.cuidados,d.estilo,d.custo_material,(d.antes is not null) tem_antes,(d.depois is not null) tem_depois from public.agendamentos a join public.contas c on c.id=a.conta_id and c.empresa_id=e and c.papel='cliente' and c.verificado and not c.demo left join interno.exp_perfil p on p.conta_id=c.id and p.empresa_id=e left join interno.exp_diario d on d.agendamento_id=a.id and d.empresa_id=e where a.empresa_id=e and a.status='concluido' and not a.demo order by a.inicio desc limit 100)t),'[]'),
+ 'agenda',coalesce((select jsonb_agg(to_jsonb(t)) from (select a.id,a.cliente_nome,a.servico_nome,a.inicio,c.id conta_id,coalesce(p.fotos,false) fotos,d.produtos,d.cuidados,d.estilo,d.custo_material,(d.antes is not null) tem_antes,(d.depois is not null) tem_depois from public.agendamentos a join public.contas c on c.id=a.conta_id and c.celular=a.cliente_celular and c.empresa_id=e and c.papel='cliente' and c.verificado and not c.demo left join interno.exp_perfil p on p.conta_id=c.id and p.empresa_id=e left join interno.exp_diario d on d.agendamento_id=a.id and d.empresa_id=e where a.empresa_id=e and a.status='concluido' and not a.demo order by a.inicio desc limit 100)t),'[]'),
  'pedidos',coalesce((select jsonb_agg(to_jsonb(t)) from (select p.id,p.tipo,p.dia,p.texto,p.estado,p.resposta,p.criado,c.nome from interno.exp_pedidos p join public.contas c on c.id=p.conta_id and c.empresa_id=e where p.empresa_id=e order by (p.estado='aberto') desc,p.criado desc limit 100)t),'[]'),
  'resgates',coalesce((select jsonb_agg(to_jsonb(t)) from (select r.id,r.pontos,r.beneficio,r.estado,r.criado,c.nome from interno.exp_resgates r join public.contas c on c.id=r.conta_id and c.empresa_id=e where r.empresa_id=e order by (r.estado='solicitado') desc,r.criado desc limit 100)t),'[]'),
  'clube',(select to_jsonb(k)-'empresa_id' from interno.exp_clube k where empresa_id=e),
@@ -145,11 +145,11 @@ begin
  when 'clube' then
  if jsonb_typeof(p->'ativo') is distinct from 'boolean' then raise exception 'Configuração inválida.';end if;
  -- Rate cannot be retroactively altered once configured; benefit and target can change.
- insert into interno.exp_clube(empresa_id,ativo,pontos,custo,beneficio,meta) values(e,(p->>'ativo')::boolean,(p->>'pontos')::int,(p->>'custo')::int,btrim(p->>'beneficio'),(p->>'meta')::numeric) on conflict(empresa_id) do update set ativo=excluded.ativo,custo=excluded.custo,beneficio=excluded.beneficio,meta=excluded.meta;
+ insert into interno.exp_clube(empresa_id,ativo,inicio,pontos,custo,beneficio,meta) values(e,(p->>'ativo')::boolean,case when (p->>'ativo')::boolean then now() else 'infinity'::timestamptz end,(p->>'pontos')::int,(p->>'custo')::int,btrim(p->>'beneficio'),(p->>'meta')::numeric) on conflict(empresa_id) do update set ativo=excluded.ativo,inicio=least(interno.exp_clube.inicio,excluded.inicio),custo=excluded.custo,beneficio=excluded.beneficio,meta=excluded.meta;
  when 'diario','foto' then
  select * into a from public.agendamentos where id=(p->>'id')::uuid and empresa_id=e and status='concluido' and not demo;
  if not found then raise exception 'Atendimento inválido.';end if;
- select id into cid from public.contas where id=a.conta_id and empresa_id=e and papel='cliente' and verificado and not demo;
+ select id into cid from public.contas where id=a.conta_id and celular=a.cliente_celular and empresa_id=e and papel='cliente' and verificado and not demo;
  if cid is null then raise exception 'Cliente precisa ter conta confirmada e vinculada.';end if;
  perform pg_advisory_xact_lock(hashtextextended('exp-client:'||cid::text,0));
  if p_acao='diario' then
@@ -170,6 +170,14 @@ begin
  else raise exception 'Operação inválida.';end case;
  return jsonb_build_object('ok',true);
 end $$;
-revoke all on function interno.exp_cliente(text),interno.exp_saldo(uuid,uuid),public.cliente_experience(text),public.cliente_experience_acao(text,text,jsonb),public.cliente_experience_foto(text,uuid,text),public.admin_experience(text),public.admin_experience_acao(text,text,jsonb) from public,anon,authenticated,app_dono,service_role;
+create or replace function public.admin_experience_foto(p_token text,p_id uuid,p_lado text) returns jsonb
+language plpgsql stable security definer set search_path='' as $
+declare e uuid:=interno.suite_empresa(p_token); v text;
+begin
+ if p_lado is null or p_lado not in ('antes','depois') then raise exception 'Foto inválida.';end if;
+ select case when p_lado='antes' then d.antes else d.depois end into v from interno.exp_diario d join interno.exp_perfil p on p.conta_id=d.conta_id and p.empresa_id=d.empresa_id and p.fotos where d.agendamento_id=p_id and d.empresa_id=e;
+ return jsonb_build_object('ok',v is not null,'base64',v);
+end $;
+revoke all on function interno.exp_cliente(text),interno.exp_saldo(uuid,uuid),public.cliente_experience(text),public.cliente_experience_acao(text,text,jsonb),public.cliente_experience_foto(text,uuid,text),public.admin_experience(text),public.admin_experience_foto(text,uuid,text),public.admin_experience_acao(text,text,jsonb) from public,anon,authenticated,app_dono,service_role;
 grant execute on function public.cliente_experience(text),public.cliente_experience_acao(text,text,jsonb),public.cliente_experience_foto(text,uuid,text),public.admin_experience(text),public.admin_experience_acao(text,text,jsonb) to anon,authenticated;
 notify pgrst,'reload schema';
