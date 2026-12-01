@@ -9,15 +9,17 @@ export function Cabecalho({ cta = true }) {
         <Link href="/" className="st-marca" aria-label="Tons Dellas, página inicial"><img src="/site/logo-tons-dellas-p.webp" alt="Tons Dellas" width="480" height="211" className="st-logo" /></Link>
         <nav className="st-nav" aria-label="Seções">
           <a href="/#recursos">Recursos</a>
+          <a href="/#experiencia">Para clientes</a>
           <a href="/#planos">Planos</a>
           <a href="/#duvidas">Dúvidas</a>
           <Link href="/explorar">Encontrar salões</Link>
           <Link href="/contato">Contato</Link>
         </nav>
-        {cta && <a className="st-botao st-botao-p" href="/criar">Testar grátis</a>}
+        {cta && <><Link className="st-botao st-botao-l p9-site-login" href="/acesso">Entrar</Link><a className="st-botao st-botao-p" href="/criar">Criar conta grátis</a></>}
         <details className="st-menu">
           <summary aria-label="Abrir menu"><span /><span /><span /></summary>
           <div className="st-menu-caixa">
+            <Link href="/acesso">Entrar no meu salão</Link>
             <a href="/#como">Como funciona</a>
             <a href="/#recursos">Recursos</a>
             <a href="/#planos">Planos e preços</a>
