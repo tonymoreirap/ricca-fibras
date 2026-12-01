@@ -1,8 +1,7 @@
 begin;
-
 -- Test fixtures. Always roll back.
 do $test$
-declare e uuid; b uuid; u uuid; c uuid; otherc uuid; tok text; ct text; ot text; aid uuid; pid uuid; r jsonb; rid uuid; pic text:=encode(decode('ffd8ffe0000000000000000000000000000000000000','hex'),'base64');
+declare e uuid; b uuid; u uuid; c uuid; otherc uuid; tok text; ct text; ot text; aid uuid; pid uuid; r jsonb; rid uuid; refcode text; pic text:=encode(decode('ffd8ffe0000000000000000000000000000000000000','hex'),'base64');
 begin
  insert into public.empresas(slug,nome,situacao) values('fixture-exp-a','Fixture A','teste') returning id into e;
  insert into public.empresas(slug,nome,situacao) values('fixture-exp-b','Fixture B','teste') returning id into b;
@@ -15,10 +14,12 @@ begin
  insert into public.agendamentos(codigo,empresa_id,servico,servico_nome,cliente_nome,cliente_celular,inicio,fim,valor,sinal,status,conta_id) values('FIXTURE-EXP-1',e,'fixture','Fixture','Fixture cliente','00000000001',now()-interval '30 minutes',now(),100,0,'concluido',c) returning id into aid;
  if not (public.admin_experience(tok)->>'ok')::boolean then raise exception 'admin read';end if;
  if jsonb_array_length(public.cliente_experience(ct)->'agenda')<>1 or jsonb_array_length(public.cliente_experience(ot)->'agenda')<>0 then raise exception 'client isolation';end if;
- perform public.admin_experience_acao(tok,'diario',jsonb_build_object('id',aid,'produtos','Fixture','cuidados','Fixture','estilo','Nude'));
+ perform public.admin_experience_acao(tok,'diario',jsonb_build_object('id',aid,'produtos','Fixture','cuidados','Fixture','estilo','Nude','custo_material',25));
+ if (public.cliente_experience(ct)->'diario'->0) ? 'custo_material' then raise exception 'cost exposed';end if;
  begin perform public.admin_experience_acao(tok,'foto',jsonb_build_object('id',aid,'lado','antes','base64',pic));raise exception 'no consent failure';exception when others then if sqlerrm='no consent failure' then raise;end if;end;
  perform public.cliente_experience_acao(ct,'perfil','{"fotos":true,"estilo":"Nude"}');
  perform public.admin_experience_acao(tok,'foto',jsonb_build_object('id',aid,'lado','antes','base64',pic));
+ if not (public.admin_experience_foto(tok,aid,'antes')->>'ok')::boolean then raise exception 'admin photo';end if;
  if not (public.cliente_experience_foto(ct,aid,'antes')->>'ok')::boolean then raise exception 'photo not readable';end if;
  if (public.cliente_experience_foto(ot,aid,'antes')->>'ok')::boolean then raise exception 'photo leak';end if;
  perform public.cliente_experience_acao(ct,'perfil','{"fotos":false,"estilo":"Nude"}');
@@ -36,10 +37,20 @@ begin
  perform public.admin_experience_acao(tok,'pedido',jsonb_build_object('id',pid,'estado','respondido','resposta','Fixture'));
  if (public.cliente_experience(ct)->'pedidos'->0->>'estado')<>'respondido' then raise exception 'reply';end if;
  if jsonb_array_length(public.cliente_experience(ot)->'pedidos')<>0 then raise exception 'request leak';end if;
+ perform public.cliente_experience_acao(ct,'gerar_indicacao','{}');
+ select codigo into refcode from interno.exp_indicadores where conta_id=c;
+ begin perform public.cliente_experience_acao(ct,'usar_indicacao',jsonb_build_object('codigo',refcode));raise exception 'self referral';exception when others then if sqlerrm='self referral' then raise;end if;end;
+ perform public.cliente_experience_acao(ot,'usar_indicacao',jsonb_build_object('codigo',refcode));
+ begin perform public.cliente_experience_acao(ot,'usar_indicacao',jsonb_build_object('codigo',refcode));raise exception 'duplicate referral';exception when others then if sqlerrm='duplicate referral' then raise;end if;end;
+ update interno.exp_indicacoes set criado=now()-interval '1 day' where indicada=otherc;
+ update interno.exp_clube set inicio=now()-interval '2 days' where empresa_id=e;
+ insert into public.agendamentos(codigo,empresa_id,servico,servico_nome,cliente_nome,cliente_celular,inicio,fim,valor,sinal,status,conta_id) values('FIXTURE-EXP-2',e,'fixture','Fixture','Fixture outra','00000000002',now()-interval '90 minutes',now()-interval '60 minutes',100,0,'concluido',otherc);
+ if (public.cliente_experience(ct)->'clube'->>'saldo')::int<>20 then raise exception 'referral reward';end if;
+ if jsonb_array_length(public.admin_experience(tok)->'serie')<>6 then raise exception 'series';end if;
  perform set_config('app.empresa',b::text,true);
  begin perform public.admin_experience(tok);raise exception 'tenant leak';exception when others then if sqlerrm='tenant leak' then raise;end if;end;
  begin perform public.cliente_experience(ct);raise exception 'client tenant leak';exception when others then if sqlerrm='client tenant leak' then raise;end if;end;
  if has_table_privilege('anon','interno.exp_diario','select') or has_table_privilege('authenticated','interno.exp_resgates','insert') then raise exception 'public grants';end if;
 end $test$;
-select 'PASS: private diary, consent, revocation, tenant and client isolation, loyalty, redemption, requests' result;
+select 'PASS: private diary, consent, revocation, tenant and client isolation, loyalty, redemption, requests, referral, private costs and series' result;
 rollback;
