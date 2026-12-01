@@ -179,5 +179,5 @@ begin
  return jsonb_build_object('ok',v is not null,'base64',v);
 end $$;
 revoke all on function interno.exp_cliente(text),interno.exp_saldo(uuid,uuid),public.cliente_experience(text),public.cliente_experience_acao(text,text,jsonb),public.cliente_experience_foto(text,uuid,text),public.admin_experience(text),public.admin_experience_foto(text,uuid,text),public.admin_experience_acao(text,text,jsonb) from public,anon,authenticated,app_dono,service_role;
-grant execute on function public.cliente_experience(text),public.cliente_experience_acao(text,text,jsonb),public.cliente_experience_foto(text,uuid,text),public.admin_experience(text),public.admin_experience_acao(text,text,jsonb) to anon,authenticated;
+grant execute on function public.cliente_experience(text),public.cliente_experience_acao(text,text,jsonb),public.cliente_experience_foto(text,uuid,text),public.admin_experience(text),public.admin_experience_foto(text,uuid,text),public.admin_experience_acao(text,text,jsonb) to anon,authenticated;
 notify pgrst,'reload schema';
