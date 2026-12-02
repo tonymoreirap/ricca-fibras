@@ -1,5 +1,6 @@
 "use client";
 
+import InlinePicker from '../../components/comercial/InlinePicker';
 import { useState } from "react";
 import { rpc } from "../../lib/supabase";
 
@@ -42,16 +43,7 @@ export default function FormContato() {
       </div>
       <div className="st-duas">
         <label>Nome do salão<input value={f.salao} onChange={muda("salao")} maxLength={80} /></label>
-        <label>
-          Seu salão
-          <select value={f.porte} onChange={muda("porte")}>
-            <option value="">Escolha</option>
-            <option value="sozinha">Atendo sozinha</option>
-            <option value="estudio">Estúdio com até 3 profissionais</option>
-            <option value="salao">Salão com equipe</option>
-            <option value="abrindo">Estou abrindo meu salão</option>
-          </select>
-        </label>
+        <InlinePicker label="Seu salão" value={f.porte} options={[{value:'',label:'Escolha'},{value:'sozinha',label:'Atendo sozinha'},{value:'estudio',label:'Estúdio com até 3 profissionais'},{value:'salao',label:'Salão com equipe'},{value:'abrindo',label:'Estou abrindo meu salão'}]} onChange={value=>muda("porte")({target:{value}})}/>
       </div>
       <label>Mensagem<textarea value={f.mensagem} onChange={muda("mensagem")} required maxLength={2000} /></label>
       <label className="st-isca" aria-hidden="true">Site<input tabIndex={-1} autoComplete="off" value={f.site} onChange={muda("site")} /></label>

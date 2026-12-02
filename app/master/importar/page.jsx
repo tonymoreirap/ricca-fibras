@@ -1,5 +1,6 @@
 "use client";
 
+import InlinePicker from '../../../components/comercial/InlinePicker';
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -173,10 +174,7 @@ export default function Importar() {
         </p>
 
         <section className="vidro imp-bloco">
-          <label htmlFor="imp-emp" className="imp-rotulo">Salão</label>
-          <select id="imp-emp" value={empresa} onChange={(e) => { setEmpresa(e.target.value); setResultado(null); }}>
-            {empresas.map((e) => <option key={e.id} value={e.id}>{e.nome}</option>)}
-          </select>
+          <InlinePicker label="Salão" value={String(empresa??'')} options={empresas.map(e=>({value:String(e.id),label:e.nome}))} onChange={v=>{setEmpresa(v);setResultado(null)}} searchable/>
           {resumo && (
             <p className="ms-dica">
               Hoje tem {resumo.clientes} clientes, {resumo.servicos} serviços e {resumo.agendamentos} agendamentos
@@ -216,10 +214,7 @@ export default function Importar() {
           </div>
           {folhas && folhas.length > 1 && (
             <>
-              <label htmlFor="imp-folha" className="imp-rotulo">Aba da planilha</label>
-              <select id="imp-folha" value={folha} onChange={(e) => { const i = +e.target.value; setFolha(i); prepararFolha(folhas, i); }}>
-                {folhas.map((f, i) => <option key={i} value={i}>{f.nome}</option>)}
-              </select>
+              <InlinePicker label="Aba da planilha" value={String(folha)} options={folhas.map((f,i)=>({value:String(i),label:f.nome}))} onChange={v=>{const i=Number(v);setFolha(i);prepararFolha(folhas,i)}}/>
             </>
           )}
         </section>
@@ -235,13 +230,7 @@ export default function Importar() {
             </p>
             <div className="imp-mapa">
               {def.campos.map(([k, rotulo, obrig]) => (
-                <label key={k}>
-                  <span>{rotulo}{obrig ? " *" : ""}</span>
-                  <select value={mapa[k] ?? ""} onChange={(e) => setMapa({ ...mapa, [k]: e.target.value === "" ? undefined : +e.target.value })}>
-                    <option value="">Não tem</option>
-                    {cabecalho.map((c, i) => <option key={i} value={i}>{String(c ?? "").trim() || `Coluna ${i + 1}`}</option>)}
-                  </select>
-                </label>
+                <InlinePicker key={k} label={rotulo+(obrig?' *':'')} value={String(mapa[k]??'')} options={[{value:'',label:'Não tem'},...cabecalho.map((c,i)=>({value:String(i),label:String(c??'').trim()||'Coluna '+(i+1)}))]} onChange={v=>setMapa({...mapa,[k]:v===''?undefined:Number(v)})} searchable/>
               ))}
               {(tipo === "clientes" || tipo === "agendamentos") && (
                 <label>

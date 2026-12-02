@@ -1,4 +1,5 @@
 "use client";
+import InlinePicker from './InlinePicker';
 import {useEffect,useState} from 'react';
 import {rpc} from '../../lib/supabase';
 import {growth} from '../../lib/growth';
@@ -9,11 +10,11 @@ export function perfilValido(p){return ['nail','salao','lash','estetica','outros
 export default function PerfilCadastro({perfil,aoMudar}){
  const p=perfil;const set=k=>e=>aoMudar({...p,[k]:e.target.value});
  return <section className={s.card} aria-label="Perfil do negócio"><h2>Sobre seu negócio</h2><p>Personalize sua experiência. Os dados complementares ajudam a oferecer suporte adequado.</p>
- <label>Segmento de atuação *<select value={p.segmento} onChange={set('segmento')}><option value="">Selecione</option><option value="nail">Manicure e Nail Designer</option><option value="salao">Salão de beleza e cabeleireiro</option><option value="lash">Lash e Brow Designer</option><option value="estetica">Estética</option><option value="outros">Outros serviços de beleza</option></select></label>
- <div className={s.grid}><label>Estado *<select value={p.uf} onChange={set('uf')}><option value="">UF</option>{UFS.map(x=><option key={x}>{x}</option>)}</select></label><label>Cidade *<input value={p.cidade} onChange={set('cidade')} maxLength={80} autoComplete="address-level2" placeholder="Ex.: Fortaleza"/></label></div>
- <label>Quantidade de profissionais *<select value={p.porte} onChange={set('porte')}><option value="">Selecione</option><option value="1">Somente eu</option><option value="2-3">2 a 3</option><option value="4-5">4 a 5</option><option value="6-10">6 a 10</option><option value="11+">11 ou mais</option></select></label>
+ <InlinePicker label="Segmento de atuação *" value={p.segmento} options={[['','Selecione'],['nail','Manicure e Nail Designer'],['salao','Salão de beleza e cabeleireiro'],['lash','Lash e Brow Designer'],['estetica','Estética'],['outros','Outros serviços de beleza']].map(([value,label])=>({value,label}))} onChange={value=>set('segmento')({target:{value}})}/>
+ <div className={s.grid}><InlinePicker label="Estado *" value={p.uf} options={[{value:'',label:'UF'},...UFS.map(x=>({value:x,label:x}))]} onChange={value=>set('uf')({target:{value}})} searchable/><label>Cidade *<input value={p.cidade} onChange={set('cidade')} maxLength={80} autoComplete="address-level2" placeholder="Ex.: Fortaleza"/></label></div>
+ <InlinePicker label="Quantidade de profissionais *" value={p.porte} options={[['','Selecione'],['1','Somente eu'],['2-3','2 a 3'],['4-5','4 a 5'],['6-10','6 a 10'],['11+','11 ou mais']].map(([value,label])=>({value,label}))} onChange={value=>set('porte')({target:{value}})}/>
  <label>Instagram profissional (opcional)<input value={p.instagram} onChange={set('instagram')} maxLength={60} placeholder="@seuestudio"/></label>
- <label>Como conheceu a plataforma? (opcional)<select value={p.origem} onChange={set('origem')}><option value="">Prefiro não informar</option>{['Instagram','Facebook','WhatsApp','Google','TikTok','Indicação','Outros'].map(x=><option key={x}>{x}</option>)}</select></label>
+ <InlinePicker label="Como conheceu a plataforma? (opcional)" value={p.origem} options={[{value:'',label:'Prefiro não informar'},...['Instagram','Facebook','WhatsApp','Google','TikTok','Indicação','Outros'].map(x=>({value:x,label:x}))]} onChange={value=>set('origem')({target:{value}})}/>
  <details><summary>Mais sobre sua gestão (opcional)</summary><label>Sistema atual<input value={p.sistema} onChange={set('sistema')} maxLength={80} placeholder="Ex.: agenda manual"/></label><label>Principal dificuldade<textarea value={p.dificuldade} onChange={set('dificuldade')} maxLength={160} rows={2}/></label></details></section>
 }
 export function useStatusComercial(){const [status,setStatus]=useState(null);useEffect(()=>{let ativo=true;rpc('comercial_verificacao_status').then(r=>{if(ativo)setStatus(r?.ok?r:null)}).catch(()=>{if(ativo)setStatus(null)});return()=>{ativo=false}},[]);return status}
