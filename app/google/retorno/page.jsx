@@ -28,6 +28,10 @@ export default function RetornoGoogle() {
       if (r.token) rpc("sair", { p_token: r.token }).catch(()=>{});
       setEstado("erro");setErro("Esta conta Google pertence à administração. Escolha uma conta de cliente.");setEnviando(false);return;
     }
+    if (pedido?.perfil === "admin" && !["admin", "master"].includes(r.papel)) {
+      if (r.token) rpc("sair", { p_token: r.token }).catch(()=>{});
+      setEstado("erro");setErro("Esta conta Google não possui acesso empresarial autorizado.");setEnviando(false);return;
+    }
     limparPedidoGoogle();
     if (r.papel === "cliente") {
       salvarSessao("cliente", { token: r.token, nome: r.nome, celular: r.celular });
@@ -51,6 +55,7 @@ export default function RetornoGoogle() {
     rpc("google_entrar", { p_credencial: c, p_nonce: pedido.nonce })
       .then((r) => {
         if (r.ok) return entrar(r);
+        if (r.precisa_celular && pedido.perfil === "admin") { setEstado("erro");setErro("Entre com o e-mail autorizado da empresa.");return; }
         if (r.precisa_celular) {
           setTicket(r.ticket);
           setNome(r.nome || "");
@@ -138,7 +143,7 @@ export default function RetornoGoogle() {
               Tentar de novo com Google
             </button>
             <p className="tela-rodape">
-              <a href={lerPedidoGoogle()?.perfil === "cliente" ? "/entrar?perfil=cliente&volta=/cliente/beleza" : "/entrar"}>Entrar com celular e senha</a>
+              <a href={lerPedidoGoogle()?.perfil === "admin" ? "/admin/entrar" : "/entrar?perfil=cliente"}>Voltar ao acesso</a>
             </p>
           </>
         )}
