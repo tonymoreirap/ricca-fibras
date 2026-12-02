@@ -11,6 +11,7 @@ import { lerSessao, salvarSessao } from "../../lib/sessao";
 import { useSalao, LogoDe } from "../../components/Empresa";
 import BotaoGoogle from "../../components/BotaoGoogle";
 import Assinatura from "../../components/Assinatura";
+import RecoverAccess from "../../components/RecoverAccess";
 import { aContato, AContato, linkWhats } from "../../lib/empresa";
 
 function Formulario() {
@@ -81,6 +82,7 @@ function Formulario() {
     setRecuperar(false);
   };
 
+  if (recuperar) return <main className="tela tela-entrar"><LogoDe salao={salao} tamanho={80}/><RecoverAccess celular={celular} onClose={()=>{setRecuperar(false);setSenha("");setErro("")}} helpUrl={linkWhats(salao, `Oi, ${salao.contato}! Preciso recuperar o acesso à minha conta.`)}/><Assinatura/></main>;
   return (
     <main className="tela tela-entrar">
       <LogoDe salao={salao} tamanho={112} className="entrar-monograma" />
@@ -147,14 +149,6 @@ function Formulario() {
         </p>
       )}
 
-      {modo === "entrar" && recuperar && (
-        <section className="vazio vidro" aria-label="Ajuda para recuperar acesso">
-          <h2>Recuperar acesso</h2>
-          <p>Se sua conta já está vinculada ao Google, use o botão Continuar com Google acima. Se nunca se cadastrou, escolha Criar conta.</p>
-          <p>Para contas sem acesso pelo Google, a redefinição ainda exige confirmação pelo salão para proteger seu histórico.</p>
-          {linkWhats(salao, `Oi, ${salao.contato}! Preciso recuperar o acesso à minha conta da ${salao.nome}.`) && <a className="botao-linha" href={linkWhats(salao, `Oi, ${salao.contato}! Preciso recuperar o acesso à minha conta da ${salao.nome}.`)} target="_blank" rel="noopener noreferrer">Solicitar ajuda ao salão</a>}
-        </section>
-      )}
       <p className="tela-rodape">
         Só quer conhecer? <Link href="/visitante">Continuar como visitante</Link>
       </p>
