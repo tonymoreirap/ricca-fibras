@@ -22,7 +22,7 @@ import MenuApp from "../../components/MenuApp";
 import FotoPerfil from "../../components/FotoPerfil";
 import { useTema } from "../../components/TemaSazonal";
 import { useAlertas, useResumoDoDia, BotaoSino, FolhaAlertas, ModalResumo } from "../../components/admin/Alertas";
-import { IconeConversa, IconeMais, IconeBusca, IconeRecibo, IconeCheck, IlustracaoServico, IconeCamera, IconeClientes, IconeGrafico, IconeSalao, IconeBrilho, IconeUsuario, IconePromocao, IconeCurso, IconeCoroa } from "../../components/Icones";
+import { IconeConversa, IconeMais, IconeBusca, IconeRecibo, IconeCheck, IlustracaoServico, IconeHistorico, IconeClientes, IconeGrafico, IconeSalao, IconeBrilho, IconeUsuario, IconePromocao, IconeCurso, IconeCoroa } from "../../components/Icones";
 
 const ICONE = { aplicacao: "fibra", manutencao: "manutencao" };
 const diaDe = (d) => new Intl.DateTimeFormat("en-CA", { timeZone: FUSO }).format(new Date(d));
@@ -561,7 +561,7 @@ export default function Painel() {
           <h2 id="ger-titulo" className="gerenciar-titulo">Gerenciar</h2>
           <div className={`gerenciar-grade ${maisGer ? "" : "ger-recolhido"}`}>
             {[
-              { href: "/admin/experiencia", titulo: "Gestão da experiência", sub: "EMPRESA · Fichas, fotos, clube e performance", Ic: IconeCamera, destaque: true },
+              { href: "/admin/experiencia", titulo: "Gestão da experiência", sub: "EMPRESA · Fichas, fotos, clube e performance", Ic: IconeHistorico, destaque: true },
               { href: "/admin/crescimento", titulo: "Central de crescimento", sub: "Clientes, estoque, encaixes e vitrine", Ic: IconeClientes, destaque: true },
               { href: "/admin/resultados", titulo: "Resultados do mês", sub: "Lucro, despesas, perdas e alertas", Ic: IconeGrafico, destaque: true },
               { href: "/admin/salao", titulo: "Meu salão", sub: "Fotos, cores, Pix", Ic: IconeSalao },
