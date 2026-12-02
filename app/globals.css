@@ -2201,3 +2201,18 @@ body:not(.marca-rica) .pulso { background: none; border: 2px solid rgb(var(--our
 @media(max-width:360px){.td-premium-card{padding:14px}.td-metric{padding:10px}.td-action{padding:10px}}@media(prefers-reduced-motion:reduce){.td-premium-card *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
 .td-action[aria-pressed=true]{border-color:var(--ouro);background:rgb(var(--ouro-rgb)/.16);color:var(--ouro-claro)}.td-premium-card{color:var(--champanhe);margin-block:12px}.td-premium-card .td-action{line-height:1.35}.td-premium-card .td-metrics{align-items:stretch}.td-premium-card .td-action span{overflow-wrap:anywhere}.td-recovery .erro{color:var(--rose-claro)}
+
+
+/* ---------- v1 design: menu de baixo refinado (vidro suave, luz da cor do salão) ---------- */
+.abas {
+  border-radius: 1.75rem;
+  background: linear-gradient(rgb(var(--claro-rgb) / 0.06), rgb(var(--claro-rgb) / 0.02)), var(--cafe);
+  box-shadow: inset 0 1px 0 rgb(var(--champanhe-rgb) / 0.14), inset 0 0 0 1px rgb(var(--ouro-rgb) / 0.22), 0 18px 40px -14px rgb(0 0 0 / 0.7);
+}
+.abas a, .abas button { transition: transform 0.18s ease, background-color 0.2s ease, box-shadow 0.2s ease; }
+.abas a:active, .abas button:active { transform: scale(0.95); }
+.abas a svg, .abas button svg { opacity: 0.8; }
+.abas a[aria-current="page"] {
+  background: rgb(var(--ouro-rgb) / 0.16);
+  box-shadow: inset 0 0 0 1px rgb(var(--ouro-rgb) / 0.3), 0 0 22px rgb(var(--ouro-rgb) / 0.22);
+}

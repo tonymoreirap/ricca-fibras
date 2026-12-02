@@ -6,7 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { rpc } from "../lib/supabase";
 import { MASTER_MARKER } from "../lib/masterSessionPolicy.mjs";
 import { lerSessao, limparSessao } from "../lib/sessao";
-import { IconeCasa, IconeBrilho, IconeCalendario, IconeSair, IconeCoroa, IconeMais } from "./Icones";
+import { IconeCasa, IconeSalao, IconeCalendario, IconeSair, IconePainel, IconeMais } from "./Icones";
 
 // Quem está usando o app neste aparelho: "admin" (Luana ou master), "cliente" ou null (visitante)
 export function useQuemEsta() {
@@ -39,7 +39,7 @@ export default function MenuApp({ quem, aoNovoHorario }) {
     <nav className="abas" aria-label="Menu">
       {admin ? (
         <Link href="/admin" aria-current={atual("/admin")}>
-          <IconeCoroa />
+          <IconePainel />
           Painel
         </Link>
       ) : (
@@ -49,7 +49,7 @@ export default function MenuApp({ quem, aoNovoHorario }) {
         </Link>
       )}
       <Link href="/visitante" aria-current={atual("/visitante")}>
-        <IconeBrilho />
+        <IconeSalao />
         Salão
       </Link>
       {admin && aoNovoHorario ? (
