@@ -245,21 +245,18 @@ export default function Cliente() {
           </p>
         )}
 
-        <section className="td-premium-card" aria-labelledby="jornada-titulo">
-          <small className="td-kicker">CLIENTE 360° · SEU ESPAÇO</small>
-          <div className="td-metrics">
-            <div className="td-metric"><small>Próximos horários</small><strong>{ativos.length}</strong></div>
-            <div className="td-metric"><small>Atendimentos concluídos</small><strong>{concluidos}</strong></div>
-          </div>
-          {proximo && <div className="td-metric"><small>Seu próximo momento · {STATUS[proximo.status]?.texto}</small><h3>{proximo.servico_nome}</h3><p>{dataLonga(proximo.inicio)} · {hora(proximo.inicio)}</p></div>}
-          <div className="td-metrics"><Link className="td-action" href="/cliente/beleza?aba=diario"><IconeCoroa width="22" height="22" stroke="currentColor"/><span>Minha beleza<small>Resultados e cuidados</small></span></Link><Link className="td-action" href="/cliente/beleza?aba=clube"><IconeCoroa width="22" height="22" stroke="currentColor"/><span>Clube Dellas<small>Pontos e benefícios</small></span></Link></div>
-          <h2 id="jornada-titulo">{proximo ? "Seu próximo momento" : manutencao ? "Cuide do seu resultado" : "Reserve um momento para você"}</h2>
-          <p>{proximo ? "Acompanhe sua reserva e os próximos cuidados." : manutencao ? "Organize sua manutenção e mantenha seu resultado em dia." : "Escolha seu serviço e encontre um horário no salão."}</p>
-          <Link className="botao-ouro" href={proximo ? `/recibo/${proximo.codigo}` : manutencao ? "/agendar?servico=manutencao" : "/agendar"}>
-            <IconeCalendario stroke="currentColor" /> {proximo ? "Acompanhar reserva" : manutencao ? "Agendar manutenção" : "Agendar horário"}
-          </Link>
-          <Link className="botao-linha" href="/cliente/beleza">Minha Beleza · resultados e benefícios</Link>
+        <section className="cliente-atalhos" aria-label="Atalhos">
+          <div className="cliente-atalhos-grade"><Link className="td-action" href="/cliente/beleza?aba=diario"><IconeCoroa width="22" height="22" stroke="currentColor"/><span>Minha beleza<small>Resultados e cuidados</small></span></Link><Link className="td-action" href="/cliente/beleza?aba=clube"><IconeCoroa width="22" height="22" stroke="currentColor"/><span>Clube Dellas<small>Pontos e benefícios</small></span></Link></div>
         </section>
+        {!proximo && (
+          <section className="td-premium-card" aria-labelledby="jornada-titulo">
+            <h2 id="jornada-titulo">{manutencao ? "Cuide do seu resultado" : "Reserve um momento para você"}</h2>
+            <p>{manutencao ? "Organize sua manutenção e mantenha seu resultado em dia." : "Escolha seu serviço e encontre um horário no salão."}</p>
+            <Link className="botao-ouro" href={manutencao ? "/agendar?servico=manutencao" : "/agendar"}>
+              <IconeCalendario stroke="currentColor" /> {manutencao ? "Agendar manutenção" : "Agendar horário"}
+            </Link>
+          </section>
+        )}
         {proximo && <Proximo a={proximo} />}
 
         {outros.length > 0 && (
