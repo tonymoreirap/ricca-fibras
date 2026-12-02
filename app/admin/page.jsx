@@ -288,6 +288,7 @@ export default function Painel() {
   const [dados, setDados] = useState(null);
   const [erro, setErro] = useState("");
   const [aba, setAba] = useState("agenda");
+  const [maisGer, setMaisGer] = useState(false);
   const [aberto, setAberto] = useState(null);
   const [ocupado, setOcupado] = useState(false);
   const [anteriores, setAnteriores] = useState(false);
@@ -541,21 +542,24 @@ export default function Painel() {
           </button>
         </section>
 
-        <section className="td-premium-card" aria-label="Central de atenção">
-          <small className="td-kicker">GESTÃO INTELIGENTE · HOJE</small><h2>Prioridades do salão</h2>
-          <div className="td-metrics"><div className="td-metric"><small>Atendimentos de hoje</small><strong>{dados.agendamentos.filter(a=>!a.demo&&diaDe(a.inicio)===hojeISO()&&a.status!=="cancelado").length}</strong></div><div className="td-metric"><small>Receita prevista hoje</small><strong>{real(dados.agendamentos.filter(a=>!a.demo&&diaDe(a.inicio)===hojeISO()&&a.status!=="cancelado").reduce((s,a)=>s+Number(a.valor||0),0))}</strong></div></div>
-          <button type="button" className="td-action" onClick={()=>setAba("sinais")}><IconeRecibo width="24" height="24"/><span>{vis.sinais.filter(a=>!a.demo).length} reservas aguardando confirmação<small>Conferir sinais e códigos</small></span></button>
-          <button type="button" className="td-action" onClick={()=>setAba("manut")}><IconeCheck width="24" height="24"/><span>{vis.vencendo} clientes próximas da manutenção<small>Revisar oportunidades de retorno</small></span></button>
-          <Link className="td-action" href="/admin/crescimento"><IconeBusca width="24" height="24"/><span>Oportunidades de encaixe<small>Consultar lista de espera e relacionamento</small></span></Link>
-          <Link className="td-action" href="/admin/experiencia"><IconeCheck width="24" height="24"/><span>Experiência e Clube Dellas<small>Solicitações, resgates e performance</small></span></Link>
-        </section>
+        {(vis.sinais.filter((a) => !a.demo).length > 0 || vis.vencendo > 0) && (
+          <section className="td-premium-card" aria-label="Precisa da sua atenção">
+            <h2>Precisa da sua atenção</h2>
+            {vis.sinais.filter((a) => !a.demo).length > 0 && (
+              <button type="button" className="td-action" onClick={() => setAba("sinais")}><IconeRecibo width="24" height="24" /><span>{vis.sinais.filter((a) => !a.demo).length} {vis.sinais.filter((a) => !a.demo).length === 1 ? "reserva aguardando" : "reservas aguardando"} confirmação<small>Conferir sinais e códigos</small></span></button>
+            )}
+            {vis.vencendo > 0 && (
+              <button type="button" className="td-action" onClick={() => setAba("manut")}><IconeCheck width="24" height="24" /><span>{vis.vencendo} {vis.vencendo === 1 ? "cliente próxima" : "clientes próximas"} da manutenção<small>Revisar oportunidades de retorno</small></span></button>
+            )}
+          </section>
+        )}
         <Primeiros nome={primeiroNome(eu.nome)} bemvinda={bemvinda} />
         <CartaoPlano token={sessao.token} soAlerta />
         <VisitasDoSalao token={sessao.token} />
 
         <section className="gerenciar" aria-labelledby="ger-titulo">
           <h2 id="ger-titulo" className="gerenciar-titulo">Gerenciar</h2>
-          <div className="gerenciar-grade">
+          <div className={`gerenciar-grade ${maisGer ? "" : "ger-recolhido"}`}>
             {[
               { href: "/admin/experiencia", titulo: "Gestão da experiência", sub: "EMPRESA · Fichas, fotos, clube e performance", Ic: IconeCamera, destaque: true },
               { href: "/admin/crescimento", titulo: "Central de crescimento", sub: "Clientes, estoque, encaixes e vitrine", Ic: IconeClientes, destaque: true },
@@ -566,7 +570,7 @@ export default function Painel() {
               { href: "/admin/promocoes", titulo: "Promoções", sub: "Com data", Ic: IconePromocao, recurso: "promocoes", liberado: temRecurso(salao, "promocoes") },
               { href: "/admin/curso", titulo: "Curso e Rede", sub: dados.curso_novas ? `${dados.curso_novas} ${dados.curso_novas === 1 ? "nova" : "novas"}` : "Turmas", Ic: IconeCurso, recurso: "curso", liberado: temRecurso(salao, "curso") || temRecurso(salao, "rede"), n: dados.curso_novas },
               { href: "/admin/plano", titulo: "Meu plano", sub: NOME_PLANO[salao.plano] || "", Ic: IconeCoroa },
-            ].map((g) => {
+            ].filter((g) => maisGer || g.destaque).map((g) => {
               const travado = g.liberado === false;
               const corpo = (
                 <>
@@ -587,6 +591,9 @@ export default function Painel() {
               );
             })}
           </div>
+          <button type="button" className="botao-linha ger-mais" aria-expanded={maisGer} onClick={() => setMaisGer((v) => !v)}>
+            {maisGer ? "Mostrar menos" : "Mais opções do salão"}
+          </button>
         </section>
 
         <nav className="segmento" aria-label="Seções">

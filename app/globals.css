@@ -2324,3 +2324,12 @@ body:not(.marca-rica) .pulso { background: none; border: 2px solid rgb(var(--our
 .emp-item, .emp-precos.vidro { border-radius: 1.4rem; box-shadow: inset 0 1px 0 rgb(var(--champanhe-rgb) / 0.1), 0 18px 40px -24px rgb(0 0 0 / 0.8); }
 .emp-numeros dd { font-family: var(--display); font-weight: 300; font-size: 1.35rem; letter-spacing: -0.02em; }
 .mg-titulo { font-family: var(--display); font-weight: 400; color: var(--ouro-claro); }
+
+/* v7: menos repetição, mais respiro */
+.v-capa { height: min(26rem, 56svh); }
+.ger-mais { margin-top: 0.7rem; width: 100%; justify-content: center; }
+.ger-recolhido { grid-template-columns: 1fr; }
+.cliente-atalhos { margin: 0.9rem 0; }
+.cliente-atalhos-grade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+.cliente-atalhos .td-action { margin: 0; }
+.td-premium-card > h2:first-child { margin-bottom: 0.2rem; }
