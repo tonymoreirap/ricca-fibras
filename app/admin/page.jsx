@@ -481,6 +481,7 @@ export default function Painel() {
   }
 
   const { eu, resumo } = dados;
+  const pctRecebido = Number(resumo.previsto_mes) > 0 ? Math.min(100, Math.round((Number(resumo.recebido_mes) / Number(resumo.previsto_mes)) * 100)) : 0;
   const ativas = dados.equipe.filter((q) => q.ativo);
   const comEquipe = ativas.length > 1;
   const alternar = (k) => setAberto((v) => (v === k ? null : k));
@@ -520,6 +521,14 @@ export default function Painel() {
         )}
 
         <section className="kpis" aria-label="Resumo">
+          <div className="kpi vidro kpi-hero">
+            <span>Recebido no mês</span>
+            <strong className="kpi-valor">{real(resumo.recebido_mes)}</strong>
+            <div className="kpi-barra" role="img" aria-label={`${pctRecebido}% da previsão do mês`}>
+              <i style={{ width: `${pctRecebido}%` }} />
+            </div>
+            <small>{pctRecebido}% da previsão · previsto {real(resumo.previsto_mes)}</small>
+          </div>
           <div className="kpi vidro">
             <span>Hoje</span>
             <strong>{resumo.hoje}</strong>
@@ -530,16 +539,6 @@ export default function Painel() {
             <strong>{resumo.pendentes}</strong>
             <small>aguardando Pix</small>
           </button>
-          <div className="kpi vidro">
-            <span>Recebido no mês</span>
-            <strong className="kpi-valor">{real(resumo.recebido_mes)}</strong>
-            <small>sinais e concluídos</small>
-          </div>
-          <div className="kpi vidro">
-            <span>Previsto no mês</span>
-            <strong className="kpi-valor">{real(resumo.previsto_mes)}</strong>
-            <small>todos os horários</small>
-          </div>
         </section>
 
         <section className="td-premium-card" aria-label="Central de atenção">

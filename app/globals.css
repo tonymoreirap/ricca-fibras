@@ -2246,3 +2246,20 @@ body:not(.marca-rica) .pulso { background: none; border: 2px solid rgb(var(--our
 .ms-horas [class*="pickerTrigger"] { min-height: 2.75rem; padding: 0 0.6rem; gap: 0.25rem; border-radius: 0.8rem; font-size: 0.95rem; white-space: nowrap; }
 .ms-horas [class*="pickerTrigger"] > span { overflow-wrap: normal; white-space: nowrap; }
 .ms-horarios li:has([aria-expanded="true"]) { grid-template-columns: minmax(0, 1fr); }
+
+/* ---------- v3: painel da dona (destaque do recebido, vidro suave, números leves) ---------- */
+.adm-topo { position: relative; isolation: isolate; }
+.adm-topo::before { content: ""; position: absolute; inset: -1.5rem -2rem auto -2rem; height: 11rem; background: radial-gradient(ellipse at 50% 0, rgb(var(--ouro-rgb) / 0.18), transparent 70%); pointer-events: none; z-index: -1; }
+.kpis { gap: 0.65rem; }
+.kpi { border-radius: 1.4rem; box-shadow: inset 0 1px 0 rgb(var(--champanhe-rgb) / 0.1), 0 18px 40px -24px rgb(0 0 0 / 0.8); }
+.kpi span { color: var(--claro-suave); }
+.kpi strong { font-family: var(--display); font-weight: 300; font-size: 2.2rem; letter-spacing: -0.03em; }
+.kpi-hero { grid-column: 1 / -1; padding: 1.15rem 1.2rem 1rem; overflow: hidden; background: linear-gradient(150deg, rgb(var(--ouro-rgb) / 0.26), rgb(var(--ouro-rgb) / 0.05) 62%), var(--superficie); }
+.kpi-hero::after { content: ""; position: absolute; right: -2rem; top: -3rem; width: 11rem; height: 11rem; border-radius: 50%; background: rgb(var(--ouro-rgb) / 0.3); filter: blur(46px); pointer-events: none; }
+.kpi-hero > * { position: relative; z-index: 1; }
+.kpi-hero .kpi-valor { font-size: 3rem; font-weight: 300; line-height: 1.05; padding: 0.35rem 0 0.2rem; letter-spacing: -0.035em; background: var(--folha-ouro); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.kpi-barra { width: 100%; height: 0.4rem; margin: 0.55rem 0 0.5rem; border-radius: 99px; background: rgb(var(--champanhe-rgb) / 0.12); overflow: hidden; }
+.kpi-barra i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--ouro), var(--ouro-claro)); }
+.kpi-hero small { color: var(--claro-suave); }
+.ger-item { border-radius: 1.25rem; border: 1px solid rgb(var(--ouro-rgb) / 0.2); background: linear-gradient(160deg, rgb(var(--claro-rgb) / 0.07), rgb(var(--claro-rgb) / 0.02)); box-shadow: inset 0 1px 0 rgb(var(--champanhe-rgb) / 0.09); transition: transform 0.18s ease, border-color 0.2s ease; }
+.ger-arte { width: 2.5rem; height: 2.5rem; border-radius: 0.9rem; background: linear-gradient(160deg, rgb(var(--ouro-rgb) / 0.18), rgb(var(--ouro-rgb) / 0.05)); box-shadow: inset 0 0 0 1px rgb(var(--ouro-rgb) / 0.28), inset 0 1px 0 rgb(var(--champanhe-rgb) / 0.12); }
