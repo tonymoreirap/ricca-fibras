@@ -173,6 +173,7 @@ export default function Agendamento() {
   };
 
   const vagas = dia ? vagasDoDia(dia) : [];
+  const vagasVisiveis = vagas.filter(v=>{const h=Number(hora(v.ini).slice(0,2));return periodo==="todos"||(periodo==="manha"&&h<12)||(periodo==="tarde"&&h>=12&&h<18)||(periodo==="noite"&&h>=18)});
   const digitos = celular.replace(/\D/g, "");
   const valido = sessao?.token ? true : nome.trim().length >= 2 && digitos.length >= 10 && senha.length >= 6;
 
@@ -410,9 +411,10 @@ export default function Agendamento() {
             {dia && (
               <div className="horarios-dia entra">
                 <h2 className="etapa-sub">{dataLonga(instante(dia, 12))}</h2>
-                <div className="td-premium-card"><small className="td-kicker">HORÁRIOS DISPONÍVEIS</small><h3>{vagas.filter(v=>v.livre).length} opções nesta data</h3><div className="td-metrics">{[["todos","Todos"],["manha","Manhã"],["tarde","Tarde"],["noite","Noite"]].map(([k,n])=><button type="button" key={k} className="td-action" aria-pressed={periodo===k} onClick={()=>setPeriodo(k)}>{n}</button>)}</div></div>
+                <div className="td-premium-card"><small className="td-kicker">HORÁRIOS DISPONÍVEIS</small><h3>{vagas.filter(v=>v.livre).length} opções nesta data</h3><div className="td-metrics">{[["todos","Todos"],["manha","Manhã"],["tarde","Tarde"],["noite","Noite"]].map(([k,n])=><button type="button" key={k} className="td-action" aria-pressed={periodo===k} onClick={()=>{setPeriodo(k);setInicio(null)}}>{n}</button>)}</div></div>
+                {!vagasVisiveis.some(v=>v.livre)&&<p className="tela-sub">Nenhuma vaga livre neste período. Consulte outro período ou dia.</p>}
                 <div className="vagas">
-                  {vagas.filter(v=>{const h=Number(hora(v.ini).slice(0,2));return periodo==="todos"||(periodo==="manha"&&h<12)||(periodo==="tarde"&&h>=12&&h<18)||(periodo==="noite"&&h>=18)}).map((v) => (
+                  {vagasVisiveis.map((v) => (
                     <button
                       key={v.ini}
                       type="button"
