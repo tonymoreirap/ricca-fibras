@@ -1,5 +1,6 @@
 "use client";
 
+import InlinePicker from '../../../components/comercial/InlinePicker';
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -92,11 +93,7 @@ function FolhaPro({ inicial, turmas, token, aoFechar, aoSalvar }) {
           <Campo id="p-wa" rotulo="WhatsApp" inputMode="numeric" value={mascaraCelular(String(p.whatsapp || ""))} onChange={(e) => setP({ ...p, whatsapp: e.target.value })} />
           <label htmlFor="p-bio">Frase curta (aparece na vitrine)</label>
           <textarea id="p-bio" rows={2} maxLength={280} value={p.bio || ""} onChange={muda("bio")} />
-          <label htmlFor="p-tur">Turma</label>
-          <select id="p-tur" value={p.turma_id || ""} onChange={muda("turma_id")}>
-            <option value="">Curso VIP / sem turma</option>
-            {turmas.map((t) => <option key={t.id} value={t.id}>{t.nome} · {periodoTurma(t)}</option>)}
-          </select>
+          <InlinePicker label="Turma" value={p.turma_id||''} options={[{value:'',label:'Curso VIP / sem turma'},...turmas.map(t=>({value:String(t.id),label:t.nome+' · '+periodoTurma(t)}))]} onChange={value=>muda("turma_id")({target:{value}})} searchable/>
         </div>
         {!jaCertificada && (
           <label className="marcar">
