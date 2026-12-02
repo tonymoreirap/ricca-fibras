@@ -246,7 +246,15 @@ export default function Cliente() {
           </p>
         )}
 
-        <section className="vazio vidro entra"><small>ÁREA EXCLUSIVA DA CLIENTE</small><h2>Minha Beleza</h2><p>Seus resultados, fotos, cuidados, benefícios, pacotes e preferências. Somente você acessa seu espaço pessoal.</p><Link className="botao-ouro" href="/cliente/beleza">Acessar Minha Beleza</Link></section>
+        <section className="vazio vidro entra" aria-labelledby="jornada-titulo">
+          <small>SUA JORNADA DE BELEZA</small>
+          <h2 id="jornada-titulo">{proximo ? "Seu próximo momento" : manutencao ? "Cuide do seu resultado" : "Reserve um momento para você"}</h2>
+          <p>{proximo ? "Acompanhe sua reserva e os próximos cuidados." : manutencao ? "Organize sua manutenção e mantenha seu resultado em dia." : "Escolha seu serviço e encontre um horário no salão."}</p>
+          <Link className="botao-ouro" href={proximo ? `/recibo/${proximo.codigo}` : manutencao ? "/agendar?servico=manutencao" : "/agendar"}>
+            <IconeCalendario stroke="currentColor" /> {proximo ? "Acompanhar reserva" : manutencao ? "Agendar manutenção" : "Agendar horário"}
+          </Link>
+          <Link className="botao-linha" href="/cliente/beleza">Minha Beleza · resultados e benefícios</Link>
+        </section>
         {proximo && <Proximo a={proximo} />}
 
         {outros.length > 0 && (
@@ -274,7 +282,7 @@ export default function Cliente() {
             <section className="vazio vidro entra">
               <IlustracaoServico tipo="fibra" tamanho={64} />
               <h2>Seu primeiro horário</h2>
-              <p>Escolha o dia e reserve com o sinal de 30% via Pix. A contagem da manutenção começa depois do atendimento.</p>
+              <p>Escolha o dia e confira as condições de reserva do salão. A contagem da manutenção começa depois do atendimento.</p>
               <Link className="botao-ouro" href="/agendar">
                 <IconeCalendario stroke="currentColor" />
                 Agendar horário
