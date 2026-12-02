@@ -46,7 +46,7 @@ begin
  end if;
  -- O endereço digitado nunca cria vínculo. Só uma conta previamente associada ao Google pode receber.
  select * into v from public.contas where empresa_id=emp and papel='cliente' and celular=cel
- and google_sub is not null and lower(google_email)=em;
+ and not demo and google_sub is not null and lower(google_email)=em;
  insert into interno.cliente_recuperacao_v911(empresa_id,conta_id,destino_hash,ip_hash,identidade_hash)
  values(emp,v.id,dh,ih,case when v.id is not null then interno.comercial_hash('rec-v911-identidade|'||v.id::text||'|'||v.google_sub||'|'||lower(v.google_email)) end) returning id into cid;
  if v.id is not null then
@@ -83,14 +83,14 @@ begin
  return jsonb_build_object('ok',false,'erro','Confira o código e a nova senha.'); end if;
  perform pg_advisory_xact_lock(hashtextextended('tons-cliente-recuperar-v911',0));
  select * into x from interno.cliente_recuperacao_v911 where id=p_id and empresa_id=emp for update;
- if not found or not x.enviado or x.conta_id is null or x.expira_em<=now() or x.usado_em is not null or x.tentativas>=5 then
+ if not found or not x.enviado or x.codigo_hash is null or x.conta_id is null or x.expira_em<=now() or x.usado_em is not null or x.tentativas>=5 then
   return jsonb_build_object('ok',false,'erro','Código inválido ou expirado. Solicite outro.');
  end if;
  update interno.cliente_recuperacao_v911 set tentativas=tentativas+1 where id=x.id;
  if x.codigo_hash is distinct from interno.comercial_hash('rec-v911|'||x.id::text||'|'||p_codigo) then
   return jsonb_build_object('ok',false,'erro','Código inválido ou expirado.');
  end if;
- select * into v from public.contas where id=x.conta_id and empresa_id=emp and papel='cliente' and google_sub is not null and google_email is not null for update;
+ select * into v from public.contas where id=x.conta_id and empresa_id=emp and papel='cliente' and not demo and google_sub is not null and google_email is not null for update;
  if not found or x.destino_hash is distinct from interno.comercial_hash('rec-v911|'||emp::text||'|'||v.celular) or x.identidade_hash is distinct from interno.comercial_hash('rec-v911-identidade|'||v.id::text||'|'||v.google_sub||'|'||lower(v.google_email)) then
   return jsonb_build_object('ok',false,'erro','Código inválido ou expirado.');
  end if;
