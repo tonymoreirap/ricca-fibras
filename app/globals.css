@@ -2176,3 +2176,17 @@ body:not(.marca-rica) .pulso { background: none; border: 2px solid rgb(var(--our
 @media (max-width: 380px) { .imp-mapa { grid-template-columns: 1fr; } }
 .imp-atalho { display: block; text-decoration: none; color: inherit; }
 .imp-atalho:focus-visible { outline: 2px solid var(--ouro-claro); outline-offset: 2px; }
+
+/* V9.1 — central de acesso, fluxo natural em qualquer dispositivo */
+.access-hub{display:grid;gap:10px;width:100%;max-width:430px;margin:18px auto 0;text-align:left}
+.access-profile{display:flex;align-items:center;gap:12px;padding:13px 14px;min-height:66px;border:1px solid var(--fio-forte);border-radius:16px;background:var(--superficie);color:var(--champanhe);text-decoration:none;min-width:0}
+.access-icon{display:grid;place-items:center;flex:0 0 42px;height:42px;border-radius:12px;color:var(--ouro-claro);background:var(--superficie-2)}
+.access-copy{display:flex;flex:1;flex-direction:column;min-width:0;gap:3px}
+.access-copy strong{font-size:1rem;line-height:1.2;color:var(--champanhe)}
+.access-copy small{font-size:.8rem;line-height:1.35;color:var(--claro-suave);overflow-wrap:anywhere}
+.access-chevron{font-size:1.7rem;line-height:1;color:var(--ouro)}
+.access-profile:focus-visible{outline:2px solid var(--ouro);outline-offset:3px}
+.access-hub .entrada-nota{text-align:center;margin:4px 0 0}
+.entrada:has(.access-hub){height:auto;min-height:100svh;overflow:visible}
+.entrada:has(.access-hub) .entrada-painel{position:relative}
+@media(max-width:480px){.access-profile{padding:11px 12px;min-height:60px}.access-hub{gap:8px}}
