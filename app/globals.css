@@ -2263,3 +2263,28 @@ body:not(.marca-rica) .pulso { background: none; border: 2px solid rgb(var(--our
 .kpi-hero small { color: var(--claro-suave); }
 .ger-item { border-radius: 1.25rem; border: 1px solid rgb(var(--ouro-rgb) / 0.2); background: linear-gradient(160deg, rgb(var(--claro-rgb) / 0.07), rgb(var(--claro-rgb) / 0.02)); box-shadow: inset 0 1px 0 rgb(var(--champanhe-rgb) / 0.09); transition: transform 0.18s ease, border-color 0.2s ease; }
 .ger-arte { width: 2.5rem; height: 2.5rem; border-radius: 0.9rem; background: linear-gradient(160deg, rgb(var(--ouro-rgb) / 0.18), rgb(var(--ouro-rgb) / 0.05)); box-shadow: inset 0 0 0 1px rgb(var(--ouro-rgb) / 0.28), inset 0 1px 0 rgb(var(--champanhe-rgb) / 0.12); }
+
+/* ---------- v4: agenda em linha do tempo ---------- */
+.ag-lista.vidro { position: relative; padding: 0 0 0 1.5rem; background: none; border: none; box-shadow: none; border-radius: 0; display: grid; gap: 0.6rem; }
+.ag-lista.vidro::before { content: ""; position: absolute; left: 0.42rem; top: 0.9rem; bottom: 0.9rem; width: 2px; border-radius: 2px; background: linear-gradient(to bottom, rgb(var(--ouro-rgb) / 0.55), rgb(var(--ouro-rgb) / 0.12)); inset-inline-end: auto; right: auto; height: auto; }
+.ag-lista.vidro::after { display: none; }
+.ag-item { position: relative; border-radius: 1.2rem; border: 1px solid rgb(var(--ouro-rgb) / 0.18); background: linear-gradient(160deg, rgb(var(--claro-rgb) / 0.07), rgb(var(--claro-rgb) / 0.02)); box-shadow: inset 0 1px 0 rgb(var(--champanhe-rgb) / 0.08); }
+.ag-item + .ag-item { border-top: 1px solid rgb(var(--ouro-rgb) / 0.18); }
+.ag-item::before { content: ""; position: absolute; left: -1.5rem; top: 1.25rem; width: 0.85rem; height: 0.85rem; border-radius: 50%; background: var(--cafe); border: 2px solid var(--ouro); box-shadow: 0 0 0 4px rgb(var(--ouro-rgb) / 0.12); transform: translateX(0); }
+.ag-item.aberto { border-color: rgb(var(--ouro-rgb) / 0.4); }
+.ag-linha { display: grid; grid-template-columns: 3.3rem minmax(0, 1fr); column-gap: 0.8rem; row-gap: 0.45rem; align-items: start; }
+.ag-linha .chip { grid-column: 2; justify-self: start; }
+.ag-hora { width: auto; font-weight: 300; font-size: 1.3rem; letter-spacing: -0.02em; }
+.ag-texto strong { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+.ag-texto small { line-height: 1.35; }
+.ag-prof { white-space: nowrap; }
+.ag-dia-passado .ag-item::before { border-color: var(--apagado); box-shadow: none; }
+
+/* v4b: linha do tempo — nomes legíveis, vidro suave */
+.lt-multi .lt-nomes, .lt-multi .lt-grade { min-width: calc(3rem + var(--colunas) * 12rem); }
+.lt-quadro { border-radius: 1.4rem; border-color: rgb(var(--ouro-rgb) / 0.18); background: linear-gradient(170deg, rgb(var(--claro-rgb) / 0.05), rgb(var(--claro-rgb) / 0.015)); box-shadow: inset 0 1px 0 rgb(var(--champanhe-rgb) / 0.08); }
+.lt-bloco strong { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+.lt-bloco small { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; }
+.lt-compacto .lt-bloco-topo strong { display: block; white-space: nowrap; }
+.lt-bloco button { border-radius: 0.9rem; }
+.lt-nomes { font-size: 0.88rem; }
