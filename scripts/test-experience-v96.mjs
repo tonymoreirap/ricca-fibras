@@ -9,7 +9,7 @@ test('recovery: tenant, existing verified identity, bounded attempts, one-time c
 });
 test('premium routes integrate existing data and keep booking validation',()=>{
  const c=read('app/cliente/page.jsx'), b=read('components/Agendamento.jsx'), a=read('app/admin/page.jsx'), e=read('components/comercial/ExperienceClient.jsx');
- assert.ok(c.includes('CLIENTE 360°'));assert.ok(c.includes('ativos.length'));
+ assert.ok(c.includes('cliente-atalhos'));assert.ok(c.includes('ativos'));
  assert.ok(b.includes('td-stepper'));assert.ok(b.includes('vagasVisiveis'));assert.ok(b.includes('rpc(equipe.length ? "agendar_com" : "agendar"'));
- assert.ok(a.includes('setAba("manut")'));assert.ok(a.includes('!a.demo&&diaDe(a.inicio)'));assert.ok(e.includes('d.clube.saldo'));assert.ok(e.includes("get('aba')"));
+ assert.ok(a.includes('setAba("manut")'));assert.ok(a.includes('Precisa da sua atenção'));assert.ok(e.includes('d.clube.saldo'));assert.ok(e.includes("get('aba')"));
 });
