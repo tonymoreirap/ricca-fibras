@@ -1,5 +1,5 @@
 import Link from "next/link";
-import RedirecionarLogado from "../components/RedirecionarLogado";
+import AccessHub from "../components/AccessHub";
 import { SoNoTema } from "../components/TemaSazonal";
 import { LogoDe } from "../components/Empresa";
 import { empresaDoPedido, plataformaDoPedido, rpcDoPedido } from "../lib/empresaServidor";
@@ -14,7 +14,6 @@ export default async function Entrada() {
   const rica = s.slug === "rica";
   return (
     <main className={`entrada ${s.fotoCapa ? "" : "entrada-sem-foto"}`}>
-      <RedirecionarLogado />
       {s.fotoCapa ? (
         <img
           className="entrada-foto"
@@ -35,17 +34,7 @@ export default async function Entrada() {
         </SoNoTema>
         <h1>{rica ? "Bem-vinda à Rica Fibras" : s.nome}</h1>
         <p>Acompanhe suas manutenções, seus horários e fale direto com a gente.</p>
-        <div className="entrada-acoes">
-          <Link className="botao-ouro" href="/entrar">
-            Entrar
-          </Link>
-          <Link className="botao-vidro" href="/visitante">
-            Continuar como visitante
-          </Link>
-        </div>
-        <p className="entrada-nota">
-          Primeira vez por aqui? <Link href="/entrar?nova=1">Criar minha conta</Link>
-        </p>
+        <AccessHub />
       </div>
     </main>
   );
