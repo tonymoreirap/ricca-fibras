@@ -1,5 +1,6 @@
 "use client";
 
+import InlinePicker from '../../../components/comercial/InlinePicker';
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -26,9 +27,7 @@ const rotuloHora = (h) => h.replace(":00", "h").replace(":30", "h30").replace(/^
 function Hora({ valor, rotulo, invalido, aoMudar }) {
   const lista = HORAS.includes(valor) ? HORAS : [valor, ...HORAS].sort();
   return (
-    <select aria-label={rotulo} value={valor} onChange={(e) => aoMudar(e.target.value)} aria-invalid={invalido || undefined}>
-      {lista.map((h) => <option key={h} value={h}>{rotuloHora(h)}</option>)}
-    </select>
+    <InlinePicker label={rotulo} value={valor} options={lista.map(h=>({value:h,label:rotuloHora(h)}))} onChange={aoMudar} searchable invalid={invalido}/>
   );
 }
 
@@ -350,15 +349,7 @@ export default function MeuSalao() {
             aoMudar={(v) => { setMudou(true); setE((x) => ({ ...x, config: { ...x.config, agenda: { ...x.config.agenda, sinal: v } } })); }}
           />
           <div className="form form-compacto">
-            <label htmlFor="ms-cancelar">A cliente pode cancelar pelo app até</label>
-            <select
-              id="ms-cancelar"
-              value={String(c.agenda.cancelar_horas)}
-              onChange={(ev) => { setMudou(true); const v = Number(ev.target.value); setE((x) => ({ ...x, config: { ...x.config, agenda: { ...x.config.agenda, cancelar_horas: v } } })); }}
-            >
-              {[1, 2, 4, 6, 12, 24, 48].map((h) => <option key={h} value={h}>{h} {h === 1 ? "hora" : "horas"} antes do horário</option>)}
-              <option value="0">Só pelo WhatsApp</option>
-            </select>
+            <InlinePicker label="A cliente pode cancelar pelo app até" value={String(c.agenda.cancelar_horas)} options={[...[1,2,4,6,12,24,48].map(h=>({value:String(h),label:h+(h===1?' hora':' horas')+' antes do horário'})),{value:'0',label:'Só pelo WhatsApp'}]} onChange={v=>{setMudou(true);setE(x=>({...x,config:{...x.config,agenda:{...x.config.agenda,cancelar_horas:Number(v)}}}))}}/>
             <small className="ms-dica">Ela escolhe o motivo e você recebe o aviso. Horários ainda não confirmados podem ser cancelados a qualquer momento.</small>
           </div>
         </Bloco>
