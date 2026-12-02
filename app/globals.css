@@ -2312,3 +2312,15 @@ body:not(.marca-rica) .pulso { background: none; border: 2px solid rgb(var(--our
 .kpis-tres .kpi strong { font-size: 1.9rem; }
 .kpis-tres .kpi span { font-size: 0.8rem; }
 .kpis-tres .kpi small { font-size: 0.74rem; }
+
+/* v6: visita e cliente — mesma linguagem de vidro */
+.proximo.vidro, .manut.vidro, .confirmar-numero.vidro { border-radius: 1.4rem; box-shadow: inset 0 1px 0 rgb(var(--champanhe-rgb) / 0.1), 0 18px 40px -24px rgb(0 0 0 / 0.8); }
+.proximo.vidro, .manut.vidro { background: linear-gradient(155deg, rgb(var(--ouro-rgb) / 0.12), rgb(var(--ouro-rgb) / 0.02) 65%), var(--superficie); }
+.proximo-hora { font-weight: 300; }
+.c-topo { position: relative; isolation: isolate; }
+.c-topo::before { content: ""; position: absolute; inset: -1.5rem -2rem auto -2rem; height: 10rem; background: radial-gradient(ellipse at 50% 0, rgb(var(--ouro-rgb) / 0.16), transparent 70%); pointer-events: none; z-index: -1; }
+
+/* v6: Master — mesma linguagem */
+.emp-item, .emp-precos.vidro { border-radius: 1.4rem; box-shadow: inset 0 1px 0 rgb(var(--champanhe-rgb) / 0.1), 0 18px 40px -24px rgb(0 0 0 / 0.8); }
+.emp-numeros dd { font-family: var(--display); font-weight: 300; font-size: 1.35rem; letter-spacing: -0.02em; }
+.mg-titulo { font-family: var(--display); font-weight: 400; color: var(--ouro-claro); }
