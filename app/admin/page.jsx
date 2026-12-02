@@ -22,7 +22,7 @@ import MenuApp from "../../components/MenuApp";
 import FotoPerfil from "../../components/FotoPerfil";
 import { useTema } from "../../components/TemaSazonal";
 import { useAlertas, useResumoDoDia, BotaoSino, FolhaAlertas, ModalResumo } from "../../components/admin/Alertas";
-import { IconeConversa, IconeMais, IconeBusca, IconeRecibo, IconeCheck, IlustracaoServico } from "../../components/Icones";
+import { IconeConversa, IconeMais, IconeBusca, IconeRecibo, IconeCheck, IlustracaoServico, IconeCamera, IconeClientes, IconeGrafico, IconeSalao, IconeBrilho, IconeUsuario, IconePromocao, IconeCurso, IconeCoroa } from "../../components/Icones";
 
 const ICONE = { aplicacao: "fibra", manutencao: "manutencao" };
 const diaDe = (d) => new Intl.DateTimeFormat("en-CA", { timeZone: FUSO }).format(new Date(d));
@@ -558,20 +558,20 @@ export default function Painel() {
           <h2 id="ger-titulo" className="gerenciar-titulo">Gerenciar</h2>
           <div className="gerenciar-grade">
             {[
-              { href: "/admin/experiencia", titulo: "Gestão da experiência", sub: "EMPRESA · Fichas, fotos, clube e performance", arte: "brilho", destaque: true },
-              { href: "/admin/crescimento", titulo: "Central de crescimento", sub: "Clientes, estoque, encaixes e vitrine", arte: "brilho", destaque: true },
-              { href: "/admin/resultados", titulo: "Resultados do mês", sub: "Lucro, despesas, perdas e alertas", arte: "brilho", destaque: true },
-              { href: "/admin/salao", titulo: "Meu salão", sub: "Fotos, cores, Pix", arte: "flor" },
-              { href: "/admin/servicos", titulo: "Serviços", sub: "Preços e ofertas", arte: "manicure" },
-              { href: "/admin/equipe", titulo: "Equipe", sub: `${ativas.length} de ${dados.limite_equipe}`, arte: "manicure" },
-              { href: "/admin/promocoes", titulo: "Promoções", sub: "Com data", arte: "batom", recurso: "promocoes", liberado: temRecurso(salao, "promocoes") },
-              { href: "/admin/curso", titulo: "Curso e Rede", sub: dados.curso_novas ? `${dados.curso_novas} ${dados.curso_novas === 1 ? "nova" : "novas"}` : "Turmas", arte: "curso", recurso: "curso", liberado: temRecurso(salao, "curso") || temRecurso(salao, "rede"), n: dados.curso_novas },
-              { href: "/admin/plano", titulo: "Meu plano", sub: NOME_PLANO[salao.plano] || "", arte: "gel" },
+              { href: "/admin/experiencia", titulo: "Gestão da experiência", sub: "EMPRESA · Fichas, fotos, clube e performance", Ic: IconeCamera, destaque: true },
+              { href: "/admin/crescimento", titulo: "Central de crescimento", sub: "Clientes, estoque, encaixes e vitrine", Ic: IconeClientes, destaque: true },
+              { href: "/admin/resultados", titulo: "Resultados do mês", sub: "Lucro, despesas, perdas e alertas", Ic: IconeGrafico, destaque: true },
+              { href: "/admin/salao", titulo: "Meu salão", sub: "Fotos, cores, Pix", Ic: IconeSalao },
+              { href: "/admin/servicos", titulo: "Serviços", sub: "Preços e ofertas", Ic: IconeBrilho },
+              { href: "/admin/equipe", titulo: "Equipe", sub: `${ativas.length} de ${dados.limite_equipe}`, Ic: IconeUsuario },
+              { href: "/admin/promocoes", titulo: "Promoções", sub: "Com data", Ic: IconePromocao, recurso: "promocoes", liberado: temRecurso(salao, "promocoes") },
+              { href: "/admin/curso", titulo: "Curso e Rede", sub: dados.curso_novas ? `${dados.curso_novas} ${dados.curso_novas === 1 ? "nova" : "novas"}` : "Turmas", Ic: IconeCurso, recurso: "curso", liberado: temRecurso(salao, "curso") || temRecurso(salao, "rede"), n: dados.curso_novas },
+              { href: "/admin/plano", titulo: "Meu plano", sub: NOME_PLANO[salao.plano] || "", Ic: IconeCoroa },
             ].map((g) => {
               const travado = g.liberado === false;
               const corpo = (
                 <>
-                  <span className="ger-arte" aria-hidden="true"><IlustracaoServico tipo={g.arte} tamanho={24} /></span>
+                  <span className="ger-arte" aria-hidden="true"><g.Ic width="26" height="26" /></span>
                   <span className="ger-texto">
                     <strong>{g.titulo}</strong>
                     <small>{travado ? `Plano ${NOME_PLANO[RECURSOS[g.recurso]?.plano] || ""}` : g.sub}</small>
