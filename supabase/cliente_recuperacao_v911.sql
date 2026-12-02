@@ -5,6 +5,7 @@ create table if not exists interno.cliente_recuperacao_v911(
  id uuid primary key default gen_random_uuid(),
  empresa_id uuid not null,
  conta_id uuid,
+ identidade_hash text,
  destino_hash text not null,
  ip_hash text not null,
  codigo_hash text,
@@ -46,8 +47,8 @@ begin
  -- O endereço digitado nunca cria vínculo. Só uma conta previamente associada ao Google pode receber.
  select * into v from public.contas where empresa_id=emp and papel='cliente' and celular=cel
  and google_sub is not null and lower(google_email)=em;
- insert into interno.cliente_recuperacao_v911(empresa_id,conta_id,destino_hash,ip_hash)
- values(emp,v.id,dh,ih) returning id into cid;
+ insert into interno.cliente_recuperacao_v911(empresa_id,conta_id,destino_hash,ip_hash,identidade_hash)
+ values(emp,v.id,dh,ih,case when v.id is not null then interno.comercial_hash('rec-v911-identidade|'||v.id::text||'|'||v.google_sub||'|'||lower(v.google_email)) end) returning id into cid;
  if v.id is not null then
    if not exists(select 1 from interno.cliente_recuperacao_v911 x where x.conta_id=v.id and x.id<>cid and x.criado_em>now()-interval '60 seconds')
     and (select count(*) from interno.cliente_recuperacao_v911 x where x.conta_id=v.id and x.criado_em>now()-interval '1 hour')<=3 then
@@ -80,6 +81,7 @@ declare emp uuid:=interno.empresa_atual(); x interno.cliente_recuperacao_v911; v
 begin
  if emp is null or p_id is null or coalesce(p_codigo,'') !~ '^[0-9]{6}$' or char_length(coalesce(p_senha,''))<8 or octet_length(p_senha)>72 then
  return jsonb_build_object('ok',false,'erro','Confira o código e a nova senha.'); end if;
+ perform pg_advisory_xact_lock(hashtextextended('tons-cliente-recuperar-v911',0));
  select * into x from interno.cliente_recuperacao_v911 where id=p_id and empresa_id=emp for update;
  if not found or not x.enviado or x.conta_id is null or x.expira_em<=now() or x.usado_em is not null or x.tentativas>=5 then
   return jsonb_build_object('ok',false,'erro','Código inválido ou expirado. Solicite outro.');
@@ -89,7 +91,7 @@ begin
   return jsonb_build_object('ok',false,'erro','Código inválido ou expirado.');
  end if;
  select * into v from public.contas where id=x.conta_id and empresa_id=emp and papel='cliente' and google_sub is not null and google_email is not null for update;
- if not found or x.destino_hash is distinct from interno.comercial_hash('rec-v911|'||emp::text||'|'||v.celular) then
+ if not found or x.destino_hash is distinct from interno.comercial_hash('rec-v911|'||emp::text||'|'||v.celular) or x.identidade_hash is distinct from interno.comercial_hash('rec-v911-identidade|'||v.id::text||'|'||v.google_sub||'|'||lower(v.google_email)) then
   return jsonb_build_object('ok',false,'erro','Código inválido ou expirado.');
  end if;
  update public.contas set senha_hash=interno.senha_hash(p_senha),tentativas=0,bloqueado_ate=null,convite_hash=null,convite_expira=null where id=v.id and empresa_id=emp and papel='cliente';
