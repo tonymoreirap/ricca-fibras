@@ -2288,3 +2288,20 @@ body:not(.marca-rica) .pulso { background: none; border: 2px solid rgb(var(--our
 .lt-compacto .lt-bloco-topo strong { display: block; white-space: nowrap; }
 .lt-bloco button { border-radius: 0.9rem; }
 .lt-nomes { font-size: 0.88rem; }
+
+/* ---------- foto de perfil: folha sólida + enquadramento ---------- */
+.foto-folha-fundo { z-index: 200; background: rgb(0 0 0 / 0.68); backdrop-filter: blur(6px); }
+.foto-folha { gap: 0.8rem; padding-top: 0.8rem; background: linear-gradient(var(--superficie-2), var(--superficie-2)), var(--cafe); border: 1px solid rgb(var(--ouro-rgb) / 0.22); border-bottom: none; animation: foto-sobe 0.28s ease both; }
+.foto-folha .foto-perfil-grande { width: 7rem; height: 7rem; margin-top: 0.4rem; }
+.foto-folha p { max-width: 20rem; }
+@keyframes foto-sobe { from { transform: translateY(2rem); opacity: 0; } to { transform: none; opacity: 1; } }
+.foto-enq { position: fixed; inset: 0; z-index: 210; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; padding: 1.5rem 1.5rem calc(1.5rem + env(safe-area-inset-bottom)); background: var(--cafe); text-align: center; color: var(--champanhe); overflow-y: auto; }
+.foto-enq h2 { font-family: var(--display); font-weight: 400; font-size: 1.6rem; }
+.foto-enq p { max-width: 20rem; color: var(--claro-suave); font-size: 0.92rem; }
+.foto-enq > button { width: min(20rem, 100%); justify-content: center; }
+.foto-enq-area { position: relative; overflow: hidden; touch-action: none; cursor: grab; border-radius: 1.2rem; background: #000; user-select: none; }
+.foto-enq-area:active { cursor: grabbing; }
+.foto-enq-area img { position: absolute; max-width: none; pointer-events: none; }
+.foto-enq-mascara { position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--ouro-claro); box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.58); pointer-events: none; }
+.foto-enq-zoom { display: flex; align-items: center; gap: 0.8rem; width: min(20rem, 100%); font-size: 0.85rem; color: var(--claro-suave); }
+.foto-enq-zoom input { flex: 1; accent-color: var(--ouro); height: 2rem; }
