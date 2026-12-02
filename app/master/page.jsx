@@ -1,5 +1,6 @@
 "use client";
 
+import InlinePicker from '../../components/comercial/InlinePicker';
 import { useCallback, useEffect, useState } from "react";
 import { ResumoVisitas } from "../../components/admin/Visitas";
 import MasterGeral, { AcoesSalao } from "../../components/admin/MasterGeral";
@@ -172,10 +173,7 @@ function Folha({ inicial, token, planos, aoFechar, aoSalvo }) {
 
         {!novo && (
           <div className="form form-compacto">
-            <label htmlFor="emp-sit">Situação</label>
-            <select id="emp-sit" value={f.situacao} onChange={muda("situacao")}>
-              {SITUACOES.map(([k, t]) => <option key={k} value={k}>{t}</option>)}
-            </select>
+            <InlinePicker label="Situação" value={f.situacao} options={SITUACOES.map(([value,label])=>({value,label}))} onChange={value=>muda("situacao")({target:{value}})}/>
             <div className="duas">
               <div>
                 <label htmlFor="emp-teste">Teste até</label>
