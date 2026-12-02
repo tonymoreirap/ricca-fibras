@@ -160,28 +160,34 @@ export default function PainelEquipe() {
         {!eu.ativo && <p className="aviso-demo">Você está fora da agenda no momento. Fale com a dona do salão.</p>}
 
         <section className="kpis" aria-label="Resumo">
-          <div className="kpi vidro">
-            <span>Hoje</span>
-            <strong>{resumo.hoje}</strong>
-            <small>{resumo.hoje === 1 ? "atendimento" : "atendimentos"}</small>
-          </div>
-          <div className="kpi vidro">
-            <span>Próximos 7 dias</span>
-            <strong>{resumo.semana}</strong>
-            <small>horários marcados</small>
-          </div>
-          <div className="kpi vidro">
-            <span>Concluídos no mês</span>
-            <strong>{resumo.concluidos_mes}</strong>
-            <small>atendimentos</small>
-          </div>
-          {eu.ver_valores && (
+          {eu.ver_valores && (() => {
+            const pct = Number(resumo.previsto_mes) > 0 ? Math.min(100, Math.round((Number(resumo.valor_mes) / Number(resumo.previsto_mes)) * 100)) : 0;
+            return (
+              <div className="kpi vidro kpi-hero">
+                <span>Seu mês</span>
+                <strong className="kpi-valor">{real(resumo.valor_mes)}</strong>
+                <div className="kpi-barra" role="img" aria-label={`${pct}% do previsto do mês`}><i style={{ width: `${pct}%` }} /></div>
+                <small>{pct}% concluído · previsto {real(resumo.previsto_mes)}</small>
+              </div>
+            );
+          })()}
+          <div className="kpis-tres">
             <div className="kpi vidro">
-              <span>Seu mês</span>
-              <strong className="kpi-valor">{real(resumo.valor_mes)}</strong>
-              <small>concluído · previsto {real(resumo.previsto_mes)}</small>
+              <span>Hoje</span>
+              <strong>{resumo.hoje}</strong>
+              <small>{resumo.hoje === 1 ? "atendimento" : "atendimentos"}</small>
             </div>
-          )}
+            <div className="kpi vidro">
+              <span>7 dias</span>
+              <strong>{resumo.semana}</strong>
+              <small>marcados</small>
+            </div>
+            <div className="kpi vidro">
+              <span>No mês</span>
+              <strong>{resumo.concluidos_mes}</strong>
+              <small>concluídos</small>
+            </div>
+          </div>
         </section>
 
         <nav className="segmento" aria-label="Seções">
