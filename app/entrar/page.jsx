@@ -24,6 +24,7 @@ function Formulario() {
   const [celular, setCelular] = useState("");
   const [senha, setSenha] = useState("");
   const [erro, setErro] = useState("");
+  const [recuperar, setRecuperar] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const pedidoVolta = busca.get("volta") || "";
   const volta = /^\/(?!\/)[\w\-/]*$/.test(pedidoVolta) ? pedidoVolta : "/cliente";
@@ -72,8 +73,8 @@ function Formulario() {
           : await rpc("cliente_criar_conta", { p_nome: nome.trim(), p_celular: digitos, p_senha: senha, p_convite: convite || null });
       if (!r.ok) {
         setErro(r.erro);
-        if (r.sem_conta) setModo("criar");
-        if (r.tem_conta) setModo("entrar");
+        if (r.sem_conta) { setModo("criar"); setSenha(""); setRecuperar(false); setErro("Crie sua conta para continuar. Informe seu nome e escolha uma senha."); }
+        if (r.tem_conta) { setModo("entrar"); setSenha(""); setRecuperar(false); }
         setEnviando(false);
         return;
       }
@@ -88,6 +89,8 @@ function Formulario() {
   const trocar = (m) => {
     setModo(m);
     setErro("");
+    setSenha("");
+    setRecuperar(false);
   };
 
   return (
@@ -105,10 +108,11 @@ function Formulario() {
           Já tenho conta
         </button>
         <button type="button" role="tab" aria-selected={modo === "criar"} onClick={() => trocar("criar")}>
-          Primeira vez
+          Criar conta
         </button>
       </div>
 
+      <Link className="botao-linha" href="/admin/entrar">Sou empresária ou profissional · acesso com e-mail</Link>
       <BotaoGoogle convite={convite} perfil={soCliente ? "cliente" : ""} destino={volta} texto={convite ? "Ativar meu acesso com Google" : "Continuar com Google"} />
 
       <form className="form" onSubmit={enviar}>
@@ -150,15 +154,24 @@ function Formulario() {
 
       {modo === "entrar" && (
         <p className="nota-senha">
-          Esqueceu a senha? <a href={linkWhats(salao, `Oi, ${salao.contato}! Esqueci minha senha do app da ${salao.nome}.`) || `https://instagram.com/${salao.instagram}`} target="_blank" rel="noopener">Peça para {aContato(salao)} liberar</a> e crie uma nova em “Primeira vez”.
+          Ainda não tem conta? <button type="button" className="link-botao" onClick={() => trocar("criar")}>Cadastre-se gratuitamente</button>.
+          {" · "}<button type="button" className="link-botao" aria-expanded={recuperar} onClick={() => setRecuperar(v => !v)}>Esqueci minha senha</button>
         </p>
       )}
 
+      {modo === "entrar" && recuperar && (
+        <section className="vazio vidro" aria-label="Ajuda para recuperar acesso">
+          <h2>Recuperar acesso</h2>
+          <p>Se sua conta já está vinculada ao Google, use o botão Continuar com Google acima. Se nunca se cadastrou, escolha Criar conta.</p>
+          <p>Para contas sem acesso pelo Google, a redefinição ainda exige confirmação pelo salão para proteger seu histórico.</p>
+          {linkWhats(salao, `Oi, ${salao.contato}! Preciso recuperar o acesso à minha conta da ${salao.nome}.`) && <a className="botao-linha" href={linkWhats(salao, `Oi, ${salao.contato}! Preciso recuperar o acesso à minha conta da ${salao.nome}.`)} target="_blank" rel="noopener noreferrer">Solicitar ajuda ao salão</a>}
+        </section>
+      )}
       <p className="tela-rodape">
         Só quer conhecer? <Link href="/visitante">Continuar como visitante</Link>
       </p>
       <p className="tela-equipe">
-        {soCliente ? <Link href="/admin">Voltar ao painel da empresa</Link> : <Link href="/equipe/entrar">Profissional do salão? Entre por aqui</Link>}
+        {soCliente ? <Link href="/admin/entrar">Acessar painel da empresa</Link> : <Link href="/equipe/entrar">Profissional do salão? Entre por aqui</Link>}
       </p>
       <Assinatura />
     </main>
