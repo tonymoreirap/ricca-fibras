@@ -2305,3 +2305,10 @@ body:not(.marca-rica) .pulso { background: none; border: 2px solid rgb(var(--our
 .foto-enq-mascara { position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--ouro-claro); box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.58); pointer-events: none; }
 .foto-enq-zoom { display: flex; align-items: center; gap: 0.8rem; width: min(20rem, 100%); font-size: 0.85rem; color: var(--claro-suave); }
 .foto-enq-zoom input { flex: 1; accent-color: var(--ouro); height: 2rem; }
+
+/* v5: painel da profissional */
+.kpis-tres { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.55rem; }
+.kpis-tres .kpi { padding: 0.8rem 0.85rem; border-radius: 1.2rem; }
+.kpis-tres .kpi strong { font-size: 1.9rem; }
+.kpis-tres .kpi span { font-size: 0.8rem; }
+.kpis-tres .kpi small { font-size: 0.74rem; }
