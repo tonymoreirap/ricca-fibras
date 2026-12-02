@@ -17,7 +17,7 @@ function Formulario() {
   const salao = useSalao();
   const router = useRouter();
   const busca = useSearchParams();
-  const soCliente = busca.get("perfil") === "cliente";
+  const soCliente = true;
   const [modo, setModo] = useState(busca.get("nova") === "1" ? "criar" : "entrar");
   const convite = (busca.get("convite") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12);
   const [nome, setNome] = useState("");
@@ -27,10 +27,9 @@ function Formulario() {
   const [recuperar, setRecuperar] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const pedidoVolta = busca.get("volta") || "";
-  const volta = /^\/(?!\/)[\w\-/]*$/.test(pedidoVolta) ? pedidoVolta : "/cliente";
+  const volta = ["/cliente", "/cliente/beleza"].includes(pedidoVolta) ? pedidoVolta : "/cliente";
 
   useEffect(() => {
-    if (!soCliente && lerSessao("admin")?.token) return router.replace("/admin");
     if (lerSessao("cliente")?.token) return router.replace(volta);
     try {
       const salvo = JSON.parse(localStorage.getItem("rica:cliente") || "null");
@@ -56,17 +55,6 @@ function Formulario() {
     setEnviando(true);
     setErro("");
     try {
-      if (ehEmail) {
-        const r = await rpc("admin_entrar", { p_email: celular.trim(), p_senha: senha });
-        if (!r.ok) {
-          if (r.primeiro_acesso) return router.push(`/admin/entrar?primeiro=1&email=${encodeURIComponent(celular.trim())}`);
-          setErro(r.erro);
-          setEnviando(false);
-          return;
-        }
-        salvarSessao("admin", { token: r.token, nome: r.nome, papel: r.papel });
-        return router.replace("/admin");
-      }
       const r =
         modo === "entrar"
           ? await rpc("cliente_entrar", { p_celular: digitos, p_senha: senha })
@@ -112,7 +100,7 @@ function Formulario() {
         </button>
       </div>
 
-      <Link className="botao-linha" href="/admin/entrar">Sou empresária ou profissional · acesso com e-mail</Link>
+      <Link className="botao-linha" href="/">Escolher outro perfil</Link>
       <BotaoGoogle convite={convite} perfil={soCliente ? "cliente" : ""} destino={volta} texto={convite ? "Ativar meu acesso com Google" : "Continuar com Google"} />
 
       <form className="form" onSubmit={enviar}>
@@ -171,7 +159,7 @@ function Formulario() {
         Só quer conhecer? <Link href="/visitante">Continuar como visitante</Link>
       </p>
       <p className="tela-equipe">
-        {soCliente ? <Link href="/admin/entrar">Acessar painel da empresa</Link> : <Link href="/equipe/entrar">Profissional do salão? Entre por aqui</Link>}
+        <Link href="/admin/entrar">Acesso empresarial</Link>{" · "}<Link href="/equipe/entrar">Acesso profissional</Link>
       </p>
       <Assinatura />
     </main>
