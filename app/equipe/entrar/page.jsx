@@ -53,7 +53,7 @@ function Formulario() {
   return (
     <main className="tela tela-entrar">
       <LogoDe salao={salao} tamanho={96} className="entrar-monograma" />
-      <h1>{convite ? "Crie sua senha" : "Agenda da equipe"}</h1>
+      <h1>{convite ? "Crie sua senha" : "Acesso profissional"}</h1>
       <p className="tela-sub">
         {convite
           ? `Seu acesso à agenda da ${salao.nome} foi liberado. Crie uma senha para entrar.`
