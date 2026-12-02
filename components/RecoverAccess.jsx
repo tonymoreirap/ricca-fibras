@@ -1,6 +1,5 @@
 "use client";
 import {useState} from "react";
-import Link from "next/link";
 import CampoSenha from "./CampoSenha";
 import BotaoGoogle from "./BotaoGoogle";
 import {rpc} from "../lib/supabase";
