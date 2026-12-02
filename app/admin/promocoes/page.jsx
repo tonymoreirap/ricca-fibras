@@ -1,5 +1,6 @@
 "use client";
 
+import InlinePicker from '../../../components/comercial/InlinePicker';
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -103,13 +104,7 @@ function Editor({ token, inicial, servicos, aoFechar, aoSalvo }) {
           <label htmlFor="pr-txt">Texto</label>
           <textarea id="pr-txt" rows={2} maxLength={240} value={p.texto} onChange={muda("texto")} placeholder="Ex.: Manutenção com 15% de desconto de segunda a quarta." />
 
-          <label htmlFor="pr-serv">Serviço com desconto (opcional)</label>
-          <select id="pr-serv" value={p.servico} onChange={muda("servico")}>
-            <option value="">Nenhum: só divulgar</option>
-            {servicos.map((s) => (
-              <option key={s.codigo} value={s.codigo}>{s.nome}{s.valor != null ? ` (${precoServico(s.valor)})` : ""}</option>
-            ))}
-          </select>
+          <InlinePicker label="Serviço com desconto (opcional)" value={p.servico} options={[{value:'',label:'Nenhum: só divulgar'},...servicos.map(s=>({value:s.codigo,label:s.nome+(s.valor!=null?' ('+precoServico(s.valor)+')':'')}))]} onChange={value=>muda("servico")({target:{value}})} searchable/>
           {p.servico && (
             <>
               <label htmlFor="pr-preco">Preço na promoção (R$)</label>
