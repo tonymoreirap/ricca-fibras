@@ -79,6 +79,7 @@ export default function Agendamento() {
   const [mesConsultado, setMesConsultado] = useState("");
   const [dia, setDia] = useState(null);
   const [inicio, setInicio] = useState(null);
+  const [periodo, setPeriodo] = useState("todos");
   const [equipe, setEquipe] = useState([]);
   const [prof, setProf] = useState(null); // null = qualquer uma
 
@@ -172,6 +173,7 @@ export default function Agendamento() {
   };
 
   const vagas = dia ? vagasDoDia(dia) : [];
+  const vagasVisiveis = vagas.filter(v=>{const h=Number(hora(v.ini).slice(0,2));return periodo==="todos"||(periodo==="manha"&&h<12)||(periodo==="tarde"&&h>=12&&h<18)||(periodo==="noite"&&h>=18)});
   const digitos = celular.replace(/\D/g, "");
   const valido = sessao?.token ? true : nome.trim().length >= 2 && digitos.length >= 10 && senha.length >= 6;
 
@@ -247,6 +249,7 @@ export default function Agendamento() {
       </div>
 
       <main className="tela">
+        <nav className="td-stepper" aria-label="Etapas do agendamento">{["Serviço","Horário","Confirmar"].map((nome,i)=><span key={nome} aria-current={passo===i+1?"step":undefined} data-done={passo>i+1}>{i+1}. {nome}</span>)}</nav>
         {etapa === "servico" && (
           <section className="etapa entra">
             <h1 className="etapa-titulo">Qual serviço você quer agendar?</h1>
@@ -408,8 +411,10 @@ export default function Agendamento() {
             {dia && (
               <div className="horarios-dia entra">
                 <h2 className="etapa-sub">{dataLonga(instante(dia, 12))}</h2>
+                <div className="td-premium-card"><small className="td-kicker">HORÁRIOS DISPONÍVEIS</small><h3>{vagas.filter(v=>v.livre).length} opções nesta data</h3><div className="td-metrics">{[["todos","Todos"],["manha","Manhã"],["tarde","Tarde"],["noite","Noite"]].map(([k,n])=><button type="button" key={k} className="td-action" aria-pressed={periodo===k} onClick={()=>{setPeriodo(k);setInicio(null)}}>{n}</button>)}</div></div>
+                {!vagasVisiveis.some(v=>v.livre)&&<p className="tela-sub">Nenhuma vaga livre neste período. Consulte outro período ou dia.</p>}
                 <div className="vagas">
-                  {vagas.map((v) => (
+                  {vagasVisiveis.map((v) => (
                     <button
                       key={v.ini}
                       type="button"

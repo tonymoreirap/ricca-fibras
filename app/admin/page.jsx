@@ -538,6 +538,14 @@ export default function Painel() {
           </div>
         </section>
 
+        <section className="td-premium-card" aria-label="Central de atenção">
+          <small className="td-kicker">GESTÃO INTELIGENTE · HOJE</small><h2>Prioridades do salão</h2>
+          <div className="td-metrics"><div className="td-metric"><small>Atendimentos de hoje</small><strong>{dados.agendamentos.filter(a=>!a.demo&&diaDe(a.inicio)===hojeISO()&&a.status!=="cancelado").length}</strong></div><div className="td-metric"><small>Receita prevista hoje</small><strong>{real(dados.agendamentos.filter(a=>!a.demo&&diaDe(a.inicio)===hojeISO()&&a.status!=="cancelado").reduce((s,a)=>s+Number(a.valor||0),0))}</strong></div></div>
+          <button type="button" className="td-action" onClick={()=>setAba("sinais")}><IconeRecibo width="24" height="24"/><span>{vis.sinais.filter(a=>!a.demo).length} reservas aguardando confirmação<small>Conferir sinais e códigos</small></span></button>
+          <button type="button" className="td-action" onClick={()=>setAba("manut")}><IconeCheck width="24" height="24"/><span>{vis.vencendo} clientes próximas da manutenção<small>Revisar oportunidades de retorno</small></span></button>
+          <Link className="td-action" href="/admin/crescimento"><IconeBusca width="24" height="24"/><span>Oportunidades de encaixe<small>Consultar lista de espera e relacionamento</small></span></Link>
+          <Link className="td-action" href="/admin/experiencia"><IconeCheck width="24" height="24"/><span>Experiência e Clube Dellas<small>Solicitações, resgates e performance</small></span></Link>
+        </section>
         <Primeiros nome={primeiroNome(eu.nome)} bemvinda={bemvinda} />
         <CartaoPlano token={sessao.token} soAlerta />
         <VisitasDoSalao token={sessao.token} />
