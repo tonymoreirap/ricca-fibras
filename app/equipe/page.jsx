@@ -7,8 +7,9 @@ import { lerSessao, limparSessao, sessaoExpirada } from "../../lib/sessao";
 import { real, hora, dataLonga, hojeISO, somaDias, celularFormatado } from "../../lib/formato";
 import { STATUS, primeiroNome } from "../../lib/agenda";
 import { whatsCliente } from "../../lib/mensagens";
-import { useSalao, LogoDe } from "../../components/Empresa";
+import { useSalao } from "../../components/Empresa";
 import { IconeConversa, IconeCheck } from "../../components/Icones";
+import FotoPerfil from "../../components/FotoPerfil";
 import LinhaDoTempo from "../../components/LinhaDoTempo";
 import { useVistaAgenda, TrocaVista, FolhaHorario } from "../../components/VistaAgenda";
 
@@ -146,7 +147,7 @@ export default function PainelEquipe() {
     <div className="app app-admin app-equipe">
       <header className="adm-topo">
         <div className="eqp-marca">
-          <LogoDe salao={salao} tamanho={40} />
+          <FotoPerfil sessao="profissional" nome={eu.nome} tamanho={48} />
           <div>
             <p className="c-saudacao">{salao.nome}</p>
             <h1>Olá, {primeiroNome(eu.nome)}</h1>

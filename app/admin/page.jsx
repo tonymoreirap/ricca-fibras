@@ -19,6 +19,7 @@ import { useVistaAgenda, TrocaVista, FolhaHorario } from "../../components/Vista
 import FolhaCliente from "../../components/admin/FolhaCliente";
 import { whatsCliente, msgBoasVindas } from "../../lib/mensagens";
 import MenuApp from "../../components/MenuApp";
+import FotoPerfil from "../../components/FotoPerfil";
 import { useTema } from "../../components/TemaSazonal";
 import { useAlertas, useResumoDoDia, BotaoSino, FolhaAlertas, ModalResumo } from "../../components/admin/Alertas";
 import { IconeConversa, IconeMais, IconeBusca, IconeRecibo, IconeCheck, IlustracaoServico, IconeCamera, IconeClientes, IconeGrafico, IconeSalao, IconeBrilho, IconeUsuario, IconePromocao, IconeCurso, IconeCoroa } from "../../components/Icones";
@@ -487,12 +488,15 @@ export default function Painel() {
   return (
     <div className="app app-admin">
       <header className="adm-topo">
-        <div>
+        <div className="eqp-marca">
+          <FotoPerfil sessao="admin" nome={eu.nome} tamanho={48} editavel={eu.papel !== "master"} />
+          <div>
           <p className="c-saudacao">{tema === "natal" ? `Boas festas · Painel ${salao.nome}` : `Painel ${salao.nome}`}</p>
           <h1>
             Olá, {primeiroNome(eu.nome)}
             {eu.papel === "master" && <span className="selo selo-master">Master</span>}
           </h1>
+          </div>
         </div>
         <div className="adm-topo-acoes">
           {eu.papel === "master" && <Link href="/master" className="adm-empresas">Empresas</Link>}

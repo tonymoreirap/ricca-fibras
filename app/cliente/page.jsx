@@ -1,4 +1,5 @@
 "use client";
+import FotoPerfil from "../../components/FotoPerfil";
 import ClientReviews from "../../components/comercial/ClientReviews";
 
 import { useEffect, useState } from "react";
@@ -207,9 +208,7 @@ export default function Cliente() {
           <p className="c-saudacao">{ola},</p>
           <h1>{primeiroNome(conta.nome)}</h1>
         </div>
-        <span className="avatar" aria-hidden="true">
-          <span>{conta.nome[0]}</span>
-        </span>
+        <FotoPerfil sessao="cliente" nome={conta.nome} tamanho={56} />
       </header>
 
       <main className="tela">
