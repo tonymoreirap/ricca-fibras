@@ -946,7 +946,7 @@ button.kpi { cursor: pointer; }
 .ag-linha .chip { flex: none; font-size: 0.72rem; padding: 0.22rem 0.6rem; }
 .ag-cancelado .ag-texto strong { text-decoration: line-through; opacity: 0.6; }
 .ag-detalhe, .cl-detalhe { padding: 0 1rem 1rem; animation: aparecer 0.25s ease both; }
-.ag-dados { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem 1rem; padding: 0.8rem 0.9rem; border-radius: 0.9rem; background: rgb(0 0 0 / 0.18); }
+.ag-dados { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem 1rem; padding: 0.8rem 0.9rem; border-radius: 0.9rem; background: rgb(var(--champanhe-rgb) / 0.06); }
 .ag-dados dt { font-size: 0.72rem; color: var(--apagado); }
 .ag-dados dd { margin: 0; font-size: 0.92rem; }
 .ag-acoes { display: grid; gap: 0.45rem; margin-top: 0.75rem; }
@@ -1069,7 +1069,7 @@ button.kpi { cursor: pointer; }
 .modal-resumo h2 { font-family: var(--display); font-weight: 400; font-size: 1.6rem; }
 .modal-resumo h3 { margin: 1.1rem 0 0.4rem; text-align: left; font-family: var(--display); font-weight: 400; color: var(--ouro-claro); font-size: 1.1rem; }
 .modal-resumo ul { list-style: none; padding: 0; display: grid; gap: 0.4rem; text-align: left; }
-.modal-resumo li { display: flex; flex-direction: column; padding: 0.6rem 0.85rem; border-radius: 0.85rem; background: rgb(0 0 0 / 0.18); }
+.modal-resumo li { display: flex; flex-direction: column; padding: 0.6rem 0.85rem; border-radius: 0.85rem; background: rgb(var(--champanhe-rgb) / 0.06); }
 .modal-resumo li strong { font-weight: 500; }
 .modal-resumo li small { color: var(--claro-suave); font-size: 0.82rem; }
 .modal-urgente { margin-top: 1rem; padding: 0.7rem 0.85rem; border-radius: 0.85rem; font-size: 0.88rem; color: var(--rose-claro); background: rgb(var(--rose-rgb) / 0.12); border: 1px solid rgb(var(--rose-rgb) / 0.4); }
@@ -2492,3 +2492,8 @@ html, body { overscroll-behavior-y: contain; }
 .chip-filtro.ativo { background: var(--folha-ouro); color: #2a1808; }
 .ag-link-botao { display: inline-flex; align-items: center; gap: 0.4rem; border: 0; background: none; color: var(--ouro-claro); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 0; }
 .lt-bloco-valor { display: block; margin-top: auto; padding-top: 0.3rem; font-size: 0.78rem; color: var(--ouro-claro); opacity: 0.9; }
+
+.rm-livre { display: grid; gap: 0.4rem; margin: 0.6rem 0 0.2rem; padding: 0.8rem 0.9rem; border-radius: 1rem; border: 1px dashed var(--fio-forte); }
+.rm-livre label { font-size: 0.85rem; color: var(--claro-suave); }
+.rm-livre input { width: 100%; box-sizing: border-box; padding: 0.7rem 0.8rem; border-radius: 0.8rem; border: 1px solid var(--fio-forte); background: var(--cafe); color: var(--champanhe); font: inherit; font-size: 1.15rem; }
+.rm-livre small { font-size: 0.8rem; color: var(--apagado); }

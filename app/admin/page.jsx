@@ -711,7 +711,7 @@ export default function Painel() {
                 <h2 className="ag-dia-titulo"><span>{rotuloDia(dia)}</span><small>{itens.length}</small></h2>
                 <ul className="ag-lista vidro">
                   {itens.map((a) => (
-                    <Item key={a.codigo} a={a} aberto={aberto === a.codigo} alternar={() => alternar(a.codigo)} mudar={mudar} ocupado={ocupado} origem={origem} comEquipe={comEquipe} aoAddCelular={(x) => setFichaCliente({ nome: x.cliente_nome, celular: x.cliente_celular })} />
+                    <Item key={a.codigo} a={a} aberto={aberto === a.codigo} alternar={() => alternar(a.codigo)} mudar={mudar} ocupado={ocupado} origem={origem} comEquipe={comEquipe} aoRemarcar={(x) => setRemarcando(x)} aoAddCelular={(x) => setFichaCliente({ nome: x.cliente_nome, celular: x.cliente_celular })} />
                   ))}
                 </ul>
               </div>
@@ -727,7 +727,7 @@ export default function Painel() {
                   <h2 className="ag-dia-titulo"><span>{rotuloDia(dia)}</span><small>{itens.length}</small></h2>
                   <ul className="ag-lista vidro">
                     {itens.map((a) => (
-                      <Item key={a.codigo} a={a} aberto={aberto === a.codigo} alternar={() => alternar(a.codigo)} mudar={mudar} ocupado={ocupado} origem={origem} comEquipe={comEquipe} aoAddCelular={(x) => setFichaCliente({ nome: x.cliente_nome, celular: x.cliente_celular })} />
+                      <Item key={a.codigo} a={a} aberto={aberto === a.codigo} alternar={() => alternar(a.codigo)} mudar={mudar} ocupado={ocupado} origem={origem} comEquipe={comEquipe} aoRemarcar={(x) => setRemarcando(x)} aoAddCelular={(x) => setFichaCliente({ nome: x.cliente_nome, celular: x.cliente_celular })} />
                     ))}
                   </ul>
                 </div>
