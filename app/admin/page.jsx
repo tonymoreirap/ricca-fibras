@@ -1,5 +1,6 @@
 "use client";
 
+import Esqueleto from "../../components/Esqueleto";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { VisitasDoSalao } from "../../components/admin/Visitas";
 import Link from "next/link";
@@ -474,9 +475,7 @@ export default function Painel() {
   if (!dados || !vis) {
     return (
       <div className="app app-admin">
-        <main className="tela carregando-tela">
-          {erro ? <p className="erro">{erro}</p> : <span className="pulso" aria-label="Carregando" />}
-        </main>
+        <main className="tela">{erro ? <p className="erro">{erro}</p> : <Esqueleto />}</main>
       </div>
     );
   }
