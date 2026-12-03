@@ -11,6 +11,7 @@ import {
   hora, dataLonga,
 } from "../lib/formato";
 import { blocosEquipe, ocupadosDaEquipe, primeiroNome } from "../lib/agenda";
+import FilaEspera from "./FilaEspera";
 import { lerSessao, salvarSessao, limparSessao } from "../lib/sessao";
 import CampoSenha from "./CampoSenha";
 import { IlustracaoServico, IconeSeta, IconeVoltar, IconeRelogio, IconeCadeado } from "./Icones";
@@ -91,6 +92,7 @@ export default function Agendamento() {
   const [erro, setErro] = useState("");
   const [meus, setMeus] = useState([]);
   const [ultimoServico, setUltimoServico] = useState("");
+  const [filaDia, setFilaDia] = useState(null);
 
   // serviços com preço vindo do servidor
   useEffect(() => {
@@ -104,6 +106,8 @@ export default function Agendamento() {
         if (pedido) {
           setServico(pedido);
           setEtapa("data");
+          const d = params.get("dia");
+          if (/^\d{4}-\d{2}-\d{2}$/.test(d || "")) { setMesBase(d.slice(0, 7)); setDia(d); }
         }
       })
       .catch((e) => setErroServicos(e.message));
@@ -435,12 +439,13 @@ export default function Agendamento() {
                       key={iso}
                       type="button"
                       className={`cal-dia ${estado} ${dia === iso ? "ativo" : ""} ${iso === hoje ? "hoje" : ""}`}
-                      disabled={estado !== "livre"}
+                      disabled={estado === "fechado"}
                       onClick={() => {
+                        if (estado === "lotado") { setFilaDia(iso); return; }
                         setDia(iso);
                         setInicio(null);
                       }}
-                      aria-label={`${i + 1}${estado === "lotado" ? ", lotado" : ""}`}
+                      aria-label={`${i + 1}${estado === "lotado" ? ", lotado, toque para entrar na fila de espera" : ""}`}
                     >
                       {i + 1}
                       {estado === "livre" && <i aria-hidden="true" />}
@@ -587,6 +592,9 @@ export default function Agendamento() {
             {enviando ? "Reservando…" : Number(servico.sinal) > 0 ? `Reservar e pagar sinal de ${real(servico.sinal)}` : "Reservar horário"}
           </button>
         </div>
+      )}
+      {filaDia && servico && (
+        <FilaEspera servico={servico} dia={filaDia} sessao={sessao} instante={instante(filaDia, 12)} aoFechar={() => setFilaDia(null)} />
       )}
     </div>
   );

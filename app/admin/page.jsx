@@ -17,6 +17,7 @@ import { real, hora, dataLonga, celularFormatado, hojeISO, somaDias, FUSO } from
 import { STATUS, nivelDe, pagamento, primeiroNome } from "../../lib/agenda";
 import { lerSessao, limparSessao, sessaoExpirada } from "../../lib/sessao";
 import NovoHorario from "../../components/admin/NovoHorario";
+import FilaDoSalao from "../../components/admin/FilaDoSalao";
 import RemarcarHorario from "../../components/admin/RemarcarHorario";
 import LinhaDoTempo from "../../components/LinhaDoTempo";
 import { useVistaAgenda, TrocaVista, FolhaHorario } from "../../components/VistaAgenda";
@@ -574,6 +575,7 @@ export default function Painel() {
             )}
           </section>
         )}
+        <FilaDoSalao token={sessao.token} />
         <Primeiros nome={primeiroNome(eu.nome)} bemvinda={bemvinda} />
         <CartaoPlano token={sessao.token} soAlerta />
         <VisitasDoSalao token={sessao.token} />
