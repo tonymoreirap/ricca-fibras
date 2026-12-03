@@ -22,6 +22,7 @@ export default function RemarcarHorario({ token, a, equipe = [], aoFechar, aoFei
   const [erro, setErro] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [feito, setFeito] = useState(null);
+  const [horaLivre, setHoraLivre] = useState("");
 
   const duracao = Math.round((new Date(a.fim) - new Date(a.inicio)) / 60000);
   const ini0 = new Date(a.inicio).getTime();
@@ -42,6 +43,14 @@ export default function RemarcarHorario({ token, a, equipe = [], aoFechar, aoFei
     const outros = ocupados.filter(([i, f]) => !(i === ini0 && f === fim0));
     return blocosEquipe(salao, dia, duracao, outros, ids, 0).filter((v) => v.livre && v.ini !== ini0);
   }, [ocupados, dia, salao, duracao, ini0, fim0, ids.join(",")]);
+
+  const horaDigitada = (v) => {
+    setHoraLivre(v);
+    if (!/^\d{2}:\d{2}$/.test(v)) { setInicio(null); return; }
+    const [h, m] = v.split(":").map(Number);
+    setInicio(instante(dia, 0).getTime() + (h * 60 + m) * 60000);
+  };
+  const duracaoTxt = duracao >= 60 ? `${Math.floor(duracao / 60)}h${duracao % 60 ? String(duracao % 60).padStart(2, "0") : ""}` : `${duracao} min`;
 
   async function remarcar() {
     setEnviando(true);
@@ -83,7 +92,7 @@ export default function RemarcarHorario({ token, a, equipe = [], aoFechar, aoFei
             <p className="pronto-nota">Agora: {dataLonga(a.inicio)} · {hora(a.inicio)}</p>
             <div className="rm-dias" role="radiogroup" aria-label="Dia">
               {Array.from({ length: DIAS }, (_, i) => somaDias(hoje, i)).map((d) => (
-                <button key={d} type="button" role="radio" aria-checked={dia === d} className={dia === d ? "ativo" : ""} onClick={() => { setDia(d); setInicio(null); }}>
+                <button key={d} type="button" role="radio" aria-checked={dia === d} className={dia === d ? "ativo" : ""} onClick={() => { setDia(d); setInicio(null); setHoraLivre(""); }}>
                   {curto(d)}
                 </button>
               ))}
@@ -92,11 +101,16 @@ export default function RemarcarHorario({ token, a, equipe = [], aoFechar, aoFei
             {ocupados && !livres.length && <p className="bloco-vazio">Nenhum horário livre neste dia.</p>}
             <div className="vagas">
               {livres.map((v) => (
-                <button key={v.ini} type="button" className={`vaga ${inicio === v.ini ? "ativa" : ""}`} onClick={() => setInicio(v.ini)}>
+                <button key={v.ini} type="button" className={`vaga ${inicio === v.ini ? "ativa" : ""}`} onClick={() => { setInicio(v.ini); setHoraLivre(""); }}>
                   <strong>{hora(v.ini)}</strong>
                   <small>até {hora(v.fim)}</small>
                 </button>
               ))}
+            </div>
+            <div className="rm-livre">
+              <label htmlFor="rm-hora">Ou escolha o horário que quiser</label>
+              <input id="rm-hora" type="time" step="300" value={horaLivre} onChange={(e) => horaDigitada(e.target.value)} />
+              <small>{horaLivre && inicio ? `Fica das ${hora(inicio)} às ${hora(inicio + duracao * 60000)} (${duracaoTxt}).` : `O atendimento dura ${duracaoTxt}; o fim é calculado sozinho.`}</small>
             </div>
             {erro && <p className="erro">{erro}</p>}
             <button type="button" className="botao-ouro" disabled={!inicio || enviando} onClick={remarcar}>
