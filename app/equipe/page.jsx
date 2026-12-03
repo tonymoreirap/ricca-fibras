@@ -15,6 +15,7 @@ import { IconeConversa, IconeCheck } from "../../components/Icones";
 import FotoPerfil from "../../components/FotoPerfil";
 import LinhaDoTempo from "../../components/LinhaDoTempo";
 import { useVistaAgenda, TrocaVista, FolhaHorario } from "../../components/VistaAgenda";
+import Vazio from "../../components/Vazio";
 
 const FUSO = "America/Fortaleza";
 const diaDe = (iso) => new Date(iso).toLocaleDateString("en-CA", { timeZone: FUSO });
@@ -209,7 +210,7 @@ export default function PainelEquipe() {
             {vista === "linha" && (
               <LinhaDoTempo agendamentos={d.agendamentos} salao={salao} verValores={eu.ver_valores} aoAbrir={(a) => setDetalhe(a.codigo)} />
             )}
-            {vista === "lista" && vis.dias.length === 0 && <p className="bloco-vazio">Nenhum horário marcado daqui pra frente.</p>}
+            {vista === "lista" && vis.dias.length === 0 && <Vazio tipo="agenda" titulo="Agenda livre">Nenhum horário marcado daqui pra frente.</Vazio>}
             {vista === "lista" && vis.dias.map(([dia, itens]) => (
               <div key={dia} className="ag-dia">
                 <h2 className="ag-dia-titulo"><span>{rotuloDia(dia)}</span><small>{itens.filter((a) => a.status !== "cancelado").length}</small></h2>
@@ -237,7 +238,7 @@ export default function PainelEquipe() {
         {aba === "clientes" && (
           <section className="adm-secao">
             {d.clientes.length === 0 ? (
-              <p className="bloco-vazio">As clientes que você atender aparecem aqui.</p>
+              <Vazio tipo="clientes" titulo="Suas clientes aparecem aqui">As clientes que você atender entram nesta lista.</Vazio>
             ) : (
               <ul className="eqp-clientes">
                 {d.clientes.map((c) => (

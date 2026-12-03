@@ -28,6 +28,7 @@ import FotoPerfil from "../../components/FotoPerfil";
 import { useTema } from "../../components/TemaSazonal";
 import { useAlertas, useResumoDoDia, BotaoSino, FolhaAlertas, ModalResumo } from "../../components/admin/Alertas";
 import { IconeCalendario, IconeConversa, IconeMais, IconeBusca, IconeRecibo, IconeCheck, IlustracaoServico, IconeHistorico, IconeClientes, IconeGrafico, IconeSalao, IconeBrilho, IconeUsuario, IconePromocao, IconeCurso, IconeCoroa } from "../../components/Icones";
+import Vazio from "../../components/Vazio";
 
 const ICONE = { aplicacao: "fibra", manutencao: "manutencao" };
 const diaDe = (d) => new Intl.DateTimeFormat("en-CA", { timeZone: FUSO }).format(new Date(d));
@@ -99,7 +100,7 @@ function msgManutencao(salao, c, origem) {
   ].join("\n");
 }
 
-function IconeX() { return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>; }
+function IconeX() { return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>; }
 
 function Item({ a, aberto, alternar, mudar, ocupado, origem, comEquipe, aoRemarcar }) {
   const salao = useSalao();
@@ -698,7 +699,7 @@ export default function Painel() {
                 aoLivre={({ dia, profissional }) => setNovo({ dia, profissional })}
               />
             )}
-            {vista === "lista" && vis.dias.length === 0 && <p className="bloco-vazio">Nenhum horário marcado daqui pra frente.</p>}
+            {vista === "lista" && vis.dias.length === 0 && <Vazio tipo="agenda" titulo="Agenda livre" acao={{ texto: "Novo horário", onClick: () => setNovo({}) }}>Nenhum horário marcado daqui pra frente.</Vazio>}
             {vista === "lista" && vis.dias.map(([dia, itens]) => (
               <div key={dia} className="ag-dia">
                 <h2 className="ag-dia-titulo"><span>{rotuloDia(dia)}</span><small>{itens.length}</small></h2>
@@ -731,7 +732,7 @@ export default function Painel() {
         {aba === "sinais" && (
           <section className="adm-secao">
             {vis.sinais.length === 0 ? (
-              <p className="bloco-vazio">Nenhum sinal pendente. Tudo confirmado.</p>
+              <Vazio tipo="ok" titulo="Tudo confirmado">Nenhum sinal pendente.</Vazio>
             ) : (
               <ul className="sinais">
                 {vis.sinais.map((a) => (
@@ -818,7 +819,7 @@ export default function Painel() {
               </p>
             )}
             {vis.clientes.length === 0 ? (
-              <p className="bloco-vazio">{busca ? "Nenhuma cliente encontrada." : "As clientes aparecem aqui depois do primeiro agendamento."}</p>
+              <Vazio tipo="clientes" titulo={busca ? "Ninguém encontrada" : "Suas clientes aparecem aqui"}>{busca ? "Confira o nome ou o celular." : "Elas entram na lista depois do primeiro agendamento."}</Vazio>
             ) : (
               <ul className="cl-lista">
                 {vis.clientes.map((c) => (
@@ -842,7 +843,7 @@ export default function Painel() {
         {aba === "manut" && (
           <section className="adm-secao">
             {vis.manut.length === 0 ? (
-              <p className="bloco-vazio">Quando você concluir um atendimento de fibra, a próxima manutenção aparece aqui.</p>
+              <Vazio tipo="relogio" titulo="Nenhuma manutenção a vencer">Quando você concluir um atendimento de fibra, a próxima manutenção aparece aqui.</Vazio>
             ) : (
               <ul className="mt-lista">
                 {vis.manut.map((c) => {

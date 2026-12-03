@@ -22,6 +22,7 @@ import {
   IconeCalendario, IconeCoroa, IconeConversa,
   IconeSeta, IconeRecibo, IlustracaoServico,
 } from "../../components/Icones";
+import Vazio from "../../components/Vazio";
 
 const ICONE = { aplicacao: "fibra", manutencao: "manutencao" };
 const ext = { target: "_blank", rel: "noopener" };
@@ -315,7 +316,7 @@ export default function Cliente() {
             <span className="bloco-fio" aria-hidden="true" />
           </div>
           {historico.length === 0 ? (
-            <p className="bloco-vazio">Os atendimentos concluídos aparecem aqui, com o recibo de cada um.</p>
+            <Vazio tipo="recibo" titulo="Seu histórico começa aqui" acao={{ texto: "Agendar horário", href: "/agendar" }}>Os atendimentos concluídos aparecem aqui, com o recibo de cada um.</Vazio>
           ) : (
             <ol className="linha-tempo">
               {historico.map((a) => (
