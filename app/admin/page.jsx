@@ -13,7 +13,7 @@ import { FolhaPlano, IconeCadeado } from "../../components/admin/Cadeado";
 import CartaoPlano from "../../components/admin/CartaoPlano";
 import Primeiros from "../../components/admin/Primeiros";
 import { temRecurso, NOME_PLANO, RECURSOS } from "../../lib/planos";
-import { real, hora, dataLonga, celularFormatado, hojeISO, somaDias, FUSO } from "../../lib/formato";
+import { real, hora, dataLonga, celularFormatado, celularProvisorio, hojeISO, somaDias, FUSO } from "../../lib/formato";
 import { STATUS, nivelDe, pagamento, primeiroNome } from "../../lib/agenda";
 import { lerSessao, limparSessao, sessaoExpirada } from "../../lib/sessao";
 import NovoHorario from "../../components/admin/NovoHorario";
@@ -102,7 +102,9 @@ function msgManutencao(salao, c, origem) {
 
 function IconeX() { return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>; }
 
-function Item({ a, aberto, alternar, mudar, ocupado, origem, comEquipe, aoRemarcar }) {
+const celTexto = (n) => (celularProvisorio(n) ? "Sem celular" : celularFormatado(n));
+
+function Item({ a, aberto, alternar, mudar, ocupado, origem, comEquipe, aoRemarcar, aoAddCelular }) {
   const salao = useSalao();
   const [confirmarCancelar, setConfirmarCancelar] = useState(false);
   const st = STATUS[a.status];
@@ -153,7 +155,7 @@ function Item({ a, aberto, alternar, mudar, ocupado, origem, comEquipe, aoRemarc
         style={dx !== 0 || arrastando ? { transform: `translateX(${dx}px)`, transition: arrastando ? "none" : undefined } : undefined}>
         <span className="ag-hora">
           {hora(a.inicio)}
-          <small>{hora(a.fim)}</small>
+          <small>até {hora(a.fim)}</small>
         </span>
         <span className="ag-texto">
           <strong>{a.cliente_nome}</strong>
@@ -169,7 +171,7 @@ function Item({ a, aberto, alternar, mudar, ocupado, origem, comEquipe, aoRemarc
       {aberto && (
         <div className="ag-detalhe">
           <dl className="ag-dados">
-            <div><dt>Celular</dt><dd>{celularFormatado(a.cliente_celular)}</dd></div>
+            <div><dt>Celular</dt><dd className={celularProvisorio(a.cliente_celular) ? "sem-celular" : undefined}>{celTexto(a.cliente_celular)}</dd></div>
             <div><dt>Valor</dt><dd>{real(a.valor)}</dd></div>
             {Number(a.sinal) > 0 && <div><dt>Sinal</dt><dd>{real(a.sinal)}</dd></div>}
             <div><dt>Recibo</dt><dd>{a.codigo}</dd></div>
@@ -215,7 +217,9 @@ function Item({ a, aberto, alternar, mudar, ocupado, origem, comEquipe, aoRemarc
             </div>
           )}
           <div className="ag-links">
-            {a.demo ? <span className="ag-links-off">WhatsApp desligado nos exemplos</span> : <a href={whats(a.cliente_celular, a.status === "aguardando_sinal" ? msgSinal(salao, a, origem) : ola(salao, a.cliente_nome))} target="_blank" rel="noopener">
+            {a.demo ? <span className="ag-links-off">WhatsApp desligado nos exemplos</span> : celularProvisorio(a.cliente_celular) ? <button type="button" className="ag-link-botao" onClick={() => aoAddCelular?.(a)}>
+              <IconeConversa width="18" height="18" /> Adicionar celular
+            </button> : <a href={whats(a.cliente_celular, a.status === "aguardando_sinal" ? msgSinal(salao, a, origem) : ola(salao, a.cliente_nome))} target="_blank" rel="noopener">
               <IconeConversa width="18" height="18" /> WhatsApp
             </a>}
             <a href={`/recibo/${a.codigo}/pdf`} target="_blank" rel="noopener">
@@ -247,7 +251,7 @@ function Cliente({ c, aberto, alternar, liberar, agendarPara, editar, gerarAcess
           <strong>{c.nome}{c.demo && <em className="selo-exemplo">exemplo</em>}</strong>
           <small>{c.atendimentos} {c.atendimentos === 1 ? "atendimento" : "atendimentos"} · desde {anoMes(c.cliente_desde)}</small>
         </span>
-        {c.nivel !== "nova" && <span className={`chip ${nv.classe}`}>{c.nivel === "ouro" ? "Ouro" : "Prata"}</span>}
+        {celularProvisorio(c.celular) ? <span className="chip chip-sem-celular">Sem celular</span> : c.nivel !== "nova" && <span className={`chip ${nv.classe}`}>{c.nivel === "ouro" ? "Ouro" : "Prata"}</span>}
       </button>
       {aberto && (
         <div className="cl-detalhe">
@@ -255,7 +259,7 @@ function Cliente({ c, aberto, alternar, liberar, agendarPara, editar, gerarAcess
             <div><dt>Último</dt><dd>{c.ultimo ? curta(c.ultimo) : "—"}</dd></div>
             <div><dt>Próximo</dt><dd>{c.proximo ? `${curta(c.proximo)} · ${hora(c.proximo)}` : "—"}</dd></div>
             <div><dt>Manutenção</dt><dd>{c.manutencao ? dataDia(c.manutencao.proxima) : "—"}</dd></div>
-            <div><dt>Celular</dt><dd>{celularFormatado(c.celular)}</dd></div>
+            <div><dt>Celular</dt><dd className={celularProvisorio(c.celular) ? "sem-celular" : undefined}>{celTexto(c.celular)}</dd></div>
             <div><dt>Total pago</dt><dd className="pag-ok">{real(c.pago)}</dd></div>
             <div><dt>Nível</dt><dd>{nv.texto}</dd></div>
             <div><dt>App</dt><dd>{conta}</dd></div>
@@ -266,7 +270,7 @@ function Cliente({ c, aberto, alternar, liberar, agendarPara, editar, gerarAcess
             <button type="button" className="acao acao-forte" onClick={() => agendarPara(c)}>
               <IconeMais stroke="currentColor" width="18" height="18" /> Agendar para ela
             </button>
-            <button type="button" className="acao" onClick={() => editar(c)}>Editar cadastro</button>
+            <button type="button" className={celularProvisorio(c.celular) ? "acao acao-forte" : "acao"} onClick={() => editar(c)}>{celularProvisorio(c.celular) ? "Adicionar celular" : "Editar cadastro"}</button>
             {convite && !c.demo ? (
               <a className="acao acao-forte" href={whatsCliente(c.celular, msgBoasVindas(salao, c, convite, origem))} target="_blank" rel="noopener">
                 <IconeConversa stroke="currentColor" width="18" height="18" /> Enviar link de acesso
@@ -286,7 +290,7 @@ function Cliente({ c, aberto, alternar, liberar, agendarPara, editar, gerarAcess
             )}
           </div>
           <div className="ag-links">
-            {c.demo ? <span className="ag-links-off">WhatsApp desligado nos exemplos</span> : <>
+            {c.demo ? <span className="ag-links-off">WhatsApp desligado nos exemplos</span> : celularProvisorio(c.celular) ? <span className="ag-links-off">WhatsApp liberado quando o celular for cadastrado</span> : <>
             <a href={whats(c.celular, ola(salao, c.nome))} target="_blank" rel="noopener">
               <IconeConversa width="18" height="18" /> WhatsApp
             </a>
@@ -352,6 +356,7 @@ export default function Painel() {
   const [ocupado, setOcupado] = useState(false);
   const [anteriores, setAnteriores] = useState(false);
   const [busca, setBusca] = useState("");
+  const [soSemCel, setSoSemCel] = useState(false);
   const [ordem, setOrdem] = useState("frequentes");
   const [limpar, setLimpar] = useState(false);
   const [verAlertas, setVerAlertas] = useState(false);
@@ -522,7 +527,7 @@ export default function Painel() {
       .filter((c) => c.manutencao)
       .sort((x, y) => x.manutencao.dias_restantes - y.manutencao.dias_restantes);
     const termo = busca.trim().toLowerCase();
-    const filtradas = termo
+    const filtradas = soSemCel ? dados.clientes.filter((c) => celularProvisorio(c.celular)) : termo
       ? dados.clientes.filter((c) => c.nome.toLowerCase().includes(termo) || c.celular.includes(termo.replace(/\D/g, "") || "§"))
       : dados.clientes;
     const clientes = [...filtradas].sort((x, y) =>
@@ -537,7 +542,8 @@ export default function Painel() {
       vencendo: manut.filter((c) => c.manutencao.dias_restantes <= 5 && !c.proximo).length,
       clientes,
     };
-  }, [dados, busca, ordem, filtroProf]);
+  }, [dados, busca, ordem, filtroProf, soSemCel]);
+  const semCelTotal = dados ? dados.clientes.filter((c) => celularProvisorio(c.celular)).length : 0;
 
   if (!dados || !vis) {
     return (
@@ -705,7 +711,7 @@ export default function Painel() {
                 <h2 className="ag-dia-titulo"><span>{rotuloDia(dia)}</span><small>{itens.length}</small></h2>
                 <ul className="ag-lista vidro">
                   {itens.map((a) => (
-                    <Item key={a.codigo} a={a} aberto={aberto === a.codigo} alternar={() => alternar(a.codigo)} mudar={mudar} ocupado={ocupado} origem={origem} comEquipe={comEquipe} />
+                    <Item key={a.codigo} a={a} aberto={aberto === a.codigo} alternar={() => alternar(a.codigo)} mudar={mudar} ocupado={ocupado} origem={origem} comEquipe={comEquipe} aoAddCelular={(x) => setFichaCliente({ nome: x.cliente_nome, celular: x.cliente_celular })} />
                   ))}
                 </ul>
               </div>
@@ -721,7 +727,7 @@ export default function Painel() {
                   <h2 className="ag-dia-titulo"><span>{rotuloDia(dia)}</span><small>{itens.length}</small></h2>
                   <ul className="ag-lista vidro">
                     {itens.map((a) => (
-                      <Item key={a.codigo} a={a} aberto={aberto === a.codigo} alternar={() => alternar(a.codigo)} mudar={mudar} ocupado={ocupado} origem={origem} comEquipe={comEquipe} />
+                      <Item key={a.codigo} a={a} aberto={aberto === a.codigo} alternar={() => alternar(a.codigo)} mudar={mudar} ocupado={ocupado} origem={origem} comEquipe={comEquipe} aoAddCelular={(x) => setFichaCliente({ nome: x.cliente_nome, celular: x.cliente_celular })} />
                     ))}
                   </ul>
                 </div>
@@ -812,6 +818,11 @@ export default function Painel() {
                 <button key={k} type="button" aria-pressed={ordem === k} onClick={() => setOrdem(k)}>{t}</button>
               ))}
             </div>
+            {semCelTotal > 0 && (
+              <button type="button" className={`chip-filtro ${soSemCel ? "ativo" : ""}`} aria-pressed={soSemCel} onClick={() => setSoSemCel(!soSemCel)}>
+                Sem celular ({semCelTotal})
+              </button>
+            )}
             {!busca && vis.clientes.length > 0 && (
               <p className="cl-resumo">
                 {vis.clientes.length} clientes · {vis.clientes.filter((c) => c.nivel === "ouro").length} Ouro ·{" "}
@@ -893,7 +904,7 @@ export default function Painel() {
         const a = dados.agendamentos.find((x) => x.codigo === detalhe);
         return a ? (
           <FolhaHorario aoFechar={() => setDetalhe(null)}>
-            <Item a={a} aberto alternar={() => setDetalhe(null)} mudar={mudar} ocupado={ocupado} origem={origem} comEquipe={comEquipe} aoRemarcar={(x) => { setDetalhe(null); setRemarcando(x); }} />
+            <Item a={a} aberto alternar={() => setDetalhe(null)} mudar={mudar} ocupado={ocupado} origem={origem} comEquipe={comEquipe} aoRemarcar={(x) => { setDetalhe(null); setRemarcando(x); }} aoAddCelular={(x) => { setDetalhe(null); setFichaCliente({ nome: x.cliente_nome, celular: x.cliente_celular }); }} />
           </FolhaHorario>
         ) : null;
       })()}

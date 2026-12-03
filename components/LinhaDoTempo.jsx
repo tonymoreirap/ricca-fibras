@@ -270,6 +270,7 @@ export default function LinhaDoTempo({ agendamentos, salao, equipe = [], verValo
                             {!compacto && <strong>{a.cliente_nome}</strong>}
                             {pendente && alt >= 88 && <em className="lt-selo lt-selo-linha">{st.texto}</em>}
                             {!compacto && comServico && <small>{a.servico_nome}{!multi && equipe.length > 1 && a.profissional_nome ? ` · ${primeiroNome(a.profissional_nome)}` : ""}</small>}
+                            {verValores && alt >= 96 && Number(a.valor) > 0 && <span className="lt-bloco-valor">{real(a.valor)}{Number(a.sinal) > 0 && a.status !== "aguardando_sinal" ? " · sinal pago" : a.status === "concluido" ? " · pago" : a.status === "aguardando_sinal" ? " · aguardando sinal" : " · a pagar no dia"}</span>}
                           </button>
                         </li>
                       );

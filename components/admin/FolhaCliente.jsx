@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { rpc } from "../../lib/supabase";
-import { mascaraCelular, celularFormatado } from "../../lib/formato";
+import { mascaraCelular, celularFormatado, celularProvisorio } from "../../lib/formato";
 import { primeiroNome } from "../../lib/agenda";
 import { whatsCliente, msgBoasVindas } from "../../lib/mensagens";
 import { useSalao } from "../Empresa";
@@ -11,10 +11,11 @@ import { IconeConversa, IconeCalendario } from "../Icones";
 // Cadastrar ou editar cliente. Ao salvar, oferece enviar as boas-vindas e agendar.
 export default function FolhaCliente({ token, inicial, aoFechar, aoSalvo, aoAgendar }) {
   const salao = useSalao();
+  const provisorio = celularProvisorio(inicial?.celular);
   const editando = Boolean(inicial?.celular);
   const [c, setC] = useState({
     nome: inicial?.nome || "",
-    celular: inicial?.celular ? mascaraCelular(inicial.celular) : "",
+    celular: inicial?.celular && !provisorio ? mascaraCelular(inicial.celular) : "",
     aniversario: inicial?.aniversario || "",
     observacoes: inicial?.observacoes || "",
   });
@@ -28,7 +29,12 @@ export default function FolhaCliente({ token, inicial, aoFechar, aoSalvo, aoAgen
     setEnviando(true);
     setErro("");
     try {
-      const r = await rpc("admin_cliente_salvar", { p_token: token, p: { ...c, celular: c.celular.replace(/\D/g, "") } });
+      const novo = c.celular.replace(/\D/g, "");
+      if (provisorio) {
+        const t = await rpc("admin_cliente_celular", { p_token: token, p_antigo: inicial.celular, p_novo: novo });
+        if (!t.ok) throw new Error(t.erro);
+      }
+      const r = await rpc("admin_cliente_salvar", { p_token: token, p: { ...c, celular: novo } });
       if (!r.ok) throw new Error(r.erro);
       setPronto({ ...r.cliente, convite: r.convite });
       aoSalvo?.();
@@ -66,8 +72,8 @@ export default function FolhaCliente({ token, inicial, aoFechar, aoSalvo, aoAgen
             <div className="form form-compacto">
               <label htmlFor="fc-nome">Nome</label>
               <input id="fc-nome" autoComplete="off" value={c.nome} onChange={muda("nome")} placeholder="Nome e sobrenome" />
-              <label htmlFor="fc-cel">Celular com WhatsApp</label>
-              <input id="fc-cel" inputMode="numeric" value={c.celular} onChange={muda("celular")} placeholder="(85) 90000-0000" disabled={editando} />
+              <label htmlFor="fc-cel">{provisorio ? "Celular com WhatsApp (falta cadastrar)" : "Celular com WhatsApp"}</label>
+              <input id="fc-cel" inputMode="numeric" value={c.celular} onChange={muda("celular")} placeholder="(85) 90000-0000" disabled={editando && !provisorio} autoFocus={provisorio} />
               <label htmlFor="fc-aniv">Aniversário (opcional)</label>
               <input id="fc-aniv" type="date" value={c.aniversario || ""} onChange={muda("aniversario")} />
               <label htmlFor="fc-obs">Observações (opcional)</label>

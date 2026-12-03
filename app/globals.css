@@ -2483,3 +2483,11 @@ html, body { overscroll-behavior-y: contain; }
 @keyframes fundo-vivo { from { transform: translate3d(-3%, -2%, 0) scale(1); } to { transform: translate3d(4%, 3%, 0) scale(1.12); } }
 @media (prefers-reduced-motion: reduce) { .app::before { animation: none; } }
 @media print { .app::before { display: none !important; } }
+
+/* ---------- cliente sem celular / valor no cartão da agenda ---------- */
+.sem-celular { color: var(--ouro-claro); font-style: italic; }
+.chip-sem-celular { background: rgb(var(--ouro-rgb) / 0.14); color: var(--ouro-claro); border: 1px solid rgb(var(--ouro-rgb) / 0.35); }
+.chip-filtro { margin: 0 0 0.75rem; padding: 0.45rem 0.95rem; border: 1px solid rgb(var(--ouro-rgb) / 0.4); border-radius: 99px; background: none; color: var(--ouro-claro); font-size: 0.85rem; cursor: pointer; }
+.chip-filtro.ativo { background: var(--folha-ouro); color: #2a1808; }
+.ag-link-botao { display: inline-flex; align-items: center; gap: 0.4rem; border: 0; background: none; color: var(--ouro-claro); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 0; }
+.lt-bloco-valor { display: block; margin-top: auto; padding-top: 0.3rem; font-size: 0.78rem; color: var(--ouro-claro); opacity: 0.9; }
