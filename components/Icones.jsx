@@ -5,7 +5,7 @@ const base = (props) => ({
   viewBox: "0 0 24 24",
   fill: "none",
   stroke: "url(#g-ouro)",
-  strokeWidth: 1.5,
+  strokeWidth: 1.25,
   strokeLinecap: "round",
   strokeLinejoin: "round",
   "aria-hidden": true,
@@ -13,7 +13,7 @@ const base = (props) => ({
 });
 
 // preenchimento suave na cor do salão (segunda "camada" dos ícones)
-const suave = { fill: "rgb(var(--ouro-rgb) / 0.2)", stroke: "none" };
+const suave = { fill: "rgb(var(--ouro-rgb) / 0.12)", stroke: "none" };
 
 export const IconeConversa = (p) => (
   <svg {...base(p)}>

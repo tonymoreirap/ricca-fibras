@@ -5,6 +5,7 @@ import { real, hora, hojeISO, somaDias, FUSO } from "../../lib/formato";
 import { primeiroNome } from "../../lib/agenda";
 import { estadoPush, ativarPush, desativarPush, testarPush } from "../../lib/push";
 import { IconeSino, IconeCheck } from "../Icones";
+import Vazio from "../Vazio";
 
 const H = 3600e3;
 const diaDe = (d) => new Intl.DateTimeFormat("en-CA", { timeZone: FUSO }).format(new Date(d));
@@ -195,7 +196,7 @@ export function FolhaAlertas({ lista, token, push = true, aoTravado, aoFechar, a
             <p>Receba reservas novas, Pix informado e lembretes da agenda mesmo com o app fechado. Toque para conhecer.</p>
           </button>
         )}
-        {lista.length === 0 && <p className="bloco-vazio">Tudo em dia. Nenhum alerta agora.</p>}
+        {lista.length === 0 && <Vazio tipo="ok" titulo="Tudo em dia">Nenhum alerta agora.</Vazio>}
         {GRUPOS.map(([g, t]) => {
           const itens = lista.filter((a) => a.grupo === g);
           if (!itens.length) return null;

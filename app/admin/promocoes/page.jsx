@@ -12,6 +12,7 @@ import { prepararImagem } from "../../../lib/imagem";
 import MenuApp from "../../../components/MenuApp";
 import Interruptor from "../../../components/admin/Interruptor";
 import { IconeMais } from "../../../components/Icones";
+import Vazio from "../../../components/Vazio";
 
 const SITUACAO = {
   no_ar: { texto: "No ar", classe: "chip-ok" },
@@ -211,7 +212,7 @@ export default function Promocoes() {
         {lista === null ? (
           <p className="bloco-vazio">Carregando promoções…</p>
         ) : lista.length === 0 ? (
-          <p className="bloco-vazio">Nenhuma promoção ainda. Crie a primeira e ela aparece no topo da página do salão.</p>
+          <Vazio tipo="etiqueta" titulo="Nenhuma promoção ainda">Crie a primeira e ela aparece no topo da página do salão.</Vazio>
         ) : (
           <ul className="sv-lista">
             {lista.map((p) => {

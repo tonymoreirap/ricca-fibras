@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { hora, hojeISO, somaDias, real, FUSO } from "../lib/formato";
 import { horarioDoDia, primeiroNome, STATUS } from "../lib/agenda";
+import Vazio from "./Vazio";
 
 // Linha do tempo de um dia: horários marcados em blocos do tamanho do atendimento,
 // buracos livres, linha do "agora" e, com equipe, uma coluna por profissional.
@@ -183,7 +184,7 @@ export default function LinhaDoTempo({ agendamentos, salao, equipe = [], verValo
       </div>
 
       {v.fechado ? (
-        <p className="bloco-vazio">O salão não abre neste dia{v.cancelados ? ` · ${v.cancelados} cancelado${v.cancelados > 1 ? "s" : ""}` : ""}.</p>
+        <Vazio tipo="lua" titulo="Dia de descanso">O salão não abre neste dia{v.cancelados ? ` · ${v.cancelados} cancelado${v.cancelados > 1 ? "s" : ""}` : ""}.</Vazio>
       ) : (
         <>
           <p className="lt-resumo">
