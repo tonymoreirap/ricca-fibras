@@ -1,5 +1,7 @@
 "use client";
 
+import { guardarCache, lerCache } from "../../lib/cacheOffline";
+import AvisoOffline from "../../components/AvisoOffline";
 import Esqueleto from "../../components/Esqueleto";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { VisitasDoSalao } from "../../components/admin/Visitas";
@@ -290,6 +292,7 @@ export default function Painel() {
   const [erro, setErro] = useState("");
   const [aba, setAba] = useState("agenda");
   const [maisGer, setMaisGer] = useState(false);
+  const [offline, setOffline] = useState(null);
   const [aberto, setAberto] = useState(null);
   const [ocupado, setOcupado] = useState(false);
   const [anteriores, setAnteriores] = useState(false);
@@ -347,10 +350,17 @@ export default function Painel() {
         rpc("admin_equipe", { p_token: token }).catch(() => null),
       ])
         .then(([d, novas, conf, eq]) => {
-          setDados({ ...d, curso_novas: novas || 0, confirmacoes: conf || [], equipe: eq?.equipe || [], limite_equipe: eq?.limite || 1 });
+          const novo = { ...d, curso_novas: novas || 0, confirmacoes: conf || [], equipe: eq?.equipe || [], limite_equipe: eq?.limite || 1 };
+          setDados(novo);
+          guardarCache("admin", novo);
+          setOffline(null);
           setErro("");
         })
-        .catch((e) => (sessaoExpirada(e) ? sairPorSessao() : setErro("Não foi possível carregar o painel. Verifique a internet."))),
+        .catch((e) => {
+          if (sessaoExpirada(e)) return sairPorSessao();
+          const c = lerCache("admin");
+          if (c) { setDados(c.dados); setOffline(c.t); } else setErro("Não foi possível carregar o painel. Verifique a internet.");
+        }),
     [sairPorSessao]
   );
 
@@ -368,8 +378,10 @@ export default function Painel() {
       window.history.replaceState(null, "", "/admin");
     }
     const atualizar = () => document.visibilityState === "visible" && carregar(s.token);
+    const voltou = () => carregar(s.token);
     document.addEventListener("visibilitychange", atualizar);
-    return () => document.removeEventListener("visibilitychange", atualizar);
+    window.addEventListener("online", voltou);
+    return () => { document.removeEventListener("visibilitychange", atualizar); window.removeEventListener("online", voltou); };
   }, [router, carregar]);
 
   useEffect(() => {
@@ -520,6 +532,7 @@ export default function Painel() {
           </div>
         )}
 
+        <AvisoOffline desde={offline} aoTentar={() => sessao?.token && carregar(sessao.token)} />
         <section className="kpis" aria-label="Resumo">
           <div className="kpi vidro kpi-hero">
             <span>Recebido no mês</span>
