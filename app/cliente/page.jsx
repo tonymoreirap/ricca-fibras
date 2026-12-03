@@ -15,6 +15,7 @@ import { real, hora, dataLonga, FUSO } from "../../lib/formato";
 import { STATUS, nivelDe, primeiroNome } from "../../lib/agenda";
 import { lerSessao, limparSessao, sessaoExpirada } from "../../lib/sessao";
 import MenuApp from "../../components/MenuApp";
+import CartaoInclinavel from "../../components/CartaoInclinavel";
 import MinhaFila from "../../components/cliente/MinhaFila";
 import { SoNoTema } from "../../components/TemaSazonal";
 import {
@@ -225,7 +226,7 @@ export default function Cliente() {
 
       <main className="tela">
         <AvisoOffline desde={offline} aoTentar={() => tentarDeNovo.current?.()} />
-        <section className="cartao-rica entra" aria-label={`Cartão ${salao.nome}`}>
+        <CartaoInclinavel className="cartao-rica entra" aria-label={`Cartão ${salao.nome}`}>
           <span className="cartao-brilho" aria-hidden="true" />
           <SoNoTema>
             <span className="cartao-natal">Boas festas</span>
@@ -248,7 +249,7 @@ export default function Cliente() {
               <strong>{concluidos}</strong>
             </span>
           </div>
-        </section>
+        </CartaoInclinavel>
 
         {conta.precisa_confirmar && <ConfirmarNumero conta={conta} token={lerSessao("cliente")?.token} />}
 
