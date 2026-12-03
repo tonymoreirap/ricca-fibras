@@ -6,7 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { rpc } from "../lib/supabase";
 import { MASTER_MARKER } from "../lib/masterSessionPolicy.mjs";
 import { lerSessao, limparSessao } from "../lib/sessao";
-import { IconeCasa, IconeSalao, IconeCalendario, IconeSair, IconePainel, IconeMais } from "./Icones";
+import { IconeCasa, IconeSalao, IconeCalendario, IconeSair, IconePainel, IconeMais, IconeCoroa, IconePromocao } from "./Icones";
 
 // Quem está usando o app neste aparelho: "admin" (Luana ou master), "cliente" ou null (visitante)
 export function useQuemEsta() {
@@ -45,7 +45,7 @@ export default function MenuApp({ quem, aoNovoHorario }) {
       ) : (
         <Link href="/cliente" aria-current={atual("/cliente")}>
           <IconeCasa />
-          Minha área
+          Início
         </Link>
       )}
       <Link href="/visitante" aria-current={atual("/visitante")}>
@@ -53,14 +53,25 @@ export default function MenuApp({ quem, aoNovoHorario }) {
         Salão
       </Link>
       {admin && aoNovoHorario ? (
-        <button type="button" onClick={aoNovoHorario}>
-          <IconeMais />
+        <button type="button" className="abas-centro" onClick={aoNovoHorario}>
+          <i><IconeMais /></i>
           Novo horário
         </button>
       ) : (
-        <Link href={admin ? "/admin?novo=1" : "/agendar"} aria-current={atual("/agendar")}>
-          <IconeCalendario />
+        <Link className="abas-centro" href={admin ? "/admin?novo=1" : "/agendar"} aria-current={atual("/agendar")}>
+          <i><IconeCalendario /></i>
           {admin ? "Novo horário" : "Agendar"}
+        </Link>
+      )}
+      {admin ? (
+        <Link href="/admin/promocoes" aria-current={atual("/admin/promocoes")}>
+          <IconePromocao />
+          Promoções
+        </Link>
+      ) : (
+        <Link href="/cliente/beleza" aria-current={rota.startsWith("/cliente/beleza") ? "page" : undefined}>
+          <IconeCoroa />
+          Beleza
         </Link>
       )}
       <button type="button" onClick={() => sairDeTudo(router)}>

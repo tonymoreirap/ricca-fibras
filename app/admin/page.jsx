@@ -3,7 +3,7 @@
 import { guardarCache, lerCache } from "../../lib/cacheOffline";
 import AvisoOffline from "../../components/AvisoOffline";
 import Esqueleto from "../../components/Esqueleto";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { VisitasDoSalao } from "../../components/admin/Visitas";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -99,14 +99,57 @@ function msgManutencao(salao, c, origem) {
   ].join("\n");
 }
 
+function IconeX() { return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>; }
+
 function Item({ a, aberto, alternar, mudar, ocupado, origem, comEquipe, aoRemarcar }) {
   const salao = useSalao();
   const [confirmarCancelar, setConfirmarCancelar] = useState(false);
   const st = STATUS[a.status];
   const pag = pagamento(a, real);
+  const rapidas = acoesDe(a);
+  const principal = rapidas.find((x) => x.forte);
+  const podeDeslizar = !a.demo && !aberto && !!principal && rapidas.some((x) => x.perigo);
+  const [dx, setDx] = useState(0);
+  const [arrastando, setArrastando] = useState(false);
+  const [armar, setArmar] = useState(false);
+  const toque = useRef(null);
+  const ABERTO = -168;
+  const iniciar = (e) => { if (!podeDeslizar || ocupado) return; const t = e.touches[0]; toque.current = { x: t.clientX, y: t.clientY, base: dx, eixo: null }; };
+  const mover = (e) => {
+    const c = toque.current; if (!c) return;
+    const t = e.touches[0]; const mx = t.clientX - c.x; const my = t.clientY - c.y;
+    if (!c.eixo) { if (Math.abs(mx) < 8 && Math.abs(my) < 8) return; c.eixo = Math.abs(mx) > Math.abs(my) ? "x" : "y"; if (c.eixo === "x") setArrastando(true); }
+    if (c.eixo !== "x") return;
+    setDx(Math.max(ABERTO - 24, Math.min(0, c.base + mx)));
+  };
+  const soltar = () => {
+    const c = toque.current; toque.current = null;
+    if (!c || c.eixo !== "x") return;
+    setArrastando(false); c.moveu = true; ultimo.current = Date.now();
+    const alvo = dx < ABERTO / 2 ? ABERTO : 0;
+    setDx(alvo); if (alvo === 0) setArmar(false);
+    if (alvo === ABERTO && navigator.vibrate) try { navigator.vibrate(8); } catch {}
+  };
+  const ultimo = useRef(0);
+  const clicar = () => { if (Date.now() - ultimo.current < 350) return; if (dx !== 0) { setDx(0); setArmar(false); return; } alternar(); };
   return (
     <li className={`ag-item ${aberto ? "aberto" : ""} ag-${a.status}`} data-chave={a.codigo}>
-      <button type="button" className="ag-linha" onClick={alternar} aria-expanded={aberto}>
+      <div className={`ag-desliza ${dx !== 0 ? "ativo" : ""}`}>
+      {podeDeslizar && dx !== 0 && (
+        <div className="ag-rapidas" aria-hidden={dx === 0}>
+          <button type="button" className="rap-ok" disabled={ocupado} onClick={() => { setDx(0); mudar(a.codigo, principal.para); }}>
+            <IconeCheck stroke="currentColor" width="20" height="20" />
+            {principal.para === "concluido" ? "Concluir" : principal.para === "confirmado" ? "Confirmar" : principal.texto}
+          </button>
+          <button type="button" className={`rap-x ${armar ? "armada" : ""}`} disabled={ocupado} onClick={() => (armar ? (setDx(0), setArmar(false), mudar(a.codigo, "cancelado")) : setArmar(true))}>
+            <IconeX />
+            {armar ? "Tocar de novo" : "Cancelar"}
+          </button>
+        </div>
+      )}
+      <button type="button" className="ag-linha" onClick={clicar} aria-expanded={aberto}
+        onTouchStart={iniciar} onTouchMove={mover} onTouchEnd={soltar} onTouchCancel={soltar}
+        style={dx !== 0 || arrastando ? { transform: `translateX(${dx}px)`, transition: arrastando ? "none" : undefined } : undefined}>
         <span className="ag-hora">
           {hora(a.inicio)}
           <small>{hora(a.fim)}</small>
@@ -121,6 +164,7 @@ function Item({ a, aberto, alternar, mudar, ocupado, origem, comEquipe, aoRemarc
         </span>
         <span className={`chip ${st.classe}`}>{st.texto}</span>
       </button>
+      </div>
       {aberto && (
         <div className="ag-detalhe">
           <dl className="ag-dados">

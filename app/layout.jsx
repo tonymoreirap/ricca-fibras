@@ -7,6 +7,7 @@ import "@fontsource/jost/600.css";
 import "./globals.css";
 import "./site.css";
 import SilenciarTransicao from "../components/SilenciarTransicao";
+import PuxarAtualizar from "../components/PuxarAtualizar";
 import InstalarApp from "../components/InstalarApp";
 import RegistrarSW from "../components/RegistrarSW";
 import Gradientes from "../components/Gradientes";
@@ -103,6 +104,7 @@ export default async function RootLayout({ children }) {
             <ContarVisita />
             <Bloqueio><ViewTransition>{children}</ViewTransition></Bloqueio>
             <RegistrarSW />
+            <PuxarAtualizar />
             <InstalarApp />
             <SilenciarTransicao />
           </EmpresaProvider>
