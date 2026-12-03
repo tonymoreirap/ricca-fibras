@@ -23,12 +23,21 @@ export default function FolhaCliente({ token, inicial, aoFechar, aoSalvo, aoAgen
   const [enviando, setEnviando] = useState(false);
   const [pronto, setPronto] = useState(null);
   const muda = (k) => (e) => setC({ ...c, [k]: k === "celular" ? mascaraCelular(e.target.value) : e.target.value });
-  const valido = c.nome.trim().length >= 2 && c.celular.replace(/\D/g, "").length >= 10;
+  const soNome = provisorio && !c.celular.trim();
+  const valido = c.nome.trim().length >= 2 && (soNome || c.celular.replace(/\D/g, "").length >= 10);
 
   async function salvar() {
     setEnviando(true);
     setErro("");
     try {
+      if (soNome) {
+        const t = await rpc("admin_cliente_renomear", { p_token: token, p_celular: inicial.celular, p: { nome: c.nome, aniversario: c.aniversario, observacoes: c.observacoes } });
+        if (!t.ok) throw new Error(t.erro);
+        setPronto({ nome: c.nome.trim(), celular: inicial.celular, convite: null, semCelular: true });
+        aoSalvo?.();
+        setEnviando(false);
+        return;
+      }
       const novo = c.celular.replace(/\D/g, "");
       if (provisorio) {
         const t = await rpc("admin_cliente_celular", { p_token: token, p_antigo: inicial.celular, p_novo: novo });
@@ -52,18 +61,18 @@ export default function FolhaCliente({ token, inicial, aoFechar, aoSalvo, aoAgen
           <div className="pronto entra">
             <span className="reservado-icone" aria-hidden="true">✓</span>
             <h2 id="fc-titulo" className="folha-titulo">{editando ? "Cadastro atualizado" : "Cliente cadastrada"}</h2>
-            <p className="pronto-sub">{pronto.nome} · {celularFormatado(pronto.celular)}</p>
-            {!inicial?.demo && (
+            <p className="pronto-sub">{pronto.nome}{pronto.semCelular ? " · falta o celular" : ` · ${celularFormatado(pronto.celular)}`}</p>
+            {!inicial?.demo && !pronto.semCelular && (
               <a className="botao-ouro" href={whatsCliente(pronto.celular, msgBoasVindas(salao, pronto, pronto.convite, window.location.origin))} target="_blank" rel="noopener">
                 <IconeConversa stroke="currentColor" /> Enviar boas-vindas no WhatsApp
               </a>
             )}
             <p className="pronto-nota">
-              {pronto.tem_conta ? "Ela já tem senha no app." : "A mensagem leva o link para ela criar a senha e acompanhar tudo pelo app."}
+              {pronto.semCelular ? "Nome salvo em todos os horários dela. Quando tiver o celular, é só adicionar." : pronto.tem_conta ? "Ela já tem senha no app." : "A mensagem leva o link para ela criar a senha e acompanhar tudo pelo app."}
             </p>
-            <button type="button" className="botao-linha" onClick={() => aoAgendar({ nome: pronto.nome, celular: pronto.celular })}>
+            {!pronto.semCelular && <button type="button" className="botao-linha" onClick={() => aoAgendar({ nome: pronto.nome, celular: pronto.celular })}>
               <IconeCalendario width="20" height="20" /> Agendar para {primeiroNome(pronto.nome)}
-            </button>
+            </button>}
             <button type="button" className="folha-fechar" onClick={aoFechar}>Fechar</button>
           </div>
         ) : (

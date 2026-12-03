@@ -2497,3 +2497,6 @@ html, body { overscroll-behavior-y: contain; }
 .rm-livre label { font-size: 0.85rem; color: var(--claro-suave); }
 .rm-livre input { width: 100%; box-sizing: border-box; padding: 0.7rem 0.8rem; border-radius: 0.8rem; border: 1px solid var(--fio-forte); background: var(--cafe); color: var(--champanhe); font: inherit; font-size: 1.15rem; }
 .rm-livre small { font-size: 0.8rem; color: var(--apagado); }
+.form-compacto { margin-bottom: 1.1rem; }
+.form-compacto input[type="date"] { width: 100%; box-sizing: border-box; }
+.form-compacto textarea { margin-bottom: 0.2rem; }
