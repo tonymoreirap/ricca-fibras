@@ -15,6 +15,7 @@ import { real, hora, dataLonga, FUSO } from "../../lib/formato";
 import { STATUS, nivelDe, primeiroNome } from "../../lib/agenda";
 import { lerSessao, limparSessao, sessaoExpirada } from "../../lib/sessao";
 import MenuApp from "../../components/MenuApp";
+import MinhaFila from "../../components/cliente/MinhaFila";
 import { SoNoTema } from "../../components/TemaSazonal";
 import {
   IconeCalendario, IconeCoroa, IconeConversa,
@@ -70,14 +71,14 @@ function Manutencao({ m }) {
           <span className={`chip ${quase ? "chip-alerta" : ""}`}>
             {atrasada ? "Passou do prazo" : quase ? "Quase na hora" : "Em dia"}
           </span>
-          <h2 id="manut-titulo">{atrasada ? "Sua manutenção atrasou" : "Sua próxima manutenção"}</h2>
+          <h2 id="manut-titulo">{atrasada ? "Passou do seu retorno ideal" : "Seu retorno ideal"}</h2>
           <p>{atrasada ? `Era até ${dataDia(m.proxima)}` : `Até ${dataDia(m.proxima)}`}</p>
-          <p className="manut-dia">Último atendimento em {curta(m.ultimo)} · ciclo de {m.ciclo_dias} dias</p>
+          <p className="manut-dia">{m.servico} em {curta(m.ultimo)} · a cada {m.ciclo_dias} dias</p>
         </div>
       </div>
-      <Link className="botao-ouro" href="/agendar?servico=manutencao">
+      <Link className="botao-ouro" href={`/agendar?servico=${encodeURIComponent(m.retorno || "manutencao")}`}>
         <IconeCalendario stroke="currentColor" />
-        Agendar manutenção
+        Agendar retorno
       </Link>
     </section>
   );
@@ -263,9 +264,9 @@ export default function Cliente() {
         {!proximo && (
           <section className="td-premium-card" aria-labelledby="jornada-titulo">
             <h2 id="jornada-titulo">{manutencao ? "Cuide do seu resultado" : "Reserve um momento para você"}</h2>
-            <p>{manutencao ? "Organize sua manutenção e mantenha seu resultado em dia." : "Escolha seu serviço e encontre um horário no salão."}</p>
-            <Link className="botao-ouro" href={manutencao ? "/agendar?servico=manutencao" : "/agendar"}>
-              <IconeCalendario stroke="currentColor" /> {manutencao ? "Agendar manutenção" : "Agendar horário"}
+            <p>{manutencao ? "Agende seu retorno e mantenha seu resultado em dia." : "Escolha seu serviço e encontre um horário no salão."}</p>
+            <Link className="botao-ouro" href={manutencao ? `/agendar?servico=${encodeURIComponent(manutencao.retorno || "manutencao")}` : "/agendar"}>
+              <IconeCalendario stroke="currentColor" /> {manutencao ? "Agendar retorno" : "Agendar horário"}
             </Link>
           </section>
         )}
@@ -296,7 +297,7 @@ export default function Cliente() {
             <section className="vazio vidro entra">
               <IlustracaoServico tipo="fibra" tamanho={64} />
               <h2>Seu primeiro horário</h2>
-              <p>Escolha o dia e confira as condições de reserva do salão. A contagem da manutenção começa depois do atendimento.</p>
+              <p>Escolha o dia e confira as condições de reserva do salão. A contagem do seu retorno ideal começa depois do atendimento.</p>
               <Link className="botao-ouro" href="/agendar">
                 <IconeCalendario stroke="currentColor" />
                 Agendar horário
@@ -305,6 +306,7 @@ export default function Cliente() {
           )
         )}
 
+        <MinhaFila token={lerSessao("cliente")?.token} />
         <ClientReviews token={lerSessao("cliente")?.token}/>
         <section className="bloco" id="historico">
           <div className="bloco-cabeca">
