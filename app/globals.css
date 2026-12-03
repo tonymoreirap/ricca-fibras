@@ -2507,3 +2507,14 @@ html, body { overscroll-behavior-y: contain; }
 .form-compacto textarea { margin-bottom: 0.2rem; }
 .adm-topo h1 { flex-wrap: wrap; row-gap: 0.15rem; }
 .selo-master { flex: none; }
+
+/* visitante: a foto é a estrela; o texto fica embaixo dela, não no rosto */
+.v-capa { height: auto; overflow: visible; }
+.v-capa-foto { display: block; height: min(27rem, 60svh); }
+.v-capa::after { inset: auto 0 auto 0; top: calc(min(27rem, 60svh) - 5.5rem); height: 5.5rem; background: linear-gradient(to bottom, rgb(var(--cafe-rgb) / 0), var(--cafe)); pointer-events: none; }
+.v-capa-marca { height: 15rem; padding-bottom: 0; }
+.v-capa-texto { position: relative; inset: auto; z-index: 1; padding: 0.4rem var(--margem) 0.6rem; }
+/* barra sobre a foto: vidro escuro com letra clara, em qualquer paleta */
+.barra-sobreposta { background: linear-gradient(to bottom, rgb(0 0 0 / 0.45), transparent); }
+.barra-sobreposta .barra-voltar, .barra-sobreposta .barra-link { color: #fff4ea; background: rgb(0 0 0 / 0.38); border-color: rgb(255 255 255 / 0.32); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.barra-sobreposta .barra-marca { color: #fff4ea; text-shadow: 0 1px 8px rgb(0 0 0 / 0.55); }
