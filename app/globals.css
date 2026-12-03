@@ -2443,7 +2443,7 @@ body:not(.marca-rica) .pulso { background: none; border: 2px solid rgb(var(--our
 .abas { grid-template-columns: 1fr 1fr 1.25fr 1fr 1fr; align-items: end; padding: 0.4rem 0.35rem 0.45rem; overflow: visible; }
 .abas a, .abas button { font-size: 0.68rem; letter-spacing: 0.01em; }
 .abas .abas-centro { position: relative; justify-content: flex-end; min-height: 3.1rem; padding-bottom: 0.2rem; background: none !important; box-shadow: none !important; color: var(--ouro-claro); }
-.abas .abas-centro i { position: absolute; left: 50%; bottom: 1.7rem; display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: 50%; transform: translateX(-50%); background: var(--folha-ouro); color: var(--tinta); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55), inset 0 -3px 8px rgb(var(--ouro-rgb) / 0.45), 0 0 0 5px var(--cafe), 0 14px 26px -8px rgb(var(--ouro-rgb) / 0.7); transition: transform 0.18s ease; }
+.abas .abas-centro i { position: absolute; left: 50%; bottom: 1.7rem; display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: 50%; transform: translateX(-50%); background: var(--ouro); color: var(--tinta); box-shadow: 0 0 0 5px var(--cafe), 0 10px 20px -10px rgb(var(--ouro-rgb) / 0.55); transition: transform 0.18s ease; }
 .abas .abas-centro i svg { opacity: 1; width: 1.6rem; height: 1.6rem; stroke: currentColor; }
 .abas .abas-centro:active { transform: none; }
 .abas .abas-centro:active i { transform: translateX(-50%) scale(0.93); }
