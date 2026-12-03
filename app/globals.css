@@ -20,6 +20,9 @@
   --ouro-escuro: #9a6c2c;
   --rose: #e4afab;
   --rose-texto: #e4afab;
+  --veu-1: 36%;
+  --veu-2: 58%;
+  --veu-3: 82%;
   --superficie-3: #573623;
   --fundo-fora: #0f0907;
   --ok: #b5ecc2;
@@ -206,7 +209,7 @@ button { font: inherit; color: inherit; }
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(to bottom, rgb(var(--cafe-rgb) / 0) 36%, rgb(var(--cafe-rgb) / 0.8) 58%, var(--cafe) 82%);
+  background: linear-gradient(to bottom, rgb(var(--cafe-rgb) / 0) var(--veu-1), rgb(var(--cafe-rgb) / 0.82) var(--veu-2), var(--cafe) var(--veu-3));
 }
 .entrada-painel {
   position: relative;
@@ -223,6 +226,7 @@ button { font: inherit; color: inherit; }
   line-height: 1.1;
 }
 .entrada-painel > p { margin-top: 0.6rem; color: var(--claro-suave); font-weight: 300; }
+.entrada-painel > p.entrada-natal { margin-top: 0; color: #fff4ea; font-weight: 500; }
 .entrada-acoes { display: grid; gap: 0.75rem; margin-top: 1.75rem; }
 .entrada-nota { margin-top: 1.25rem; text-align: center; font-size: 0.92rem; color: var(--claro-suave); }
 .entrada-nota a { color: var(--ouro-claro); text-underline-offset: 3px; }
@@ -2501,3 +2505,5 @@ html, body { overscroll-behavior-y: contain; }
 .form-compacto { margin-bottom: 1.1rem; }
 .form-compacto input[type="date"] { width: 100%; box-sizing: border-box; }
 .form-compacto textarea { margin-bottom: 0.2rem; }
+.adm-topo h1 { flex-wrap: wrap; row-gap: 0.15rem; }
+.selo-master { flex: none; }
