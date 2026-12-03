@@ -10,7 +10,7 @@ import { useSalao, LogoDe } from "../../../components/Empresa";
 import { aContato, linkWhats } from "../../../lib/empresa";
 import { real, hora, dataLonga, dataCurta } from "../../../lib/formato";
 import { mensagemRecibo, guardarCodigo } from "../../../components/Agendamento";
-import { IconeConversa, IconeVoltar, IlustracaoServico } from "../../../components/Icones";
+import { IconeConversa, IconeVoltar, IlustracaoServico, IconeCoroa } from "../../../components/Icones";
 import { lerSessao } from "../../../lib/sessao";
 import { ConfirmarComCodigo, CancelarHorario, AvisoCancelado } from "../../../components/HorarioCliente";
 
@@ -21,6 +21,19 @@ const STATUS = {
   cancelado: { texto: "Cancelado", classe: "" },
   concluido: { texto: "Atendimento concluído", classe: "chip-ok" },
 };
+
+function SeloReserva() {
+  useEffect(() => {
+    const t = setTimeout(() => { try { navigator.vibrate?.(28); } catch {} }, 620);
+    return () => clearTimeout(t);
+  }, []);
+  return (
+    <span className="recibo-selo" role="img" aria-label="Horário reservado">
+      <IconeCoroa stroke="currentColor" width="22" height="22" />
+      <b>Reservado</b>
+    </span>
+  );
+}
 
 export default function Recibo() {
   const salao = useSalao();
@@ -255,6 +268,7 @@ export default function Recibo() {
             )}
 
             <article className="recibo entra" aria-label="Recibo de agendamento">
+              {novo && a.status !== "cancelado" && <SeloReserva />}
               <div className="recibo-topo">
                 <LogoDe salao={salao} tamanho={56} />
                 <div>

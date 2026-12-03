@@ -1,3 +1,4 @@
+import { ViewTransition } from "react";
 import "@fontsource/marcellus/400.css";
 import "@fontsource/jost/300.css";
 import "@fontsource/jost/400.css";
@@ -5,6 +6,7 @@ import "@fontsource/jost/500.css";
 import "@fontsource/jost/600.css";
 import "./globals.css";
 import "./site.css";
+import SilenciarTransicao from "../components/SilenciarTransicao";
 import InstalarApp from "../components/InstalarApp";
 import RegistrarSW from "../components/RegistrarSW";
 import Gradientes from "../components/Gradientes";
@@ -99,9 +101,10 @@ export default async function RootLayout({ children }) {
             <TemaSazonal />
             <MigrarSessao />
             <ContarVisita />
-            <Bloqueio>{children}</Bloqueio>
+            <Bloqueio><ViewTransition>{children}</ViewTransition></Bloqueio>
             <RegistrarSW />
             <InstalarApp />
+            <SilenciarTransicao />
           </EmpresaProvider>
         )}
       </body>

@@ -28,6 +28,7 @@ export default async function Entrada() {
           <LogoDe salao={s} tamanho={168} />
         </div>
       )}
+      <span className="entrada-luz" aria-hidden="true" />
       <div className="entrada-painel">
         <SoNoTema>
           <p className="entrada-natal">Edição de Natal</p>
