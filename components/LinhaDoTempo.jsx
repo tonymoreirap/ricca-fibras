@@ -102,7 +102,7 @@ export default function LinhaDoTempo({ agendamentos, salao, equipe = [], verValo
     const ids = new Set(equipe.map((q) => q.id));
     let colunas;
     if (equipe.length > 1) {
-      colunas = equipe.map((q, i) => ({ id: q.id, nome: primeiroNome(q.nome), cor: CORES[i % CORES.length], itens: ativos.filter((a) => a.profissional_id === q.id) }));
+      colunas = equipe.map((q, i) => ({ id: q.id, nome: primeiroNome(q.nome), foto: q.foto, cor: CORES[i % CORES.length], itens: ativos.filter((a) => a.profissional_id === q.id) }));
       const outros = ativos.filter((a) => !ids.has(a.profissional_id));
       if (outros.length) colunas.push({ id: "outros", nome: "Outras", cor: "#bfb3a6", itens: outros });
     } else {
@@ -209,7 +209,7 @@ export default function LinhaDoTempo({ agendamentos, salao, equipe = [], verValo
               <div className="lt-nomes" aria-hidden="true">
                 <span />
                 {v.colunas.map((c) => (
-                  <span key={c.id} style={{ "--cor": c.cor }}><i />{c.nome}<small>{c.itens.length}</small></span>
+                  <span key={c.id} style={{ "--cor": c.cor }}>{c.foto ? <img className="lt-foto" src={c.foto} alt="" loading="lazy" /> : <i />}{c.nome}<small>{c.itens.length}</small></span>
                 ))}
               </div>
             )}

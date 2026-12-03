@@ -2361,3 +2361,17 @@ body:not(.marca-rica) .pulso { background: none; border: 2px solid rgb(var(--our
 /* ---------- sem conexão ---------- */
 .aviso-offline { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; margin: 0 0 0.8rem; padding: 0.65rem 0.9rem; border-radius: 1rem; font-size: 0.85rem; background: rgb(var(--ouro-rgb) / 0.12); border: 1px solid rgb(var(--ouro-rgb) / 0.3); color: var(--champanhe); }
 .aviso-offline button { flex: none; color: var(--ouro-claro); text-decoration: underline; font: inherit; background: none; border: 0; padding: 0.3rem; cursor: pointer; }
+
+/* foto da profissional */
+.com-quem-avatar { overflow: hidden; }
+.com-quem-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
+.lt-foto { width: 1.35rem; height: 1.35rem; border-radius: 50%; object-fit: cover; flex: none; box-shadow: 0 0 0 1.5px var(--cor, var(--ouro)); }
+
+/* remarcar */
+.rm-dias { display: flex; gap: 0.45rem; overflow-x: auto; padding: 0.3rem 0 0.6rem; margin: 0.4rem 0 0.2rem; scrollbar-width: none; }
+.rm-dias::-webkit-scrollbar { display: none; }
+.rm-dias button { flex: none; padding: 0.55rem 0.8rem; border-radius: 99px; font: inherit; font-size: 0.85rem; color: var(--champanhe); background: rgb(var(--claro-rgb) / 0.06); border: 1px solid var(--fio); cursor: pointer; text-transform: capitalize; }
+.rm-dias button.ativo { background: var(--folha-ouro); color: var(--tinta); border-color: transparent; }
+
+/* remarcar: respiro entre os horários e o botão */
+.folha .vagas + .botao-ouro, .folha .vagas + .erro { margin-top: 16px; }

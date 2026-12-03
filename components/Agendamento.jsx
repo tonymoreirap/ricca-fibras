@@ -374,7 +374,7 @@ export default function Agendamento() {
                       }}
                     >
                       <span className="com-quem-avatar" aria-hidden="true">
-                        {p.id ? iniciais(p.nome) : "✦"}
+                        {p.foto ? <img src={p.foto} alt="" loading="lazy" /> : p.id ? iniciais(p.nome) : "✦"}
                       </span>
                       <span className="com-quem-nome">{p.id ? primeiroNome(p.nome) : p.nome}</span>
                     </button>
