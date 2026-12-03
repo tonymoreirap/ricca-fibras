@@ -1,5 +1,7 @@
 "use client";
 
+import { guardarCache, lerCache } from "../../lib/cacheOffline";
+import AvisoOffline from "../../components/AvisoOffline";
 import Esqueleto from "../../components/Esqueleto";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { VisitasDoSalao } from "../../components/admin/Visitas";
@@ -15,6 +17,7 @@ import { real, hora, dataLonga, celularFormatado, hojeISO, somaDias, FUSO } from
 import { STATUS, nivelDe, pagamento, primeiroNome } from "../../lib/agenda";
 import { lerSessao, limparSessao, sessaoExpirada } from "../../lib/sessao";
 import NovoHorario from "../../components/admin/NovoHorario";
+import RemarcarHorario from "../../components/admin/RemarcarHorario";
 import LinhaDoTempo from "../../components/LinhaDoTempo";
 import { useVistaAgenda, TrocaVista, FolhaHorario } from "../../components/VistaAgenda";
 import FolhaCliente from "../../components/admin/FolhaCliente";
@@ -23,7 +26,7 @@ import MenuApp from "../../components/MenuApp";
 import FotoPerfil from "../../components/FotoPerfil";
 import { useTema } from "../../components/TemaSazonal";
 import { useAlertas, useResumoDoDia, BotaoSino, FolhaAlertas, ModalResumo } from "../../components/admin/Alertas";
-import { IconeConversa, IconeMais, IconeBusca, IconeRecibo, IconeCheck, IlustracaoServico, IconeHistorico, IconeClientes, IconeGrafico, IconeSalao, IconeBrilho, IconeUsuario, IconePromocao, IconeCurso, IconeCoroa } from "../../components/Icones";
+import { IconeCalendario, IconeConversa, IconeMais, IconeBusca, IconeRecibo, IconeCheck, IlustracaoServico, IconeHistorico, IconeClientes, IconeGrafico, IconeSalao, IconeBrilho, IconeUsuario, IconePromocao, IconeCurso, IconeCoroa } from "../../components/Icones";
 
 const ICONE = { aplicacao: "fibra", manutencao: "manutencao" };
 const diaDe = (d) => new Intl.DateTimeFormat("en-CA", { timeZone: FUSO }).format(new Date(d));
@@ -95,7 +98,7 @@ function msgManutencao(salao, c, origem) {
   ].join("\n");
 }
 
-function Item({ a, aberto, alternar, mudar, ocupado, origem, comEquipe }) {
+function Item({ a, aberto, alternar, mudar, ocupado, origem, comEquipe, aoRemarcar }) {
   const salao = useSalao();
   const [confirmarCancelar, setConfirmarCancelar] = useState(false);
   const st = STATUS[a.status];
@@ -158,6 +161,13 @@ function Item({ a, aberto, alternar, mudar, ocupado, origem, comEquipe }) {
               )
             )}
           </div>
+          {aoRemarcar && ["aguardando_sinal", "aguardando_confirmacao", "confirmado"].includes(a.status) && (
+            <div className="ag-acoes">
+              <button type="button" className="acao" disabled={ocupado} onClick={() => aoRemarcar(a)}>
+                <IconeCalendario width="18" height="18" stroke="currentColor" /> Remarcar
+              </button>
+            </div>
+          )}
           <div className="ag-links">
             {a.demo ? <span className="ag-links-off">WhatsApp desligado nos exemplos</span> : <a href={whats(a.cliente_celular, a.status === "aguardando_sinal" ? msgSinal(salao, a, origem) : ola(salao, a.cliente_nome))} target="_blank" rel="noopener">
               <IconeConversa width="18" height="18" /> WhatsApp
@@ -290,6 +300,8 @@ export default function Painel() {
   const [erro, setErro] = useState("");
   const [aba, setAba] = useState("agenda");
   const [maisGer, setMaisGer] = useState(false);
+  const [remarcando, setRemarcando] = useState(null);
+  const [offline, setOffline] = useState(null);
   const [aberto, setAberto] = useState(null);
   const [ocupado, setOcupado] = useState(false);
   const [anteriores, setAnteriores] = useState(false);
@@ -347,10 +359,17 @@ export default function Painel() {
         rpc("admin_equipe", { p_token: token }).catch(() => null),
       ])
         .then(([d, novas, conf, eq]) => {
-          setDados({ ...d, curso_novas: novas || 0, confirmacoes: conf || [], equipe: eq?.equipe || [], limite_equipe: eq?.limite || 1 });
+          const novo = { ...d, curso_novas: novas || 0, confirmacoes: conf || [], equipe: eq?.equipe || [], limite_equipe: eq?.limite || 1 };
+          setDados(novo);
+          guardarCache("admin", novo);
+          setOffline(null);
           setErro("");
         })
-        .catch((e) => (sessaoExpirada(e) ? sairPorSessao() : setErro("Não foi possível carregar o painel. Verifique a internet."))),
+        .catch((e) => {
+          if (sessaoExpirada(e)) return sairPorSessao();
+          const c = lerCache("admin");
+          if (c) { setDados(c.dados); setOffline(c.t); } else setErro("Não foi possível carregar o painel. Verifique a internet.");
+        }),
     [sairPorSessao]
   );
 
@@ -368,8 +387,10 @@ export default function Painel() {
       window.history.replaceState(null, "", "/admin");
     }
     const atualizar = () => document.visibilityState === "visible" && carregar(s.token);
+    const voltou = () => carregar(s.token);
     document.addEventListener("visibilitychange", atualizar);
-    return () => document.removeEventListener("visibilitychange", atualizar);
+    window.addEventListener("online", voltou);
+    return () => { document.removeEventListener("visibilitychange", atualizar); window.removeEventListener("online", voltou); };
   }, [router, carregar]);
 
   useEffect(() => {
@@ -520,6 +541,7 @@ export default function Painel() {
           </div>
         )}
 
+        <AvisoOffline desde={offline} aoTentar={() => sessao?.token && carregar(sessao.token)} />
         <section className="kpis" aria-label="Resumo">
           <div className="kpi vidro kpi-hero">
             <span>Recebido no mês</span>
@@ -824,7 +846,7 @@ export default function Painel() {
         const a = dados.agendamentos.find((x) => x.codigo === detalhe);
         return a ? (
           <FolhaHorario aoFechar={() => setDetalhe(null)}>
-            <Item a={a} aberto alternar={() => setDetalhe(null)} mudar={mudar} ocupado={ocupado} origem={origem} comEquipe={comEquipe} />
+            <Item a={a} aberto alternar={() => setDetalhe(null)} mudar={mudar} ocupado={ocupado} origem={origem} comEquipe={comEquipe} aoRemarcar={(x) => { setDetalhe(null); setRemarcando(x); }} />
           </FolhaHorario>
         ) : null;
       })()}
@@ -837,6 +859,16 @@ export default function Painel() {
           clientes={dados.clientes}
           aoFechar={() => setNovo(null)}
           aoSalvar={() => carregar(sessao.token)}
+        />
+      )}
+
+      {remarcando && (
+        <RemarcarHorario
+          token={sessao.token}
+          a={remarcando}
+          equipe={ativas}
+          aoFechar={() => setRemarcando(null)}
+          aoFeito={() => carregar(sessao.token)}
         />
       )}
 

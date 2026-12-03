@@ -1,9 +1,11 @@
 "use client";
+import { guardarCache, lerCache } from "../../lib/cacheOffline";
+import AvisoOffline from "../../components/AvisoOffline";
 import Esqueleto from "../../components/Esqueleto";
 import FotoPerfil from "../../components/FotoPerfil";
 import ClientReviews from "../../components/comercial/ClientReviews";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { rpc } from "../../lib/supabase";
@@ -165,6 +167,8 @@ export default function Cliente() {
   const router = useRouter();
   const [dados, setDados] = useState(null);
   const [erro, setErro] = useState("");
+  const [offline, setOffline] = useState(null);
+  const tentarDeNovo = useRef(null);
   const [ola, setOla] = useState("Olá");
 
   useEffect(() => {
@@ -174,14 +178,22 @@ export default function Cliente() {
       router.replace("/entrar?perfil=cliente&volta=/cliente");
       return;
     }
-    rpc("cliente_area", { p_token: s.token })
-      .then(setDados)
-      .catch((e) => {
-        if (sessaoExpirada(e)) {
-          limparSessao("cliente");
-          router.replace("/entrar");
-        } else setErro("Não foi possível carregar seus dados. Verifique a internet.");
-      });
+    const buscar = () =>
+      rpc("cliente_area", { p_token: s.token })
+        .then((r) => { setDados(r); guardarCache("cliente", r); setOffline(null); })
+        .catch((e) => {
+          if (sessaoExpirada(e)) {
+            limparSessao("cliente");
+            router.replace("/entrar");
+            return;
+          }
+          const c = lerCache("cliente");
+          if (c) { setDados(c.dados); setOffline(c.t); } else setErro("Não foi possível carregar seus dados. Verifique a internet.");
+        });
+    tentarDeNovo.current = buscar;
+    buscar();
+    window.addEventListener("online", buscar);
+    return () => window.removeEventListener("online", buscar);
   }, [router]);
 
   if (!dados) {
@@ -211,6 +223,7 @@ export default function Cliente() {
       </header>
 
       <main className="tela">
+        <AvisoOffline desde={offline} aoTentar={() => tentarDeNovo.current?.()} />
         <section className="cartao-rica entra" aria-label={`Cartão ${salao.nome}`}>
           <span className="cartao-brilho" aria-hidden="true" />
           <SoNoTema>

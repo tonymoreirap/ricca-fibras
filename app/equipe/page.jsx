@@ -1,5 +1,7 @@
 "use client";
 
+import { guardarCache, lerCache } from "../../lib/cacheOffline";
+import AvisoOffline from "../../components/AvisoOffline";
 import Esqueleto from "../../components/Esqueleto";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -73,6 +75,7 @@ export default function PainelEquipe() {
   const [token, setToken] = useState(null);
   const [d, setD] = useState(null);
   const [erro, setErro] = useState("");
+  const [offline, setOffline] = useState(null);
   const [aba, setAba] = useState("agenda");
   const [anteriores, setAnteriores] = useState(false);
   const [ocupado, setOcupado] = useState(false);
@@ -88,8 +91,12 @@ export default function PainelEquipe() {
   const carregar = useCallback(
     (t) =>
       rpc("profissional_painel", { p_token: t })
-        .then((r) => { setD(r); setErro(""); })
-        .catch((e) => (sessaoExpirada(e) ? sair() : setErro("Não foi possível carregar. Verifique a internet."))),
+        .then((r) => { setD(r); guardarCache("equipe", r); setOffline(null); setErro(""); })
+        .catch((e) => {
+          if (sessaoExpirada(e)) return sair();
+          const c = lerCache("equipe");
+          if (c) { setD(c.dados); setOffline(c.t); } else setErro("Não foi possível carregar. Verifique a internet.");
+        }),
     [sair]
   );
 
@@ -158,6 +165,7 @@ export default function PainelEquipe() {
       <main className="tela">
         {!eu.ativo && <p className="aviso-demo">Você está fora da agenda no momento. Fale com a dona do salão.</p>}
 
+        <AvisoOffline desde={offline} aoTentar={() => lerSessao("profissional")?.token && carregar(lerSessao("profissional").token)} />
         <section className="kpis" aria-label="Resumo">
           {eu.ver_valores && (() => {
             const pct = Number(resumo.previsto_mes) > 0 ? Math.min(100, Math.round((Number(resumo.valor_mes) / Number(resumo.previsto_mes)) * 100)) : 0;
