@@ -5,6 +5,7 @@ import "@fontsource/jost/500.css";
 import "@fontsource/jost/600.css";
 import "./globals.css";
 import "./site.css";
+import InstalarApp from "../components/InstalarApp";
 import RegistrarSW from "../components/RegistrarSW";
 import Gradientes from "../components/Gradientes";
 import TemaSazonal from "../components/TemaSazonal";
@@ -100,6 +101,7 @@ export default async function RootLayout({ children }) {
             <ContarVisita />
             <Bloqueio>{children}</Bloqueio>
             <RegistrarSW />
+            <InstalarApp />
           </EmpresaProvider>
         )}
       </body>
