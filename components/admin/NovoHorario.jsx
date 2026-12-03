@@ -265,7 +265,7 @@ export default function NovoHorario({ token, inicial, clientes = [], aoFechar, a
 
         {erro && <p className="erro">{erro}</p>}
         <button type="button" className="botao-ouro" disabled={!valido || enviando} onClick={salvar}>
-          {enviando ? "Salvando…" : inicio && quem ? `Marcar ${primeiroNome(quem.nome)} · ${rotuloVaga(inicio)} ${hora(inicio)}` : "Marcar horário"}
+          {enviando ? "Salvando…" : valido ? `Marcar ${primeiroNome(quem.nome)} · ${rotuloVaga(inicio)} ${hora(inicio)}` : !quem ? "Escolha a cliente para continuar" : !servico ? "Escolha o serviço para continuar" : "Escolha um horário para continuar"}
         </button>
         <button type="button" className="folha-fechar" onClick={aoFechar}>Fechar</button>
       </div>
