@@ -45,7 +45,7 @@ language sql stable security definer set search_path = '' as $$
   where p_servico is null or cardinality(q.servicos) = 0 or p_servico = any(q.servicos);
 $$;
 
--- Foto também na lista de equipe da dona (agenda).
+-- Foto também na lista de equipe da dona (agenda). Igual à versão em produção, só com 'foto' a mais.
 create or replace function public.admin_equipe(p_token text) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare v public.contas; v_lim integer; v_emp uuid := interno.empresa_atual();
@@ -55,11 +55,14 @@ begin
   return jsonb_build_object('ok', true, 'limite', v_lim,
     'equipe', coalesce((
       select jsonb_agg(jsonb_build_object(
-        'id', q.id, 'nome', q.nome, 'servicos', q.servicos, 'ativo', q.ativo, 'ordem', q.ordem,
+        'id', q.id, 'nome', q.nome, 'comissao_pct', q.comissao_pct,
         'foto', (select c.foto from public.contas c where c.equipe_id = q.id and c.papel = 'profissional' limit 1),
+        'acesso', (select jsonb_build_object('celular', c.celular, 'ativo', c.senha_hash is not null,
+                     'convite_pendente', c.senha_hash is null and c.convite_expira > now(), 'ver_valores', c.ver_valores)
+                   from public.contas c where c.papel = 'profissional' and c.equipe_id = q.id), 'servicos', q.servicos, 'ativo', q.ativo, 'ordem', q.ordem,
         'fora_do_plano', q.ativo and q.pos > v_lim,
         'futuros', (select count(*) from public.agendamentos a where a.profissional_id = q.id
-                    and a.status in ('aguardando_sinal', 'confirmado') and a.inicio > now() and not a.demo))
+                    and a.status in ('aguardando_sinal', 'aguardando_confirmacao', 'confirmado') and a.inicio > now() and not a.demo))
         order by not q.ativo, q.ordem, q.criado_em)
       from (select e.*, case when e.ativo then row_number() over (partition by e.ativo order by e.ordem, e.criado_em) end pos
             from public.equipe e) q), '[]'),
@@ -67,4 +70,3 @@ begin
                           from public.servicos_agenda s where s.ativo), '[]'));
 end;
 $$;
-
