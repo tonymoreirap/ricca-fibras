@@ -1,4 +1,5 @@
 "use client";
+import Esqueleto from "../../components/Esqueleto";
 import FotoPerfil from "../../components/FotoPerfil";
 import ClientReviews from "../../components/comercial/ClientReviews";
 
@@ -186,9 +187,7 @@ export default function Cliente() {
   if (!dados) {
     return (
       <div className="app app-cliente">
-        <main className="tela carregando-tela">
-          {erro ? <p className="erro">{erro}</p> : <span className="pulso" aria-label="Carregando" />}
-        </main>
+        <main className="tela">{erro ? <p className="erro">{erro}</p> : <Esqueleto destaque={false} />}</main>
       </div>
     );
   }

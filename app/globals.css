@@ -2333,3 +2333,27 @@ body:not(.marca-rica) .pulso { background: none; border: 2px solid rgb(var(--our
 .cliente-atalhos-grade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
 .cliente-atalhos .td-action { margin: 0; }
 .td-premium-card > h2:first-child { margin-bottom: 0.2rem; }
+
+/* ---------- carregamento: blocos que mostram a forma da tela ---------- */
+.esq { position: relative; overflow: hidden; border-radius: 1.2rem; background: rgb(var(--claro-rgb) / 0.07); }
+.esq::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, rgb(var(--champanhe-rgb) / 0.09), transparent); animation: esq-brilho 1.4s ease-in-out infinite; }
+@keyframes esq-brilho { to { transform: translateX(100%); } }
+.esq-tela { display: grid; gap: 0.75rem; padding: 1.2rem var(--margem, 1.25rem) 6rem; }
+.esq-topo { display: flex; align-items: center; gap: 0.8rem; margin-bottom: 0.4rem; }
+.esq-topo-texto { display: grid; gap: 0.5rem; flex: 1; }
+.esq-foto { width: 3rem; height: 3rem; border-radius: 50%; flex: none; }
+.esq-linha { height: 0.8rem; border-radius: 99px; }
+.esq-curta { width: 40%; }
+.esq-titulo { height: 1.5rem; width: 62%; }
+.esq-destaque { height: 9rem; border-radius: 1.4rem; }
+.esq-par { display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; }
+.esq-cartao { height: 6.2rem; border-radius: 1.4rem; }
+.esq-lista { display: grid; gap: 0.6rem; }
+.esq-item { height: 4.4rem; border-radius: 1.2rem; }
+.esq-escolha { height: 6.2rem; border-radius: 1.3rem; }
+@media (prefers-reduced-motion: reduce) { .esq::after { animation: none; } }
+
+/* ---------- agendar mais rápido ---------- */
+.repetir-ultimo, .primeira-vaga { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; width: 100%; padding: 0.9rem 1.1rem; margin: 0 0 0.9rem; border-radius: 1.3rem; text-align: left; cursor: pointer; color: inherit; background: linear-gradient(150deg, rgb(var(--ouro-rgb) / 0.2), rgb(var(--ouro-rgb) / 0.04) 70%), var(--superficie); border: 1px solid rgb(var(--ouro-rgb) / 0.35); }
+.repetir-ultimo small, .primeira-vaga small { display: block; color: var(--ouro-claro); font-size: 0.78rem; }
+.repetir-ultimo strong, .primeira-vaga strong { display: block; font-weight: 500; font-size: 1.02rem; margin-top: 0.1rem; }

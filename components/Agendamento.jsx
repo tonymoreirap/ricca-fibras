@@ -90,6 +90,7 @@ export default function Agendamento() {
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState("");
   const [meus, setMeus] = useState([]);
+  const [ultimoServico, setUltimoServico] = useState("");
 
   // serviços com preço vindo do servidor
   useEffect(() => {
@@ -109,6 +110,7 @@ export default function Agendamento() {
     setSessao(lerSessao("cliente"));
     try {
       setMeus(JSON.parse(localStorage.getItem("rica:agendamentos") || "[]"));
+      setUltimoServico(localStorage.getItem("rica:ultimo-servico") || "");
       const salvo = JSON.parse(localStorage.getItem("rica:cliente") || "null");
       if (salvo) {
         setNome(salvo.nome || "");
@@ -172,6 +174,17 @@ export default function Agendamento() {
     setInicio(null);
   };
 
+  // primeiro horário livre dentro do que já foi consultado (atalho de um toque)
+  const primeiraVaga = (() => {
+    if (etapa !== "data" || !servico || carregandoAgenda || mesConsultado !== mesBase) return null;
+    for (let i = 0; i <= 40; i++) {
+      const iso = somaDias(hoje, i);
+      const v = vagasDoDia(iso).find((x) => x.livre && x.ini > Date.now());
+      if (v) return { dia: iso, vaga: v };
+    }
+    return null;
+  })();
+
   const vagas = dia ? vagasDoDia(dia) : [];
   const vagasVisiveis = vagas.filter(v=>{const h=Number(hora(v.ini).slice(0,2));return periodo==="todos"||(periodo==="manha"&&h<12)||(periodo==="tarde"&&h>=12&&h<18)||(periodo==="noite"&&h>=18)});
   const digitos = celular.replace(/\D/g, "");
@@ -213,6 +226,7 @@ export default function Agendamento() {
       if (r.token) salvarSessao("cliente", { token: r.token, nome: r.nome, celular: digitos });
       const a = r.agendamento;
       guardarCodigo(a.codigo);
+      try { localStorage.setItem("rica:ultimo-servico", servico.codigo); } catch {}
       router.push(`/recibo/${a.codigo}?novo=1`);
     } catch (e) {
       setErro(e.message);
@@ -259,7 +273,23 @@ export default function Agendamento() {
                 : "Escolha o serviço e o horário. O pagamento é feito no dia, no salão."}
             </p>
             {erroServicos && <p className="erro">{erroServicos}</p>}
-            {!servicos && !erroServicos && <div className="carregando">Carregando serviços…</div>}
+            {!servicos && !erroServicos && (
+              <div className="esq-lista" aria-label="Carregando serviços">
+                {[0, 1, 2].map((i) => <div key={i} className="esq esq-escolha" />)}
+              </div>
+            )}
+            {servicos?.some((x) => x.codigo === ultimoServico) && (() => {
+              const u = servicos.find((x) => x.codigo === ultimoServico);
+              return (
+                <button type="button" className="repetir-ultimo vidro" onClick={() => { setServico(u); setDia(null); setInicio(null); setEtapa("data"); }}>
+                  <span>
+                    <small>Repetir seu último serviço</small>
+                    <strong>{u.nome}</strong>
+                  </span>
+                  <IconeSeta />
+                </button>
+              );
+            })()}
             <div className="escolhas">
               {servicos?.map((s) => (
                 <button
@@ -358,8 +388,21 @@ export default function Agendamento() {
               </div>
             )}
 
+            {primeiraVaga && (
+              <button
+                type="button"
+                className="primeira-vaga vidro"
+                onClick={() => { setDia(primeiraVaga.dia); setInicio(primeiraVaga.vaga.ini); setEtapa("dados"); }}
+              >
+                <span>
+                  <small>Primeiro horário livre</small>
+                  <strong>{dataLonga(instante(primeiraVaga.dia, 12))} · {hora(primeiraVaga.vaga.ini)}</strong>
+                </span>
+                <IconeSeta />
+              </button>
+            )}
             <h1 className="etapa-titulo">Escolha o dia</h1>
-            <button type="button" className="botao-linha" disabled={carregandoAgenda || mesConsultado!==mesBase} onClick={()=>{for(let n=1;n<=diasNoMes;n++){const iso=mesBase+"-"+String(n).padStart(2,"0");const livre=vagasDoDia(iso).find(x=>x.livre);if(livre){setDia(iso);setInicio(livre.ini);return}}setErro("Nenhum horário livre neste mês. Consulte o próximo mês.");}}>Primeiro horário disponível neste mês</button>
+            {!primeiraVaga && <button type="button" className="botao-linha" disabled={carregandoAgenda || mesConsultado!==mesBase} onClick={()=>{for(let n=1;n<=diasNoMes;n++){const iso=mesBase+"-"+String(n).padStart(2,"0");const livre=vagasDoDia(iso).find(x=>x.livre);if(livre){setDia(iso);setInicio(livre.ini);return}}setErro("Nenhum horário livre neste mês. Consulte o próximo mês.");}}>Primeiro horário disponível neste mês</button>}
             {mesConsultado!==mesBase&&!carregandoAgenda&&<p>Não foi possível consultar os horários. Atualize a página para tentar novamente.</p>}
             <Link className="botao-linha" href="/cliente/beleza">Solicitar encaixe na Minha Beleza</Link>
             <div className="calendario vidro">

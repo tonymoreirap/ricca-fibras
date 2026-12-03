@@ -1,5 +1,6 @@
 "use client";
 
+import Esqueleto from "../../components/Esqueleto";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { rpc } from "../../lib/supabase";
@@ -133,9 +134,7 @@ export default function PainelEquipe() {
   if (!d || !vis) {
     return (
       <div className="app app-admin">
-        <main className="tela carregando-tela">
-          {erro ? <p className="erro">{erro}</p> : <span className="pulso" aria-label="Carregando" />}
-        </main>
+        <main className="tela">{erro ? <p className="erro">{erro}</p> : <Esqueleto />}</main>
       </div>
     );
   }
