@@ -24,6 +24,12 @@ export const IconeConversa = (p) => (
     <circle cx="15.5" cy="11.5" r="0.7" fill="url(#g-ouro)" stroke="none" />
   </svg>
 );
+export const IconeCalendarioMais = (p) => (
+  <svg {...base(p)}>
+    <rect x="3.5" y="5" width="17" height="15.5" rx="4" />
+    <path d="M3.5 10h17M8 3v4M16 3v4M12 12.6v5.2M9.4 15.2h5.2" />
+  </svg>
+);
 export const IconeCalendario = (p) => (
   <svg {...base(p)}>
     <rect x="3.5" y="5" width="17" height="15.5" rx="4" {...suave} />
