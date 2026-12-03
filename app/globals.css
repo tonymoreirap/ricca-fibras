@@ -19,6 +19,7 @@
   --ouro-claro: #ecd49a;
   --ouro-escuro: #9a6c2c;
   --rose: #e4afab;
+  --rose-texto: #e4afab;
   --superficie-3: #573623;
   --fundo-fora: #0f0907;
   --ok: #b5ecc2;
@@ -921,12 +922,12 @@ button { font: inherit; color: inherit; }
 .kpi .kpi-valor { font-size: 1.35rem; padding: 0.35rem 0 0.2rem; color: var(--ouro-claro); }
 .kpi small { font-size: 0.75rem; color: var(--apagado); }
 button.kpi { cursor: pointer; }
-.kpi-alerta strong { color: var(--rose); }
+.kpi-alerta strong { color: var(--rose-texto); }
 
 .segmento { position: sticky; top: 0; z-index: 20; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.2rem; margin: 1.25rem calc(-1 * var(--margem)) 0; padding: 0.6rem var(--margem); background: linear-gradient(var(--cafe) 75%, rgb(var(--cafe-rgb) / 0)); }
 .segmento button { position: relative; min-height: 2.5rem; padding: 0 0.2rem; border: none; border-radius: 999px; background: rgb(var(--claro-rgb) / 0.05); color: var(--claro-suave); font-size: 0.82rem; font-weight: 500; cursor: pointer; }
 .segmento button[aria-pressed="true"] { background: var(--folha-ouro); color: var(--tinta); }
-.segmento i { position: absolute; top: -0.25rem; right: 0.1rem; min-width: 1.2rem; height: 1.2rem; padding: 0 0.3rem; border-radius: 999px; font-style: normal; font-size: 0.7rem; line-height: 1.2rem; background: var(--rose); color: var(--tinta); }
+.segmento i { position: absolute; top: -0.25rem; right: 0.1rem; min-width: 1.2rem; height: 1.2rem; padding: 0 0.3rem; border-radius: 999px; font-style: normal; font-size: 0.7rem; line-height: 1.2rem; background: var(--rose-texto); color: var(--tinta); }
 .adm-secao { padding-top: 0.5rem; }
 
 .ag-dia { margin-top: 1.1rem; }
@@ -952,7 +953,7 @@ button.kpi { cursor: pointer; }
 .ag-acoes { display: grid; gap: 0.45rem; margin-top: 0.75rem; }
 .acao { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; min-height: 2.9rem; padding: 0 1rem; border-radius: 999px; border: 1px solid var(--fio-forte); background: none; color: var(--ouro-claro); font-weight: 500; font-size: 0.95rem; text-decoration: none; cursor: pointer; }
 .acao-forte { border-color: transparent; background: var(--folha-ouro); color: var(--tinta); }
-.acao-perigo { border-color: rgb(var(--rose-rgb) / 0.4); color: var(--rose); }
+.acao-perigo { border-color: rgb(var(--rose-rgb) / 0.4); color: var(--rose-texto); }
 .acao.armada { background: rgb(var(--rose-rgb) / 0.18); border-color: var(--rose); color: var(--rose-claro); }
 .acao:disabled { opacity: 0.5; }
 .ag-links { display: flex; justify-content: center; gap: 1.5rem; margin-top: 0.7rem; }
@@ -984,7 +985,7 @@ button.kpi { cursor: pointer; }
 .mt-topo small { color: var(--apagado); font-size: 0.82rem; }
 .mt-dias { display: flex; flex-direction: column; align-items: flex-end; font-family: var(--display); font-size: 1.8rem; line-height: 1; color: var(--ouro-claro); }
 .mt-dias small { font-family: var(--texto); font-size: 0.72rem; }
-.mt-quase .mt-dias, .mt-atrasada .mt-dias { color: var(--rose); }
+.mt-quase .mt-dias, .mt-atrasada .mt-dias { color: var(--rose-texto); }
 .mt-barra { display: block; height: 4px; margin: 0.8rem 0; border-radius: 4px; background: rgb(var(--champanhe-rgb) / 0.08); overflow: hidden; }
 .mt-barra span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--ouro), var(--rose)); }
 .mt-acoes { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
@@ -1037,7 +1038,7 @@ button.kpi { cursor: pointer; }
 
 /* ---------- alertas, sininho e resumo do dia ---------- */
 .sino { position: relative; display: grid; place-items: center; width: 2.9rem; height: 2.9rem; border: none; border-radius: 50%; background: rgb(var(--claro-rgb) / 0.06); box-shadow: inset 0 0 0 1px var(--fio); cursor: pointer; }
-.sino i { position: absolute; top: -0.15rem; right: -0.15rem; min-width: 1.3rem; height: 1.3rem; padding: 0 0.3rem; border-radius: 999px; font-style: normal; font-size: 0.72rem; font-weight: 600; line-height: 1.3rem; text-align: center; background: var(--rose); color: var(--tinta); box-shadow: 0 0 0 2px var(--cafe); }
+.sino i { position: absolute; top: -0.15rem; right: -0.15rem; min-width: 1.3rem; height: 1.3rem; padding: 0 0.3rem; border-radius: 999px; font-style: normal; font-size: 0.72rem; font-weight: 600; line-height: 1.3rem; text-align: center; background: var(--rose-texto); color: var(--tinta); box-shadow: 0 0 0 2px var(--cafe); }
 .sino-ativo svg { animation: balancar 2.8s ease-in-out 0.6s 2; transform-origin: 50% 15%; }
 @keyframes balancar { 0%, 60%, 100% { transform: rotate(0); } 10% { transform: rotate(14deg); } 20% { transform: rotate(-12deg); } 30% { transform: rotate(8deg); } 40% { transform: rotate(-5deg); } }
 
@@ -1265,7 +1266,7 @@ button.kpi { cursor: pointer; }
 .atalho-curso-texto { flex: 1; display: flex; flex-direction: column; }
 .atalho-curso-texto strong { font-family: var(--display); font-weight: 400; font-size: 1.15rem; }
 .atalho-curso-texto small { color: var(--claro-suave); font-size: 0.85rem; }
-.atalho-curso-n { min-width: 1.6rem; height: 1.6rem; padding: 0 0.4rem; border-radius: 999px; font-style: normal; font-size: 0.8rem; font-weight: 600; line-height: 1.6rem; text-align: center; background: var(--rose); color: var(--tinta); }
+.atalho-curso-n { min-width: 1.6rem; height: 1.6rem; padding: 0 0.4rem; border-radius: 999px; font-style: normal; font-size: 0.8rem; font-weight: 600; line-height: 1.6rem; text-align: center; background: var(--rose-texto); color: var(--tinta); }
 .segmento-3 { grid-template-columns: repeat(3, 1fr); }
 .insc, .turma-adm { padding: 1rem; }
 .insc-topo { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; }
@@ -1494,7 +1495,7 @@ img.entrar-monograma, .barra-marca img, .v-rodape img, .rede-capa img, .cert img
 .preco-cheio { margin-right: 0.35em; font-family: var(--texto); font-size: 0.8em; font-weight: 400; color: var(--apagado); text-decoration-thickness: 1px; }
 .chip-promo { color: var(--tinta); background: var(--folha-ouro); border-color: transparent; font-weight: 600; }
 .chip-promo .preco-cheio { color: var(--tinta-2); }
-.servico-promo { color: var(--rose); }
+.servico-promo { color: var(--rose-texto); }
 .escolha-promo { justify-self: start; margin-top: 0.3rem; font-size: 0.72rem; padding: 0.15rem 0.6rem; }
 
 .promos { display: grid; gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
@@ -1740,7 +1741,7 @@ body:not(.marca-rica) .pulso { background: none; border: 2px solid rgb(var(--our
 .ger-texto { display: flex; flex-direction: column; gap: 0.05rem; min-width: 0; width: 100%; }
 .ger-texto strong { font-size: 0.86rem; font-weight: 500; line-height: 1.2; }
 .ger-texto small { font-size: 0.72rem; color: var(--apagado); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ger-n { position: absolute; top: 0.5rem; right: 0.5rem; min-width: 1.3rem; height: 1.3rem; padding: 0 0.35rem; border-radius: 999px; font-style: normal; font-size: 0.72rem; font-weight: 600; line-height: 1.3rem; text-align: center; background: var(--rose); color: var(--tinta); }
+.ger-n { position: absolute; top: 0.5rem; right: 0.5rem; min-width: 1.3rem; height: 1.3rem; padding: 0 0.35rem; border-radius: 999px; font-style: normal; font-size: 0.72rem; font-weight: 600; line-height: 1.3rem; text-align: center; background: var(--rose-texto); color: var(--tinta); }
 .ger-cadeado { position: absolute; top: 0.55rem; right: 0.55rem; color: var(--apagado); }
 .ger-travado .ger-arte { opacity: 0.55; }
 .ger-travado .ger-texto small { color: var(--ouro-claro); }
@@ -2048,7 +2049,7 @@ body:not(.marca-rica) .pulso { background: none; border: 2px solid rgb(var(--our
 .lt-dias small { font-size: 0.68rem; text-transform: lowercase; color: var(--apagado); }
 .lt-dias strong { font-family: var(--display); font-weight: 400; font-size: 1.25rem; line-height: 1.1; color: var(--champanhe); }
 .lt-dias i { min-height: 0.95rem; font-style: normal; font-size: 0.66rem; font-weight: 600; color: var(--ouro-claro); }
-.lt-dias .lt-passado { opacity: 0.55; }
+.lt-dias .lt-passado { opacity: 0.7; }
 .lt-dias .lt-hoje { border-color: rgb(var(--ouro-rgb) / 0.55); }
 .lt-dias button[aria-checked="true"] { background: var(--folha-ouro); border-color: transparent; opacity: 1; }
 .lt-dias button[aria-checked="true"] small, .lt-dias button[aria-checked="true"] strong, .lt-dias button[aria-checked="true"] i { color: var(--tinta); }
@@ -2110,7 +2111,7 @@ body:not(.marca-rica) .pulso { background: none; border: 2px solid rgb(var(--our
 
 .lt-agora { position: absolute; z-index: 2; left: -0.3rem; right: 0; height: 0; border-top: 2px solid var(--rose); pointer-events: none; }
 .lt-agora::before { content: ""; position: absolute; left: -0.25rem; top: -0.38rem; width: 0.65rem; height: 0.65rem; border-radius: 50%; background: var(--rose); }
-.lt-agora span { position: absolute; left: -3.05rem; top: -0.55rem; padding: 0 0.25rem; border-radius: 0.3rem; font-size: 0.68rem; font-weight: 600; background: var(--rose); color: var(--tinta); font-variant-numeric: tabular-nums; }
+.lt-agora span { position: absolute; left: -3.05rem; top: -0.55rem; padding: 0 0.25rem; border-radius: 0.3rem; font-size: 0.68rem; font-weight: 600; background: var(--rose-texto); color: var(--tinta); font-variant-numeric: tabular-nums; }
 .lt-folha .ag-lista { margin-top: 0.3rem; text-align: left; }
 @media (prefers-reduced-motion: reduce) { .lt-bloco button, .lt-livre b { transition: none; } }
 
