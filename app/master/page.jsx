@@ -389,18 +389,19 @@ const somaDias = (n) => { const d = new Date(); d.setDate(d.getDate() + n); retu
 function Liberacoes({ token }) {
   const [todos, setTodos] = useState(null);
   const [erro, setErro] = useState("");
+  const itens = Object.entries(RECURSOS).filter(([, v]) => v.beta);
   useEffect(() => {
-    if (token) rpc("master_liberacoes", { p_token: token }).then((r) => r?.ok && setTodos(Boolean(r.liberacoes?.pagamento_online))).catch(() => {});
+    if (token) rpc("master_liberacoes", { p_token: token }).then((r) => r?.ok && setTodos(r.liberacoes || {})).catch(() => {});
   }, [token]);
   if (todos === null) return null;
-  const mudar = async (v) => {
+  const mudar = async (recurso, v) => {
     setErro("");
-    setTodos(v);
+    setTodos((x) => ({ ...x, [recurso]: v }));
     try {
-      const r = await rpc("master_liberacao_salvar", { p_token: token, p_recurso: "pagamento_online", p_todos: v });
+      const r = await rpc("master_liberacao_salvar", { p_token: token, p_recurso: recurso, p_todos: v });
       if (!r?.ok) throw new Error();
     } catch {
-      setTodos(!v);
+      setTodos((x) => ({ ...x, [recurso]: !v }));
       setErro("Não consegui salvar. Tente de novo.");
     }
   };
@@ -413,9 +414,11 @@ function Liberacoes({ token }) {
         </span>
       </div>
       <div className="sv-chaves">
-        <Interruptor ligado={todos} rotulo="Pagamento online do sinal (InfinitePay) para todos os salões"
-          texto="Desligado: só os salões com a cortesia ligada."
-          aoMudar={mudar} />
+        {itens.map(([r, v]) => (
+          <Interruptor key={r} ligado={Boolean(todos[r])} rotulo={`${v.nome} para todos os salões`}
+            texto="Desligado: só os salões com a cortesia ligada."
+            aoMudar={(x) => mudar(r, x)} />
+        ))}
       </div>
       {erro && <p className="erro" role="alert">{erro}</p>}
     </section>

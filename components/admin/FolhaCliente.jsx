@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { rpc } from "../../lib/supabase";
 import { mascaraCelular, celularFormatado, celularProvisorio } from "../../lib/formato";
 import { primeiroNome } from "../../lib/agenda";
@@ -22,6 +22,13 @@ export default function FolhaCliente({ token, inicial, aoFechar, aoSalvo, aoAgen
   const [erro, setErro] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [pronto, setPronto] = useState(null);
+  const [ficha, setFicha] = useState(null);
+  useEffect(() => {
+    if (!editando || provisorio || !token || inicial?.demo) return;
+    rpc("admin_ficha_cliente", { p_token: token, p_celular: inicial.celular })
+      .then((x) => x?.ok && x.ativo && setFicha(x))
+      .catch(() => {});
+  }, [editando, provisorio, token, inicial?.celular, inicial?.demo]);
   const muda = (k) => (e) => setC({ ...c, [k]: k === "celular" ? mascaraCelular(e.target.value) : e.target.value });
   const soNome = provisorio && !c.celular.trim();
   const valido = c.nome.trim().length >= 2 && (soNome || c.celular.replace(/\D/g, "").length >= 10);
@@ -88,6 +95,23 @@ export default function FolhaCliente({ token, inicial, aoFechar, aoSalvo, aoAgen
               <label htmlFor="fc-obs">Observações (opcional)</label>
               <textarea id="fc-obs" rows={3} maxLength={500} value={c.observacoes} onChange={muda("observacoes")} placeholder="Formato, cor preferida, alergias…" />
             </div>
+            {ficha && (
+              <div className="form form-compacto">
+                <h3>Ficha de saúde</h3>
+                {ficha.ficha ? (
+                  <>
+                    <p className="ms-texto">Assinada por {ficha.ficha.assinatura} em {new Date(ficha.ficha.assinada_em).toLocaleDateString("pt-BR")}</p>
+                    <ul className="ms-texto">
+                      {ficha.modelo.perguntas.map((q) => (
+                        <li key={q.id}><strong>{q.texto}</strong> {ficha.ficha.respostas[q.id] === "sim" ? "Sim" : ficha.ficha.respostas[q.id] === "nao" ? "Não" : ficha.ficha.respostas[q.id] || "—"}</li>
+                      ))}
+                    </ul>
+                  </>
+                ) : (
+                  <p className="ms-texto">Ainda não preencheu. Ela faz isso no app, em "Ficha de saúde".</p>
+                )}
+              </div>
+            )}
             {erro && <p className="erro">{erro}</p>}
             <button type="button" className="botao-ouro" disabled={!valido || enviando} onClick={salvar}>
               {enviando ? "Salvando…" : editando ? "Salvar alterações" : "Cadastrar cliente"}

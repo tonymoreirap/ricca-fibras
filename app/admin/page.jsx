@@ -651,13 +651,14 @@ export default function Painel() {
               { href: "/admin/crescimento", titulo: "Central de crescimento", sub: "Clientes, estoque, encaixes e vitrine", Ic: IconeClientes, destaque: true },
               { href: "/admin/resultados", titulo: "Resultados do mês", sub: "Lucro, despesas, perdas e alertas", Ic: IconeGrafico, destaque: true },
               { href: "/admin/salao", titulo: "Meu salão", sub: "Fotos, cores, Pix", Ic: IconeSalao },
+              { href: "/admin/anamnese", titulo: "Ficha e termo", sub: "Anamnese e consentimento", Ic: IconeHistorico, oculto: !temRecurso(salao, "anamnese") },
               { href: "/admin/recebimentos", titulo: "Recebimentos", sub: "Sinal e formas de pagamento", Ic: IconeRecibo },
               { href: "/admin/servicos", titulo: "Serviços", sub: "Preços e ofertas", Ic: IconeBrilho },
               { href: "/admin/equipe", titulo: "Equipe", sub: `${ativas.length} de ${dados.limite_equipe}`, Ic: IconeUsuario },
               { href: "/admin/promocoes", titulo: "Promoções", sub: "Com data", Ic: IconePromocao, recurso: "promocoes", liberado: temRecurso(salao, "promocoes") },
               { href: "/admin/curso", titulo: "Curso e Rede", sub: dados.curso_novas ? `${dados.curso_novas} ${dados.curso_novas === 1 ? "nova" : "novas"}` : "Turmas", Ic: IconeCurso, recurso: "curso", liberado: temRecurso(salao, "curso") || temRecurso(salao, "rede"), n: dados.curso_novas },
               { href: "/admin/plano", titulo: "Meu plano", sub: NOME_PLANO[salao.plano] || "", Ic: IconeCoroa },
-            ].filter((g) => maisGer || g.destaque).map((g) => {
+            ].filter((g) => !g.oculto && (maisGer || g.destaque)).map((g) => {
               const travado = g.liberado === false;
               const corpo = (
                 <>
