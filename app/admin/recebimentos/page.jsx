@@ -28,6 +28,8 @@ export default function Recebimentos() {
   const [erro, setErro] = useState("");
   const [aviso, setAviso] = useState("");
   const [salvando, setSalvando] = useState(false);
+  const [testando, setTestando] = useState(false);
+  const [teste, setTeste] = useState(null);
 
   const sair = useCallback(() => {
     limparSessao("admin");
@@ -48,6 +50,17 @@ export default function Recebimentos() {
     const t = setTimeout(() => setAviso(""), 3200);
     return () => clearTimeout(t);
   }, [aviso]);
+
+  async function testar() {
+    setTestando(true);
+    setTeste(null);
+    try {
+      setTeste(await rpc("admin_infinitepay_testar", { p_token: token, p_handle: r.infinitepay_handle || "" }));
+    } catch (e) {
+      sessaoExpirada(e) ? sair() : setTeste({ ok: false, erro: "Sem conexão. Tente de novo." });
+    }
+    setTestando(false);
+  }
 
   async function salvar() {
     setSalvando(true);
@@ -84,11 +97,30 @@ export default function Recebimentos() {
       <main className="tela">
         <section className="ms-bloco vidro">
           <h2>Sinal do agendamento</h2>
-          <p className="ms-texto">Hoje a cliente paga o sinal por Pix na sua chave e você confere no banco antes de confirmar o horário.</p>
-          <p className="rec-chave">
-            {chave ? <>Chave Pix atual: <strong>{chave}</strong></> : <>Você ainda não informou a chave Pix.</>}{" "}
-            <Link href="/admin/salao" className="acao">{chave ? "Trocar chave" : "Informar chave"}</Link>
-          </p>
+          <p className="ms-texto">Escolha como a cliente paga o sinal para reservar o horário.</p>
+          <div className="ordenar rec-escolha" role="radiogroup" aria-label="Como receber o sinal">
+            <button type="button" role="radio" aria-checked={r.sinal === "manual"} aria-pressed={r.sinal === "manual"} onClick={() => setR((x) => ({ ...x, sinal: "manual" }))}>Pix na minha chave</button>
+            <button type="button" role="radio" aria-checked={r.sinal === "infinitepay"} aria-pressed={r.sinal === "infinitepay"} onClick={() => setR((x) => ({ ...x, sinal: "infinitepay" }))}>InfinitePay</button>
+            <button type="button" role="radio" aria-checked="false" disabled title="Em breve">Mercado Pago (em breve)</button>
+          </div>
+          {r.sinal === "manual" ? (
+            <p className="rec-chave">
+              A cliente paga na sua chave e você confere no banco antes de confirmar.{" "}
+              {chave ? <>Chave atual: <strong>{chave}</strong></> : <>Você ainda não informou a chave Pix.</>}{" "}
+              <Link href="/admin/salao" className="acao">{chave ? "Trocar chave" : "Informar chave"}</Link>
+            </p>
+          ) : (
+            <div className="form form-compacto">
+              <p className="rec-chave">A cliente paga por Pix (sem taxa) ou cartão e o horário é confirmado sozinho, na hora. O dinheiro cai direto na sua conta InfinitePay.</p>
+              <label htmlFor="rec-handle">Sua InfiniteTag (sem o $)</label>
+              <input id="rec-handle" autoCapitalize="none" autoCorrect="off" maxLength={40} value={r.infinitepay_handle || ""} onChange={(e) => setR((x) => ({ ...x, infinitepay_handle: e.target.value.replace(/[^A-Za-z0-9_.$-]/g, "") }))} placeholder="Ex.: minhaloja" />
+              <small className="ms-dica">Está no app da InfinitePay, no seu perfil. Veja o passo a passo abaixo.</small>
+              <button type="button" className="botao-linha" disabled={testando} onClick={testar}>{testando ? "Testando…" : "Testar conexão"}</button>
+              {teste && (teste.ok
+                ? <p className="rec-chave">Conexão ok. <a className="acao" href={teste.url} target="_blank" rel="noopener noreferrer">Abrir o link de teste (R$ 1,00)</a> Você não precisa pagar.</p>
+                : <p className="erro" role="alert">{teste.erro}</p>)}
+            </div>
+          )}
         </section>
 
         <section className="ms-bloco vidro">
@@ -101,8 +133,8 @@ export default function Recebimentos() {
         </section>
 
         <section className="ms-bloco vidro">
-          <h2>Receber o sinal sozinho (em breve)</h2>
-          <p className="ms-texto">Em breve o Pix do sinal poderá ser confirmado sem você conferir o banco. Veja desde já o que preparar em cada banco:</p>
+          <h2>Passo a passo</h2>
+          <p className="ms-texto">O que preparar em cada banco para confirmar o sinal sozinho:</p>
           <TutoriaisRecebimento />
         </section>
 

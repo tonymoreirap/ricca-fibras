@@ -52,6 +52,37 @@ export default function Recibo() {
   const [logada, setLogada] = useState(false);
   const [informado, setInformado] = useState(false);
   const [informando, setInformando] = useState(false);
+  const [versao, setVersao] = useState(0);
+  const [pagando, setPagando] = useState(false);
+  const [erroPag, setErroPag] = useState("");
+  const online = Boolean(salao.sinalOnline);
+
+  // volta do pagamento: a InfinitePay devolve o código da transação na URL
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const nsu = q.get("transaction_nsu");
+    const slug = q.get("slug");
+    if (!nsu || !slug) return;
+    rpc("infinitepay_receber", { p_codigo: String(codigo), p_transaction_nsu: nsu, p_slug: slug })
+      .catch(() => null)
+      .then(() => {
+        window.history.replaceState(null, "", window.location.pathname);
+        setVersao((v) => v + 1);
+      });
+  }, [codigo]);
+
+  async function pagarOnline() {
+    setPagando(true);
+    setErroPag("");
+    try {
+      const r = await rpc("infinitepay_link", { p_codigo: String(codigo) });
+      if (r.ok) window.location.href = r.url;
+      else setErroPag(r.erro);
+    } catch {
+      setErroPag("Sem conexão. Tente de novo.");
+    }
+    setPagando(false);
+  }
 
   useEffect(() => {
     setOrigem(window.location.origin);
@@ -100,7 +131,7 @@ export default function Recibo() {
         );
       })
       .catch((e) => setErro(e.message));
-  }, [codigo]);
+  }, [codigo, versao]);
 
   async function copiar() {
     try {
@@ -189,7 +220,23 @@ export default function Recibo() {
 
             <AvisoCancelado salao={salao} a={a} />
 
-            {pendente && (
+            {pendente && online && (
+              <section className="pix vidro entra nao-imprimir" aria-labelledby="pag-titulo">
+                <div className="pix-cabeca">
+                  <span className="passo-num">1</span>
+                  <h2 id="pag-titulo">Pague o sinal</h2>
+                </div>
+                <p className="pix-valor">{real(a.sinal)}</p>
+                <button type="button" className="botao-ouro" onClick={pagarOnline} disabled={pagando}>
+                  {pagando ? "Abrindo…" : "Pagar com Pix ou cartão"}
+                </button>
+                <p className="pix-nota">Você paga em uma página segura da InfinitePay. Ao terminar, o horário é confirmado sozinho.</p>
+                {erroPag && <p className="erro" role="alert">{erroPag}</p>}
+                <button type="button" className="botao-linha" onClick={() => setVersao((v) => v + 1)}>Já paguei, atualizar</button>
+              </section>
+            )}
+
+            {pendente && !online && (
               <section className="pix vidro entra nao-imprimir" aria-labelledby="pix-titulo">
                 <div className="pix-cabeca">
                   <span className="passo-num">1</span>
