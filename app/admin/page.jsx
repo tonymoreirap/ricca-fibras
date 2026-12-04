@@ -26,7 +26,7 @@ import { whatsCliente, msgBoasVindas } from "../../lib/mensagens";
 import MenuApp from "../../components/MenuApp";
 import FotoPerfil from "../../components/FotoPerfil";
 import { useTema } from "../../components/TemaSazonal";
-import { useAlertas, useResumoDoDia, BotaoSino, FolhaAlertas, ModalResumo } from "../../components/admin/Alertas";
+import { useAlertas, useResumoDoDia, BotaoSino, FolhaAlertas, ModalResumo, ConviteAvisos } from "../../components/admin/Alertas";
 import { IconeCalendario, IconeConversa, IconeMais, IconeBusca, IconeRecibo, IconeCheck, IlustracaoServico, IconeHistorico, IconeClientes, IconeGrafico, IconeSalao, IconeBrilho, IconeUsuario, IconePromocao, IconeCurso, IconeCoroa } from "../../components/Icones";
 import Vazio from "../../components/Vazio";
 
@@ -579,6 +579,7 @@ export default function Painel() {
       </header>
 
       <main className="tela">
+        {sessao?.token && <ConviteAvisos token={sessao.token} />}
         {resumo.exemplos > 0 && (
           <div className="aviso-demo">
             <p>
