@@ -2518,3 +2518,4 @@ html, body { overscroll-behavior-y: contain; }
 .barra-sobreposta { background: linear-gradient(to bottom, rgb(0 0 0 / 0.45), transparent); }
 .barra-sobreposta .barra-voltar, .barra-sobreposta .barra-link { color: #fff4ea; background: rgb(0 0 0 / 0.38); border-color: rgb(255 255 255 / 0.32); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 .barra-sobreposta .barra-marca { color: #fff4ea; text-shadow: 0 1px 8px rgb(0 0 0 / 0.55); }
+.convite-avisos { margin-block: 1rem; }
