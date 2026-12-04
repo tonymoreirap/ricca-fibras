@@ -48,6 +48,7 @@ export default function CriarSalao({ planos, whatsapp }) {
   const [disp, setDisp] = useState(null); // { livre, motivo, sugestao } | "checando"
   const [paleta, setPaleta] = useState("cafe-ouro");
   const [plano, setPlano] = useState("profissional");
+  const [planoFixo, setPlanoFixo] = useState(false); // veio do site já com o plano escolhido: pula a etapa do plano
   const [dona, setDona] = useState("");
   const [email, setEmail] = useState("");
   const [cel, setCel] = useState("");
@@ -60,7 +61,10 @@ export default function CriarSalao({ planos, whatsapp }) {
 
   useEffect(() => {
     const p = new URLSearchParams(window.location.search).get("plano");
-    if (p && planos.some((x) => x.codigo === p)) setPlano(p);
+    if (p && planos.some((x) => x.codigo === p)) {
+      setPlano(p);
+      setPlanoFixo(true);
+    }
   }, [planos]);
 
   // endereço acompanha o nome até a dona mexer nele
@@ -156,9 +160,9 @@ export default function CriarSalao({ planos, whatsapp }) {
   return (
     <main className="tela cs-tela">
       <ol className="cs-passos" aria-label="Etapas">
-        {["Seu salão", "Plano", "Sua conta"].map((t, i) => (
-          <li key={t} className={etapa === i + 1 ? "atual" : etapa > i + 1 ? "feito" : ""} aria-current={etapa === i + 1 ? "step" : undefined}>
-            <span>{etapa > i + 1 ? <IconeCheck width="14" height="14" /> : i + 1}</span>
+        {(planoFixo ? [[1, "Seu salão"], [3, "Sua conta"]] : [[1, "Seu salão"], [2, "Plano"], [3, "Sua conta"]]).map(([n, t], i) => (
+          <li key={t} className={etapa === n ? "atual" : etapa > n ? "feito" : ""} aria-current={etapa === n ? "step" : undefined}>
+            <span>{etapa > n ? <IconeCheck width="14" height="14" /> : i + 1}</span>
             {t}
           </li>
         ))}
@@ -231,7 +235,7 @@ export default function CriarSalao({ planos, whatsapp }) {
           <p className="cs-nota">Logo, foto de capa e cores podem ser trocadas depois, no painel.</p>
 
           <div className="acao-rodape">
-            <button type="button" className="botao-ouro" disabled={!etapa1} onClick={() => irPara(2)}>Continuar</button>
+            <button type="button" className="botao-ouro" disabled={!etapa1} onClick={() => irPara(planoFixo ? 3 : 2)}>Continuar</button>
           </div>
         </section>
       )}
@@ -268,6 +272,12 @@ export default function CriarSalao({ planos, whatsapp }) {
         <section className="cs-etapa">
           <h1>Sua conta de dona</h1>
           <p className="cs-sub">É com ela que você entra no painel do {nome.trim()}.</p>
+          {planoFixo && (
+            <p className="cs-nota">
+              Plano {planos.find((x) => x.codigo === plano)?.nome}.{" "}
+              <button type="button" className="link-botao" onClick={() => { setPlanoFixo(false); irPara(2); }}>Trocar</button>
+            </p>
+          )}
           <form className="form form-compacto" onSubmit={(e) => { e.preventDefault(); criar(); }}>
             <label htmlFor="cs-dona">Seu nome</label>
             <input id="cs-dona" value={dona} maxLength={80} onChange={(e) => setDona(e.target.value)} autoComplete="name" placeholder="Como as clientes te chamam" aria-invalid={campoErro === "dona_nome"} />
@@ -290,7 +300,7 @@ export default function CriarSalao({ planos, whatsapp }) {
             <label className="marcar"><input type="checkbox" checked={contatoAutorizado} onChange={e=>setContatoAutorizado(e.target.checked)} /><span>Autorizo contato comercial do Tons Dellas (opcional).</span></label>
             {erro && <p className="erro" role="alert">{erro}</p>}
             <div className="acao-rodape cs-rodape-duplo">
-              <button type="button" className="botao-linha" onClick={() => irPara(2)}>Voltar</button>
+              <button type="button" className="botao-linha" onClick={() => irPara(planoFixo ? 1 : 2)}>Voltar</button>
               <button type="submit" className="botao-ouro" disabled={!etapa3 || enviando}>{enviando ? "Criando…" : "Criar e testar grátis"}</button>
             </div>
           </form>
