@@ -30,6 +30,9 @@ export default function Recebimentos() {
   const [salvando, setSalvando] = useState(false);
   const [testando, setTestando] = useState(false);
   const [teste, setTeste] = useState(null);
+  const [temChave, setTemChave] = useState(false);
+  const [chave, setChave] = useState("");
+  const [tirarChave, setTirarChave] = useState(false);
 
   const sair = useCallback(() => {
     limparSessao("admin");
@@ -41,7 +44,7 @@ export default function Recebimentos() {
     if (!s?.token) return router.replace("/admin/entrar");
     setToken(s.token);
     rpc("admin_recebimentos", { p_token: s.token })
-      .then((x) => (x.ok ? setR(x.recebimentos) : setErro(x.erro)))
+      .then((x) => { if (x.ok) { setR(x.recebimentos); setTemChave(Boolean(x.tem_chave)); } else setErro(x.erro); })
       .catch((e) => (sessaoExpirada(e) ? sair() : setErro("Sem conexão. Tente de novo.")));
   }, [router, sair]);
 
@@ -65,8 +68,9 @@ export default function Recebimentos() {
   async function salvar() {
     setSalvando(true);
     try {
-      const x = await rpc("admin_recebimentos_salvar", { p_token: token, p: r });
+      const x = await rpc("admin_recebimentos_salvar", { p_token: token, p: { ...r, infinitepay_chave: chave.trim(), remover_chave: tirarChave } });
       setAviso(x.ok ? "Recebimentos salvos." : x.erro);
+      if (x.ok) { if (chave.trim()) setTemChave(true); if (tirarChave) setTemChave(false); setChave(""); setTirarChave(false); }
     } catch (e) {
       sessaoExpirada(e) ? sair() : setAviso("Sem conexão. Tente de novo.");
     }
@@ -82,7 +86,7 @@ export default function Recebimentos() {
   }
 
   const marca = (k, on) => setR((x) => ({ ...x, formas: on ? [...new Set([...x.formas, k])] : x.formas.filter((f) => f !== k) }));
-  const chave = salao.pix?.exibicao || salao.pix?.chave;
+  const chavePix = salao.pix?.exibicao || salao.pix?.chave;
 
   return (
     <div className="app app-admin app-meu-salao">
@@ -106,8 +110,8 @@ export default function Recebimentos() {
           {r.sinal === "manual" ? (
             <p className="rec-chave">
               A cliente paga na sua chave e você confere no banco antes de confirmar.{" "}
-              {chave ? <>Chave atual: <strong>{chave}</strong></> : <>Você ainda não informou a chave Pix.</>}{" "}
-              <Link href="/admin/salao" className="acao">{chave ? "Trocar chave" : "Informar chave"}</Link>
+              {chavePix ? <>Chave atual: <strong>{chavePix}</strong></> : <>Você ainda não informou a chave Pix.</>}{" "}
+              <Link href="/admin/salao" className="acao">{chavePix ? "Trocar chave" : "Informar chave"}</Link>
             </p>
           ) : (
             <div className="form form-compacto">
@@ -115,6 +119,16 @@ export default function Recebimentos() {
               <label htmlFor="rec-handle">Sua InfiniteTag (sem o $)</label>
               <input id="rec-handle" autoCapitalize="none" autoCorrect="off" maxLength={40} value={r.infinitepay_handle || ""} onChange={(e) => setR((x) => ({ ...x, infinitepay_handle: e.target.value.replace(/[^A-Za-z0-9_.$-]/g, "") }))} placeholder="Ex.: minhaloja" />
               <small className="ms-dica">Está no app da InfinitePay, no seu perfil. Veja o passo a passo abaixo.</small>
+              <label htmlFor="rec-chave-api">Chave de API (opcional)</label>
+              {temChave && !tirarChave ? (
+                <p className="rec-chave">Chave salva. O checkout não pede endereço à cliente. <button type="button" className="acao" onClick={() => setTirarChave(true)}>Remover chave</button></p>
+              ) : (
+                <>
+                  <input id="rec-chave-api" type="password" autoComplete="off" autoCapitalize="none" autoCorrect="off" maxLength={220} value={chave} onChange={(e) => setChave(e.target.value.replace(/\s/g, ""))} placeholder="inchk_…" />
+                  <small className="ms-dica">Deixa o pagamento mais curto: a cliente não precisa informar endereço. Veja como criar no passo a passo abaixo. Ela só é guardada no servidor e nunca aparece de volta aqui.</small>
+                  {tirarChave && <p className="rec-chave">A chave será removida ao salvar. <button type="button" className="acao" onClick={() => setTirarChave(false)}>Desfazer</button></p>}
+                </>
+              )}
               <button type="button" className="botao-linha" disabled={testando} onClick={testar}>{testando ? "Testando…" : "Testar conexão"}</button>
               {teste && (teste.ok
                 ? <p className="rec-chave">Conexão ok. <a className="acao" href={teste.url} target="_blank" rel="noopener noreferrer">Abrir o link de teste (R$ 1,00)</a> Você não precisa pagar.</p>
