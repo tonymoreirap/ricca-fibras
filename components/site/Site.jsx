@@ -2,7 +2,6 @@ import Link from "next/link";
 import { Cabecalho, Rodape } from "./Moldura";
 import Visitante from "./Visitante";
 import GradePlanos from "./GradePlanos";
-import { RECURSOS, precoPlano } from "../../lib/planos";
 import { CONTATO, ENDERECO_RICA, whatsVendas } from "../../lib/plataforma";
 
 // ---------- ícones de traço (24px) ----------
@@ -42,38 +41,23 @@ function Celular({ src, alt, className = "", children, prioridade = false }) {
   );
 }
 
-const DESTAQUE_PLANO = {
-  essencial: { para: "Para quem atende sozinha", itens: ["Agenda online 24h com sinal por Pix", "Página com serviços, valores e horários", "Área da cliente com recibos", "Sua logo, cores e endereço"] },
-  profissional: { para: "Para estúdios e quem quer crescer", itens: ["Tudo do Essencial", "Até 3 profissionais, cada uma com a sua agenda", "Avisos no celular e resumo do dia", "Promoções com data e preço", "Cor exata da sua marca"] },
-  salao: { para: "Para salões com equipe e cursos", itens: ["Tudo do Profissional", "Até 10 profissionais (+R$ 20 por extra)", "Curso, turmas e certificados com QR Code", "Domínio próprio (seusalao.com.br)", "Sem a assinatura “Feito com Tons Dellas”"] },
-};
+const Tag = ({ children }) => <span className="st-tag">{children}</span>;
 
-const COMPARAR = [
-  ["Agenda online com sinal por Pix", ["essencial", "profissional", "salao"]],
-  ["Clientes e agendamentos ilimitados", ["essencial", "profissional", "salao"]],
-  ["Página do salão, recibos em PDF e área da cliente", ["essencial", "profissional", "salao"]],
-  ["Profissionais com agenda própria", { essencial: "1", profissional: "até 3", salao: "até 10" }],
-  [RECURSOS.push.nome, ["profissional", "salao"]],
-  [RECURSOS.resumo.nome, ["profissional", "salao"]],
-  [RECURSOS.promocoes.nome, ["profissional", "salao"]],
-  [RECURSOS.cor_livre.nome, ["profissional", "salao"]],
-  [RECURSOS.natal.nome, ["profissional", "salao"]],
-  [RECURSOS.curso.nome, ["salao"]],
-  [RECURSOS.rede.nome, ["salao"]],
-  [RECURSOS.dominio.nome, ["salao"]],
-  [RECURSOS.sem_assinatura.nome, ["salao"]],
-];
+const DESTAQUE_PLANO = {
+  essencial: { para: "Manicure que atende sozinha", itens: ["Agenda online 24h com sinal por Pix", "Página com serviços, valores e horários", "Área da cliente com recibos", "Sua logo, cores e endereço"] },
+  profissional: { para: "Estúdio com até 3 profissionais", itens: ["Tudo do Essencial", "Até 3 profissionais, cada uma com a sua agenda", "Avisos no celular e resumo do dia", "Promoções com data e preço", "Cor exata da sua marca"] },
+  salao: { para: "Salão com equipe e cursos", itens: ["Tudo do Profissional", "Até 10 profissionais (+R$ 20 por extra)", "Curso, turmas e certificados com QR Code", "Domínio próprio (seusalao.com.br)", "Sem a assinatura “Feito com Tons Dellas”"] },
+};
 
 const PERGUNTAS = [
   ["Preciso instalar alguma coisa?", "Não. O app abre pelo navegador, em qualquer celular, e a cliente pode colocá-lo na tela inicial com o ícone do seu salão. Nada de loja de aplicativos."],
   ["Minhas clientes pagam alguma coisa?", "Não. Para as clientes é grátis, e clientes e agendamentos são ilimitados em todos os planos."],
   ["Como recebo o sinal dos agendamentos?", "Direto na sua chave Pix. O app gera o QR Code com o valor certo do sinal; o dinheiro vai da cliente para você, sem passar pela gente e sem taxa nossa."],
   ["Como funciona o teste grátis?", "Você cria o app do seu salão e ele já vai ao ar, com tudo liberado por 7 dias. Não pedimos cartão. Se quiser continuar, assina pelo painel; se não, o app sai do ar sozinho e nada é cobrado."],
-  ["Como pago a assinatura?", "Pelo Mercado Pago, com Pix, cartão de crédito ou boleto. Pode ser mensal ou anual: no anual, o 1º ano sai com 2 meses grátis e dá para parcelar em até 12x no cartão. A renovação é feita pelo próprio painel."],
-  ["Tem fidelidade ou multa?", "Não. O plano é mensal: se não renovar, o app sai do ar para as clientes, mas seus dados ficam guardados e voltam quando você reativar."],
+  ["Como pago a assinatura?", "Pelo Mercado Pago, com Pix, cartão de crédito ou boleto. Pode ser mensal ou anual: no anual, o 1º ano sai com 2 meses grátis e dá para parcelar em até 12x no cartão."],
+  ["Tem fidelidade ou multa?", "Não. Se não renovar, o app sai do ar para as clientes, mas seus dados ficam guardados e voltam quando você reativar."],
   ["Posso trocar de plano depois?", "Pode, a qualquer momento, pelo painel. Nada é apagado: o que sair do plano fica guardado e volta se você subir de novo."],
-  ["Quanto tempo leva para começar?", "Uns 2 minutos para criar o app. Depois você coloca logo, serviços, preços, horários e Pix pelo painel, no seu ritmo, e manda o link para as clientes."],
-  ["Posso usar o meu próprio domínio?", "Sim, no plano Salão: seusalao.com.br. Nos outros planos o endereço é seusalao.tonsdellas.com.br, já com cadeado de segurança."],
+  ["Meus dados e os das minhas clientes estão seguros?", "Sim. Senhas são criptografadas e os dados de cada salão ficam separados, de acordo com a LGPD."],
   ["E se eu tiver dúvida ou problema?", `Fale com a gente pelo WhatsApp ${CONTATO.whatsappTexto} ou pelo e-mail ${CONTATO.email}. É gente de verdade do outro lado.`],
 ];
 
@@ -89,7 +73,6 @@ export default function Site({ planos }) {
         <section className="st-capa">
           <div className="st-in st-capa-in">
             <div className="st-capa-texto">
-              <img src="/site/logo-tons-dellas.webp" alt="Tons Dellas" width="900" height="462" className="st-logo-capa" />
               <p className="st-capa-pre">Para manicures, estúdios e salões de beleza</p>
               <h1>O app de agendamento do seu salão, com a sua marca.</h1>
               <p className="st-capa-sub">
@@ -158,7 +141,7 @@ export default function Site({ planos }) {
             <ol className="st-passos">
               <li>
                 <span className="st-passo-n">1</span>
-                <h3>Assine e crie o app</h3>
+                <h3>Crie o app</h3>
                 <p>Escolha o plano, o nome e as cores. Em 2 minutos seu salão ganha um endereço: seusalao.tonsdellas.com.br.</p>
               </li>
               <li>
@@ -198,6 +181,7 @@ export default function Site({ planos }) {
               <div className="st-rec-texto">
                 <span className="st-rec-ic">{ICONES.agenda}</span>
                 <h3>Agenda online, 24 horas</h3>
+                <Tag>Em todos os planos</Tag>
                 <p>A cliente escolhe o serviço, com quem quer ser atendida, o dia e o horário. Só aparecem os horários livres de verdade, e nada de duas clientes no mesmo horário.</p>
                 <ul className="st-lista">
                   <li>{ICONES.check}Horários de funcionamento e bloqueios do seu jeito</li>
@@ -215,6 +199,7 @@ export default function Site({ planos }) {
               <div className="st-rec-texto">
                 <span className="st-rec-ic">{ICONES.pix}</span>
                 <h3>Sinal por Pix, direto para você</h3>
+                <Tag>Em todos os planos</Tag>
                 <p>O horário só fica reservado com o sinal. O app gera o QR Code com o valor certo e o recibo em PDF, e o dinheiro cai na sua chave Pix, sem taxa nossa.</p>
                 <ul className="st-lista">
                   <li>{ICONES.check}Percentual do sinal definido por serviço</li>
@@ -231,11 +216,11 @@ export default function Site({ planos }) {
               <div className="st-rec-texto">
                 <span className="st-rec-ic">{ICONES.celular}</span>
                 <h3>Seu painel, na palma da mão</h3>
-                <p>Agenda do dia por profissional, sinais pendentes, quanto já entrou no mês e quem está na hora da manutenção. Ao abrir, um resumo do que pede atenção.</p>
+                <Tag>Em todos os planos</Tag>
+                <p>Agenda do dia, sinais pendentes, quanto já entrou no mês e quem está na hora da manutenção.</p>
                 <ul className="st-lista">
-                  <li>{ICONES.check}Avisos no celular a cada reserva e Pix informado</li>
                   <li>{ICONES.check}Cadastro de clientes com histórico</li>
-                  <li>{ICONES.check}Equipe com agendas separadas</li>
+                  <li>{ICONES.check}Recibos e comprovantes de Pix num só lugar</li>
                 </ul>
               </div>
               <div className="st-rec-telas">
@@ -248,11 +233,11 @@ export default function Site({ planos }) {
               <div className="st-rec-texto">
                 <span className="st-rec-ic">{ICONES.marca}</span>
                 <h3>Com a cara do seu salão</h3>
+                <Tag>Em todos os planos</Tag>
                 <p>Seu nome, sua logo, sua foto e as suas cores. Nada de dividir tela com outros salões: a cliente entra no app do seu salão, e só dele.</p>
                 <ul className="st-lista">
-                  <li>{ICONES.check}8 paletas prontas ou a cor exata da sua marca</li>
+                  <li>{ICONES.check}8 paletas prontas para escolher</li>
                   <li>{ICONES.check}Endereço próprio: seusalao.tonsdellas.com.br</li>
-                  <li>{ICONES.check}Ícone do salão na tela inicial do celular</li>
                 </ul>
               </div>
               <div className="st-rec-telas st-rec-tres">
@@ -262,47 +247,24 @@ export default function Site({ planos }) {
               </div>
             </article>
 
+            <h3 className="st-sub">E mais, por plano</h3>
             <ul className="st-mais">
               {[
-                ["sino", "Avisos e lembretes", "Notificações no seu celular e lembrete automático para a cliente."],
-                ["promo", "Promoções com data", "Ofertas que entram e saem do ar sozinhas, com o preço já no agendamento."],
-                ["equipe", "Equipe", "Cada profissional com a sua agenda e os serviços que faz."],
-                ["volta", "Manutenções", "Saiba quem está no prazo de voltar e chame com um toque."],
-                ["recibo", "Área da cliente", "Histórico, recibos e próximos horários, com login por celular ou Google."],
-                ["curso", "Curso e certificados", "Venda turmas e emita certificados com QR Code de verificação."],
-                ["globo", "Domínio próprio", "seusalao.com.br no plano Salão."],
-                ["livre", "Sem instalar nada", "Funciona no navegador de qualquer celular e vira ícone na tela."],
-              ].map(([ic, t, d]) => (
+                ["equipe", "Equipe", "Cada profissional com a sua agenda e os serviços que faz.", "Até 3 no Profissional · até 10 no Salão"],
+                ["sino", "Avisos e resumo do dia", "Notificação no seu celular a cada reserva e lembrete automático para a cliente.", "Profissional e Salão"],
+                ["promo", "Promoções com data", "Ofertas que entram e saem do ar sozinhas, com o preço já no agendamento.", "Profissional e Salão"],
+                ["marca", "Cor exata da sua marca", "Além das paletas prontas, use o tom exato do seu salão.", "Profissional e Salão"],
+                ["curso", "Curso e certificados", "Venda turmas e emita certificados com QR Code de verificação.", "Só no Salão"],
+                ["globo", "Domínio próprio", "seusalao.com.br, e sem a assinatura “Feito com Tons Dellas”.", "Só no Salão"],
+              ].map(([ic, t, d, tag]) => (
                 <li key={t}>
                   <span className="st-mais-ic">{ICONES[ic]}</span>
                   <h3>{t}</h3>
                   <p>{d}</p>
+                  <Tag>{tag}</Tag>
                 </li>
               ))}
             </ul>
-          </div>
-        </section>
-
-        {/* ---------------- portes ---------------- */}
-        <section className="st-sec st-portes" id="portes">
-          <div className="st-in">
-            <h2 className="st-h2">Do primeiro cliente à equipe completa</h2>
-            <div className="st-portes-grade">
-              {[
-                ["Manicure que atende sozinha", "Pare de responder mensagem entre um atendimento e outro. A agenda se preenche enquanto você trabalha.", "essencial"],
-                ["Estúdio com até 3 profissionais", "Cada uma com a sua agenda, avisos no celular e promoções para encher os horários vagos.", "profissional"],
-                ["Salão com equipe e cursos", "Até 10 agendas, curso com certificados, domínio próprio e o app 100% com a sua marca.", "salao"],
-              ].map(([t, d, c]) => {
-                const pl = planos.find((p) => p.codigo === c);
-                return (
-                  <a key={c} className="st-porte" href={`/criar?plano=${c}`}>
-                    <h3>{t}</h3>
-                    <p>{d}</p>
-                    <span className="st-porte-plano">Plano {pl?.nome || c}{pl ? ` · ${precoPlano(pl.preco)}/mês` : ""}</span>
-                  </a>
-                );
-              })}
-            </div>
           </div>
         </section>
 
@@ -310,38 +272,13 @@ export default function Site({ planos }) {
         <section className="st-sec st-planos" id="planos">
           <div className="st-in">
             <h2 className="st-h2">Planos e preços</h2>
-            <p className="st-texto st-centro">Teste 7 dias grátis, sem cartão. Depois, mensal ou anual com 2 meses grátis. Clientes e agendamentos ilimitados em todos.</p>
+            <p className="st-texto st-centro">Mensal ou anual com 2 meses grátis. Clientes e agendamentos ilimitados em todos os planos.</p>
             <GradePlanos planos={ordenados} destaques={DESTAQUE_PLANO} check={ICONES.check} />
             <p className="st-pagamento">
               {ICONES.escudo}
-              <span>Comece grátis: o app vai ao ar na hora e você só paga se quiser continuar depois dos 7 dias. Pagamento seguro pelo <strong>Mercado Pago</strong>: Pix, cartão de crédito ou boleto.</span>
+              <span>Pagamento seguro pelo <strong>Mercado Pago</strong>: Pix, cartão de crédito ou boleto.</span>
             </p>
 
-            <details className="st-comparar">
-              <summary>Comparar todos os recursos</summary>
-              <div className="st-tabela-rolagem">
-                <table className="st-tabela">
-                  <thead>
-                    <tr><th scope="col">Recurso</th>{ordenados.map((p) => <th key={p.codigo} scope="col">{p.nome}</th>)}</tr>
-                  </thead>
-                  <tbody>
-                    {COMPARAR.map(([nome, quem]) => (
-                      <tr key={nome}>
-                        <th scope="row">{nome}</th>
-                        {ordenados.map((p) => {
-                          const v = Array.isArray(quem) ? quem.includes(p.codigo) : quem[p.codigo];
-                          return (
-                            <td key={p.codigo}>
-                              {v === true ? <span className="st-sim" aria-label="Incluído">{ICONES.check}</span> : v ? v : <span className="st-nao" aria-label="Não incluído">–</span>}
-                            </td>
-                          );
-                        })}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </details>
           </div>
         </section>
 
@@ -359,16 +296,6 @@ export default function Site({ planos }) {
               <a className="st-botao st-botao-l" href={ENDERECO_RICA} target="_blank" rel="noopener">Conhecer o app da Rica Fibras</a>
             </div>
           </div>
-        </section>
-
-        {/* ---------------- confiança ---------------- */}
-        <section className="st-sec st-confianca">
-          <ul className="st-in st-confianca-grade">
-            <li>{ICONES.escudo}<h3>Pagamento seguro</h3><p>Mensalidade pelo Mercado Pago. O sinal das clientes vai direto para o seu Pix.</p></li>
-            <li>{ICONES.livre}<h3>Dados protegidos</h3><p>Senhas criptografadas e dados de cada salão separados, de acordo com a LGPD.</p></li>
-            <li>{ICONES.volta}<h3>Sem fidelidade</h3><p>Plano mensal. Se parar, seus dados ficam guardados para quando voltar.</p></li>
-            <li>{ICONES.conversa}<h3>Suporte de gente</h3><p>Atendimento pelo WhatsApp e e-mail, por quem conhece rotina de salão.</p></li>
-          </ul>
         </section>
 
         {/* ---------------- dúvidas ---------------- */}
@@ -390,11 +317,12 @@ export default function Site({ planos }) {
         <section className="st-fim">
           <div className="st-in st-estreito">
             <h2>Seu salão merece um app à altura do seu trabalho.</h2>
-            <p>Assine hoje e mande o link para as clientes ainda esta semana.</p>
+            <p>Crie o app hoje e mande o link para as clientes ainda esta semana.</p>
             <div className="st-capa-acoes st-centro-flex">
               <a className="st-botao st-botao-g" href="/criar">Testar 7 dias grátis</a>
               <a className="st-botao st-botao-l" href={whatsVendas("Oi! Vi o site da Tons Dellas e quero tirar umas dúvidas sobre o app para o meu salão.")} target="_blank" rel="noopener">Tirar dúvidas no WhatsApp</a>
             </div>
+            <p className="st-capa-nota">7 dias grátis · sem cartão · sem fidelidade</p>
           </div>
         </section>
       </main>
