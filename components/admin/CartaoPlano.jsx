@@ -36,7 +36,8 @@ export default function CartaoPlano({ token, soAlerta = false }) {
     if (token) rpc("admin_meu_plano", { p_token: token }).then(setP).catch(() => {});
   }, [token]);
   if (!p?.plano) return null;
-  const alerta = p.situacao === "atrasada" || p.situacao === "suspensa";
+  const testeAcabando = p.situacao === "teste" && p.teste_ate && dias(p.teste_ate) <= 2;
+  const alerta = p.situacao === "atrasada" || p.situacao === "suspensa" || testeAcabando;
   const perto = p.situacao === "ativa" && p.vence_em && dias(p.vence_em) <= 7;
   if (soAlerta && !alerta && !perto && p.situacao !== "teste") return null;
   return (
