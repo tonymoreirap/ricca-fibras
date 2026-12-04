@@ -30,6 +30,8 @@ const dataBR = (iso) => {
 };
 
 // barras horizontais simples (maior valor = barra cheia)
+const NOMES_FORMA = { dinheiro: "Dinheiro", pix: "Pix na hora", credito: "Cartão de crédito", debito: "Cartão de débito", outra: "Outra forma" };
+
 function Barras({ itens, vazio }) {
   if (!itens.length) return <p className="res-vazio">{vazio}</p>;
   const max = Math.max(...itens.map((i) => n(i.valor)), 1);
@@ -161,11 +163,13 @@ export default function Resultados() {
     router.replace("/admin/entrar");
   }, [router]);
 
+  const [recebido, setRecebido] = useState(null);
   const carregar = useCallback(
     (t, m) =>
-      Promise.all([rpc("admin_resultados", { p_token: t, p_mes: m }), rpc("admin_despesas", { p_token: t, p_mes: m })])
-        .then(([res, desp]) => {
+      Promise.all([rpc("admin_resultados", { p_token: t, p_mes: m }), rpc("admin_despesas", { p_token: t, p_mes: m }), rpc("admin_recebido_por_forma", { p_token: t, p_mes: m }).catch(() => null)])
+        .then(([res, desp, rec]) => {
           setR(res);
+          setRecebido(rec?.ok ? rec : null);
           setDespesas(desp?.lista || []);
           setErro("");
         })
@@ -447,6 +451,22 @@ export default function Resultados() {
                 </>
               )}
             </section>
+
+            {recebido && (recebido.formas.length > 0 || n(recebido.sinais) > 0) && (
+              <section className="res-bloco vidro" aria-labelledby="res-forma">
+                <h2 id="res-forma" className="res-titulo">Como o dinheiro entrou</h2>
+                <Barras
+                  itens={[
+                    ...(n(recebido.sinais) > 0 ? [{ rotulo: "Sinais (Pix)", valor: recebido.sinais, extra: `${recebido.sinais_qtd} ${recebido.sinais_qtd === 1 ? "sinal" : "sinais"}` }] : []),
+                    ...recebido.formas.map((f) => ({ rotulo: NOMES_FORMA[f.forma] || f.forma, valor: f.valor, extra: `${f.qtd} ${f.qtd === 1 ? "atendimento" : "atendimentos"}` })),
+                  ]}
+                  vazio=""
+                />
+                {n(recebido.sem_forma) > 0 && (
+                  <p className="res-vazio">{recebido.sem_forma} {recebido.sem_forma === 1 ? "atendimento concluído" : "atendimentos concluídos"} sem forma de pagamento informada.</p>
+                )}
+              </section>
+            )}
 
             {r.por_dia_semana.length > 0 && (
               <section className="res-bloco vidro" aria-labelledby="res-dias">
