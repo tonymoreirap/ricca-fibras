@@ -362,6 +362,42 @@ function PlanosPrecos({ token, dados, aoSalvo }) {
   );
 }
 
+// Números do negócio: receita mensal, salões parados e saídas
+function Numeros({ token }) {
+  const [d, setD] = useState(null);
+  useEffect(() => {
+    if (token) rpc("master_numeros", { p_token: token }).then((r) => r?.ok && setD(r)).catch(() => {});
+  }, [token]);
+  if (!d) return null;
+  const real = (v) => Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL", minimumFractionDigits: 0 });
+  const lista = (itens, vazio) =>
+    itens.length ? (
+      <ul className="vis-saloes">
+        {itens.map((x) => (
+          <li key={x.id}><span>{x.nome}</span><small>{x.dias != null ? (x.dias === 0 ? "termina hoje" : `termina em ${x.dias} d`) : x.situacao ? x.situacao.replace("_", " ") : x.ultimo ? `último agendamento em ${new Date(x.ultimo).toLocaleDateString("pt-BR")}` : "sem agendamentos"}</small></li>
+        ))}
+      </ul>
+    ) : (
+      <p className="vis-nota">{vazio}</p>
+    );
+  return (
+    <section className="emp-precos vidro">
+      <div className="emp-precos-topo">
+        <span>
+          <strong>Números</strong>
+          <small>{real(d.receita_mensal)} por mês · {d.pagantes} pagantes · {d.em_teste} em teste · {d.novas_30d} novos em 30 dias</small>
+        </span>
+      </div>
+      <h3 className="vis-sub">Testes acabando (3 dias)</h3>
+      {lista(d.testes_acabando, "Nenhum teste termina nos próximos dias.")}
+      <h3 className="vis-sub">Parados há 14 dias</h3>
+      {lista(d.parados, "Todos os salões tiveram agendamentos.")}
+      <h3 className="vis-sub">Saídas e atrasos</h3>
+      {lista(d.saidas, "Nenhum salão atrasado ou cancelado.")}
+    </section>
+  );
+}
+
 // Quantas pessoas visitaram o site de vendas e os apps dos salões
 function Visitas({ token }) {
   const [d, setD] = useState(null);
@@ -612,6 +648,7 @@ export default function Master() {
             <span aria-hidden="true">›</span>
           </span>
         </Link>
+        <Numeros token={token} />
         <Visitas token={token} />
         <Mensagens token={token} />
         <h2 className="mg-titulo">Salões</h2>

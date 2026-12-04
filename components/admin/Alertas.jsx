@@ -120,6 +120,55 @@ export function BotaoSino({ novos, aoAbrir }) {
   );
 }
 
+// Convite para ligar os avisos no celular; some por 7 dias se a dona dispensar
+export function ConviteAvisos({ token }) {
+  const [estado, setEstado] = useState("carregando");
+  const [oculto, setOculto] = useState(true);
+  const [ocupado, setOcupado] = useState(false);
+  const [msg, setMsg] = useState("");
+  useEffect(() => {
+    let ate = 0;
+    try { ate = Number(localStorage.getItem("rica:convite-avisos") || 0); } catch {}
+    setOculto(Date.now() < ate);
+    estadoPush().then(setEstado).catch(() => setEstado("indisponivel"));
+  }, []);
+  if (oculto || (estado !== "inativo" && estado !== "instalar-ios")) return null;
+  const depois = () => {
+    try { localStorage.setItem("rica:convite-avisos", String(Date.now() + 7 * 24 * H)); } catch {}
+    setOculto(true);
+  };
+  const ligar = async () => {
+    setOcupado(true);
+    setMsg("");
+    try {
+      await ativarPush(token);
+      setEstado(await estadoPush());
+    } catch (e) {
+      setMsg(e.message);
+    }
+    setOcupado(false);
+  };
+  return (
+    <div className="aviso-demo convite-avisos">
+      {estado === "inativo" ? (
+        <>
+          <p><strong>Receba cada reserva no celular.</strong> Reservas novas, Pix informado e lembretes da agenda, mesmo com o app fechado.</p>
+          <div className="avisos-botoes">
+            <button type="button" className="botao-ouro" disabled={ocupado} onClick={ligar}><IconeSino stroke="currentColor" /> Ligar avisos</button>
+            <button type="button" className="acao" onClick={depois}>Agora não</button>
+          </div>
+        </>
+      ) : (
+        <>
+          <p><strong>Para receber avisos no iPhone</strong>, adicione o app à Tela de Início: no Safari toque em Compartilhar → “Adicionar à Tela de Início” e abra pelo ícone.</p>
+          <div className="avisos-botoes"><button type="button" className="acao" onClick={depois}>Entendi</button></div>
+        </>
+      )}
+      {msg && <p className="avisos-msg">{msg}</p>}
+    </div>
+  );
+}
+
 function AvisosCelular({ token }) {
   const [estado, setEstado] = useState("carregando");
   const [msg, setMsg] = useState("");
