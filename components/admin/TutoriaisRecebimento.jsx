@@ -29,8 +29,9 @@ const TUTORIAIS = [
       "Anote a sua InfiniteTag, o seu nome de usuário da InfinitePay, sem o $.",
       "Volte aqui, escolha InfinitePay, cole a InfiniteTag e toque em “Testar conexão”.",
       "Salve. Pronto: o sinal passa a ser pago pelo link da InfinitePay e o horário é confirmado sozinho.",
+      "Opcional, mas recomendado: nas mesmas Configurações do Checkout, crie uma chave de API (ela começa com inchk_ e só aparece uma vez, então copie na hora). Cole no campo “Chave de API” e salve. Assim a cliente não precisa digitar endereço para pagar.",
     ],
-    aviso: "Você não precisa de nenhum código secreto. A InfiniteTag é só o seu nome de usuário.",
+    aviso: "A InfiniteTag é só o seu nome de usuário. A chave de API é secreta: nunca envie por WhatsApp, só cole aqui.",
   },
   {
     id: "outros",
