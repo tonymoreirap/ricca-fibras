@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Cabecalho, Rodape } from "./Moldura";
 import Visitante from "./Visitante";
 import GradePlanos from "./GradePlanos";
+import { precoPlano } from "../../lib/planos";
 import { CONTATO, ENDERECO_RICA, whatsVendas } from "../../lib/plataforma";
 
 // ---------- ícones de traço (24px) ----------
@@ -84,6 +85,7 @@ export default function Site({ planos }) {
                 <a className="st-botao st-botao-l" href="#video">Ver o vídeo (1 min)</a>
               </div>
               <p className="st-capa-nota">7 dias grátis · sem cartão · sem fidelidade</p>
+              {ordenados[0] && <p className="st-capa-preco">Planos a partir de <strong>{precoPlano(ordenados[0].preco)}/mês</strong>, <a href="#planos">ver preços</a></p>}
             </div>
             <div className="st-capa-cena" aria-label="Telas do app: página do salão, agendamento e painel">
               <Celular className="st-cel-capa" prioridade>
