@@ -44,6 +44,7 @@ function Folha({ inicial, token, planos, aoFechar, aoSalvo }) {
     teste_ate: inicial.teste_ate || "",
     vence_em: inicial.vence_em || "",
     cortesias: inicial.cortesias || [],
+    cortesias_ate: inicial.cortesias_ate || {},
   });
   const recPlano = planos.find((p) => p.codigo === f.plano)?.recursos || [];
   const extras = Object.keys(RECURSOS).filter((r) => r !== "agenda" && !r.startsWith("equipe") && !recPlano.includes(r));
@@ -77,7 +78,7 @@ function Folha({ inicial, token, planos, aoFechar, aoSalvo }) {
       const plano = await rpc("master_empresa_plano", {
         p_token: token,
         p_id: novo ? r.id : f.id,
-        p: novo ? { plano: f.plano, cortesias: cort } : { plano: f.plano, situacao: f.situacao, teste_ate: f.teste_ate, vence_em: f.vence_em, cortesias: cort, profissionais_extra: String(f.profissionais_extra || 0) },
+        p: novo ? { plano: f.plano, cortesias: cort, cortesias_ate: f.cortesias_ate } : { plano: f.plano, situacao: f.situacao, teste_ate: f.teste_ate, vence_em: f.vence_em, cortesias: cort, cortesias_ate: f.cortesias_ate, profissionais_extra: String(f.profissionais_extra || 0) },
       });
       if (!plano.ok) throw new Error(plano.erro);
       if (novo) setPronto(r);
@@ -203,11 +204,30 @@ function Folha({ inicial, token, planos, aoFechar, aoSalvo }) {
           <>
             <span className="cr-rotulo">Cortesias (além do plano)</span>
             <div className="sv-chaves">
-              {extras.map((r) => (
-                <Interruptor key={r} ligado={f.cortesias.includes(r)} rotulo={RECURSOS[r].nome}
-                  texto={RECURSOS[r].beta ? "Em teste: libere só para este salão" : `Normalmente no plano ${NOME_PLANO[RECURSOS[r].plano]}`}
-                  aoMudar={(v) => setF((x) => ({ ...x, cortesias: v ? [...x.cortesias, r] : x.cortesias.filter((c) => c !== r) }))} />
-              ))}
+              {extras.map((r) => {
+                const on = f.cortesias.includes(r);
+                const ate = f.cortesias_ate?.[r];
+                const vencida = Boolean(ate) && ate < hojeIso();
+                const opcoes = [
+                  { value: "sem", label: "Sem prazo" },
+                  ...(ate ? [{ value: "atual", label: `${vencida ? "Venceu em" : "Até"} ${dataBr(ate)}` }] : []),
+                  ...[7, 30, 60, 90].map((d) => ({ value: String(d), label: `${d} dias a partir de hoje` })),
+                ];
+                const escolher = (v) => setF((x) => {
+                  const m = { ...(x.cortesias_ate || {}) };
+                  if (v === "sem") delete m[r];
+                  else if (v !== "atual") m[r] = somaDias(Number(v));
+                  return { ...x, cortesias_ate: m };
+                });
+                return (
+                  <div key={r}>
+                    <Interruptor ligado={on} rotulo={RECURSOS[r].nome}
+                      texto={RECURSOS[r].beta ? "Em teste: libere só para este salão" : `Normalmente no plano ${NOME_PLANO[RECURSOS[r].plano]}`}
+                      aoMudar={(v) => setF((x) => ({ ...x, cortesias: v ? [...x.cortesias, r] : x.cortesias.filter((c) => c !== r) }))} />
+                    {on && <InlinePicker label="Cortesia vale" value={ate ? "atual" : "sem"} options={opcoes} onChange={escolher} />}
+                  </div>
+                );
+              })}
             </div>
           </>
         )}
@@ -264,7 +284,7 @@ function Empresa({ e, aoEditar, aoNovoAcesso, aoAcao }) {
           {e.situacao === "teste" ? `Teste até ${dataBr(e.teste_ate)}` : e.situacao === "ativa" ? (e.vence_em ? `Ativa até ${dataBr(e.vence_em)}` : "Ativa") : e.situacao === "atrasada" ? `Atrasada desde ${dataBr(e.vence_em)}` : "Suspensa"}
         </span>
         {e.ciclo === "anual" && <span className="chip">Anual</span>}
-        {e.cortesias?.length > 0 && <span className="chip">+{e.cortesias.length} cortesia{e.cortesias.length > 1 ? "s" : ""}</span>}
+        {(() => { const n = (e.cortesias || []).filter((c) => !e.cortesias_ate?.[c] || e.cortesias_ate[c] >= hojeIso()).length; return n > 0 ? <span className="chip">+{n} cortesia{n > 1 ? "s" : ""}</span> : null; })()}
       </p>
       <p className="emp-dona">
         {quando(e.ultimo_acesso)} · {e.visitas_30d} visitas em 30 dias · pagou {precoPlano(e.pago_total || 0)} no total
@@ -363,6 +383,9 @@ function PlanosPrecos({ token, dados, aoSalvo }) {
 }
 
 // Números do negócio: receita mensal, salões parados e saídas
+const hojeIso = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const somaDias = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+
 function Liberacoes({ token }) {
   const [todos, setTodos] = useState(null);
   const [erro, setErro] = useState("");
