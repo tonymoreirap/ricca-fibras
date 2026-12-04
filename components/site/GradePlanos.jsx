@@ -43,7 +43,7 @@ export default function GradePlanos({ planos, destaques, check }) {
                 ) : (
                   <>
                     <p className="st-plano-preco"><strong>{precoPlano(pl.preco)}</strong><span>/mês</span></p>
-                    <p className="st-plano-equivale">sem fidelidade · cancele quando quiser</p>
+                    <p className="st-plano-equivale">cancele quando quiser</p>
                   </>
                 )}
               </div>

@@ -167,16 +167,6 @@ body.site {
 .st-mais h3 { margin: 0.8rem 0 0.3rem; font-size: 1.05rem; font-weight: 500; }
 .st-mais p { margin: 0; font-size: 0.95rem; color: var(--st-suave); line-height: 1.55; }
 
-/* portes */
-.st-portes { background: var(--st-sup); border-top: 1px solid var(--st-linha); border-bottom: 1px solid var(--st-linha); }
-.st-portes-grade { display: grid; gap: 1rem; margin-top: 2.5rem; }
-.st-porte { display: flex; flex-direction: column; padding: 1.9rem; border-radius: 1.6rem; border: 1px solid var(--st-linha); background: var(--st-fundo); text-decoration: none; transition: border-color 0.2s ease, transform 0.2s ease; }
-.st-porte:hover { border-color: var(--st-linha-forte); transform: translateY(-3px); }
-.st-porte h3 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 1.55rem; line-height: 1.15; }
-.st-porte p { flex: 1; margin: 0.7rem 0 1.4rem; color: var(--st-suave); }
-.st-porte-plano { color: var(--st-ouro-claro); font-weight: 500; font-size: 0.95rem; font-variant-numeric: lining-nums; }
-@media (min-width: 860px) { .st-portes-grade { grid-template-columns: repeat(3, 1fr); } }
-
 /* planos */
 .st-planos .st-h2 { margin: 0 auto; text-align: center; }
 .st-planos-grade { display: grid; gap: 1.2rem; margin-top: 3rem; align-items: stretch; }
@@ -194,33 +184,12 @@ body.site {
 .st-pagamento { display: flex; gap: 0.8rem; align-items: center; justify-content: center; max-width: 44rem; margin: 2.2rem auto 0; color: var(--st-suave); font-size: 0.95rem; text-align: left; }
 .st-pagamento svg { flex: none; color: var(--st-ok); }
 .st-pagamento strong { color: var(--st-texto); font-weight: 500; }
-.st-comparar { margin-top: 2.5rem; border-top: 1px solid var(--st-linha); }
-.st-comparar summary { display: flex; justify-content: center; padding: 1.4rem 0; cursor: pointer; color: var(--st-ouro-claro); font-weight: 500; list-style: none; }
-.st-comparar summary::-webkit-details-marker { display: none; }
-.st-comparar summary::after { content: "+"; margin-left: 0.6rem; }
-.st-comparar[open] summary::after { content: "−"; }
-.st-tabela-rolagem { overflow-x: auto; }
-.st-tabela { width: 100%; min-width: 34rem; border-collapse: collapse; font-size: 0.95rem; }
-.st-tabela th, .st-tabela td { padding: 0.9rem 0.8rem; border-bottom: 1px solid var(--st-linha); text-align: center; font-variant-numeric: lining-nums; }
-.st-tabela thead th { font-family: var(--display); font-weight: 400; font-size: 1.15rem; color: var(--st-ouro-claro); }
-.st-tabela tbody th { text-align: left; font-weight: 400; color: var(--st-suave); }
-.st-tabela thead th:first-child { text-align: left; font-family: var(--texto); font-size: 0.9rem; color: var(--st-apagado); }
-.st-sim svg { width: 20px; height: 20px; color: var(--st-ouro-claro); vertical-align: middle; }
-.st-nao { color: var(--st-apagado); }
 
 /* caso real */
 .st-caso-in { display: grid; gap: 3rem; align-items: center; }
 .st-cel-caso { width: min(17rem, 66vw); justify-self: center; transform: rotate(-2deg); }
 .st-caso .st-botao { margin-top: 1.8rem; }
 @media (min-width: 860px) { .st-caso-in { grid-template-columns: auto 1fr; gap: 5rem; } .st-cel-caso { width: 18rem; } }
-
-/* confiança */
-.st-confianca { padding-top: 0; }
-.st-confianca-grade { display: grid; gap: 2rem 1.5rem; margin: 0 auto; list-style: none; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
-.st-confianca li { padding-top: 1.4rem; border-top: 1px solid var(--st-linha-forte); }
-.st-confianca li > svg { color: var(--st-ouro-claro); }
-.st-confianca h3 { margin: 0.7rem 0 0.3rem; font-size: 1.05rem; font-weight: 500; }
-.st-confianca p { margin: 0; font-size: 0.95rem; color: var(--st-suave); line-height: 1.55; }
 
 /* dúvidas */
 .st-faq { margin-top: 2.2rem; border-top: 1px solid var(--st-linha); }
@@ -300,7 +269,6 @@ body.site [id] { scroll-margin-top: 5rem; }
 .st-marca:has(.st-logo) { display: block; line-height: 0; }
 .st-logo { display: block; height: 50px; width: auto; }
 .st-logo-rodape { height: 76px; margin-bottom: 0.8rem; }
-.st-logo-capa { display: block; width: min(440px, 100%); height: auto; margin: 0 0 1.4rem -0.4rem; }
 @media (max-width: 560px) { .st-logo { height: 42px; } }
 
 /* seletor mensal / anual */
@@ -321,3 +289,8 @@ body.site [id] { scroll-margin-top: 5rem; }
 @keyframes st-brilho { to { transform: translateX(120%); } }
 @keyframes st-surge { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .st-brilha::after, .st-brilha .st-plano-preco strong { animation: none; } .st-ciclo i { transition: none; } }
+
+/* etiqueta de plano */
+.st-tag { display: inline-block; margin: 0.6rem 0 0; padding: 0.2rem 0.7rem; border-radius: 999px; border: 1px solid var(--st-linha-forte); color: var(--st-ouro-claro); font-size: 0.8rem; font-weight: 500; }
+.st-sub { margin: clamp(3rem, 7vw, 5rem) 0 0; font-family: var(--display); font-weight: 400; font-size: clamp(1.5rem, 3vw, 2rem); text-align: center; }
+.st-sub + .st-mais { margin-top: 1.8rem; }

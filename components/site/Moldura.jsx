@@ -58,6 +58,7 @@ export function Rodape() {
           <h2>Fale com a gente</h2>
           <a href={whatsVendas("Oi! Vim pelo site da Tons Dellas.")} target="_blank" rel="noopener">WhatsApp {CONTATO.whatsappTexto}</a>
           <a href={`mailto:${CONTATO.email}`}>{CONTATO.email}</a>
+          <a href="https://instagram.com/tonsdellas.app" target="_blank" rel="noopener">Instagram @tonsdellas.app</a>
           <span>Atendimento de segunda a sábado</span>
         </div>
       </div>
