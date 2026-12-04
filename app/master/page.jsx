@@ -205,7 +205,7 @@ function Folha({ inicial, token, planos, aoFechar, aoSalvo }) {
             <div className="sv-chaves">
               {extras.map((r) => (
                 <Interruptor key={r} ligado={f.cortesias.includes(r)} rotulo={RECURSOS[r].nome}
-                  texto={`Normalmente no plano ${NOME_PLANO[RECURSOS[r].plano]}`}
+                  texto={RECURSOS[r].beta ? "Em teste: libere só para este salão" : `Normalmente no plano ${NOME_PLANO[RECURSOS[r].plano]}`}
                   aoMudar={(v) => setF((x) => ({ ...x, cortesias: v ? [...x.cortesias, r] : x.cortesias.filter((c) => c !== r) }))} />
               ))}
             </div>
@@ -363,6 +363,42 @@ function PlanosPrecos({ token, dados, aoSalvo }) {
 }
 
 // Números do negócio: receita mensal, salões parados e saídas
+function Liberacoes({ token }) {
+  const [todos, setTodos] = useState(null);
+  const [erro, setErro] = useState("");
+  useEffect(() => {
+    if (token) rpc("master_liberacoes", { p_token: token }).then((r) => r?.ok && setTodos(Boolean(r.liberacoes?.pagamento_online))).catch(() => {});
+  }, [token]);
+  if (todos === null) return null;
+  const mudar = async (v) => {
+    setErro("");
+    setTodos(v);
+    try {
+      const r = await rpc("master_liberacao_salvar", { p_token: token, p_recurso: "pagamento_online", p_todos: v });
+      if (!r?.ok) throw new Error();
+    } catch {
+      setTodos(!v);
+      setErro("Não consegui salvar. Tente de novo.");
+    }
+  };
+  return (
+    <section className="emp-precos vidro">
+      <div className="emp-precos-topo">
+        <span>
+          <strong>Liberações</strong>
+          <small>Recursos em teste. Liberados só para quem tiver a cortesia no cadastro do salão.</small>
+        </span>
+      </div>
+      <div className="sv-chaves">
+        <Interruptor ligado={todos} rotulo="Pagamento online do sinal (InfinitePay) para todos os salões"
+          texto="Desligado: só os salões com a cortesia ligada."
+          aoMudar={mudar} />
+      </div>
+      {erro && <p className="erro" role="alert">{erro}</p>}
+    </section>
+  );
+}
+
 function Numeros({ token }) {
   const [d, setD] = useState(null);
   useEffect(() => {
@@ -648,6 +684,7 @@ export default function Master() {
             <span aria-hidden="true">›</span>
           </span>
         </Link>
+        <Liberacoes token={token} />
         <Numeros token={token} />
         <Visitas token={token} />
         <Mensagens token={token} />

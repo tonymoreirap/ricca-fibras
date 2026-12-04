@@ -33,6 +33,7 @@ export default function Recebimentos() {
   const [temChave, setTemChave] = useState(false);
   const [chave, setChave] = useState("");
   const [tirarChave, setTirarChave] = useState(false);
+  const [liberado, setLiberado] = useState(true);
 
   const sair = useCallback(() => {
     limparSessao("admin");
@@ -44,7 +45,7 @@ export default function Recebimentos() {
     if (!s?.token) return router.replace("/admin/entrar");
     setToken(s.token);
     rpc("admin_recebimentos", { p_token: s.token })
-      .then((x) => { if (x.ok) { setR(x.recebimentos); setTemChave(Boolean(x.tem_chave)); } else setErro(x.erro); })
+      .then((x) => { if (x.ok) { setR(x.recebimentos); setTemChave(Boolean(x.tem_chave)); setLiberado(Boolean(x.pagamento_online)); } else setErro(x.erro); })
       .catch((e) => (sessaoExpirada(e) ? sair() : setErro("Sem conexão. Tente de novo.")));
   }, [router, sair]);
 
@@ -104,7 +105,7 @@ export default function Recebimentos() {
           <p className="ms-texto">Escolha como a cliente paga o sinal para reservar o horário.</p>
           <div className="ordenar rec-escolha" role="radiogroup" aria-label="Como receber o sinal">
             <button type="button" role="radio" aria-checked={r.sinal === "manual"} aria-pressed={r.sinal === "manual"} onClick={() => setR((x) => ({ ...x, sinal: "manual" }))}>Pix na minha chave</button>
-            <button type="button" role="radio" aria-checked={r.sinal === "infinitepay"} aria-pressed={r.sinal === "infinitepay"} onClick={() => setR((x) => ({ ...x, sinal: "infinitepay" }))}>InfinitePay</button>
+            <button type="button" role="radio" aria-checked={r.sinal === "infinitepay"} aria-pressed={r.sinal === "infinitepay"} disabled={!liberado} onClick={() => setR((x) => ({ ...x, sinal: "infinitepay" }))}>InfinitePay{liberado ? "" : " (em breve)"}</button>
             <button type="button" role="radio" aria-checked="false" disabled title="Em breve">Mercado Pago (em breve)</button>
           </div>
           {r.sinal === "manual" ? (
