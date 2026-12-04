@@ -21,13 +21,16 @@ const TUTORIAIS = [
     id: "ip",
     titulo: "InfinitePay",
     sub: "Pix sem taxa e cartão em até 12x",
-    link: ["https://www.infinitepay.io/desenvolvedores", "Abrir a área de desenvolvedores"],
+    pronto: true,
+    link: ["https://app.infinitepay.io/external-checkout", "Abrir o Checkout da InfinitePay"],
     passos: [
-      "Entre no app ou no painel da InfinitePay.",
-      "Abra o Checkout e ligue a opção “Habilitar checkout integrado”. Sem isso a conexão não funciona.",
-      "Se o painel mostrar um token de acesso para o checkout, copie para colar aqui.",
+      "Abra o Checkout da InfinitePay pelo botão abaixo (ou no app, em Configurações do Checkout).",
+      "Ligue a opção “Habilitar checkout integrado”. Vale na hora, sem aprovação.",
+      "Anote a sua InfiniteTag, o seu nome de usuário da InfinitePay, sem o $.",
+      "Volte aqui, escolha InfinitePay, cole a InfiniteTag e toque em “Testar conexão”.",
+      "Salve. Pronto: o sinal passa a ser pago pelo link da InfinitePay e o horário é confirmado sozinho.",
     ],
-    aviso: "A conexão com a InfinitePay ainda será conferida na documentação deles antes de ficar disponível.",
+    aviso: "Você não precisa de nenhum código secreto. A InfiniteTag é só o seu nome de usuário.",
   },
   {
     id: "outros",
@@ -48,7 +51,7 @@ export default function TutoriaisRecebimento() {
         <details key={t.id} className="tutorial">
           <summary>
             <span><strong>{t.titulo}</strong><small>{t.sub}</small></span>
-            <span className="tutorial-breve">Em breve</span>
+            {!t.pronto && <span className="tutorial-breve">Em breve</span>}
           </summary>
           <ol>{t.passos.map((p) => <li key={p}>{p}</li>)}</ol>
           {t.aviso && <p className="tutorial-aviso">{t.aviso}</p>}
