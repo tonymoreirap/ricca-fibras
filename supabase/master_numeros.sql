@@ -42,3 +42,4 @@ $$;
 
 revoke all on function public.master_numeros(text) from public;
 grant execute on function public.master_numeros(text) to anon, authenticated, app_dono;
+alter function public.master_numeros(text) owner to app_dono;
