@@ -19,6 +19,7 @@ import { lerSessao, limparSessao, sessaoExpirada } from "../../lib/sessao";
 import NovoHorario from "../../components/admin/NovoHorario";
 import FilaDoSalao from "../../components/admin/FilaDoSalao";
 import RemarcarHorario from "../../components/admin/RemarcarHorario";
+import BaixaPagamento from "../../components/admin/BaixaPagamento";
 import LinhaDoTempo from "../../components/LinhaDoTempo";
 import { useVistaAgenda, TrocaVista, FolhaHorario } from "../../components/VistaAgenda";
 import FolhaCliente from "../../components/admin/FolhaCliente";
@@ -450,7 +451,17 @@ export default function Painel() {
     return () => clearTimeout(t);
   }, [aviso]);
 
+  const [baixa, setBaixa] = useState(null);
+  const [aceitas, setAceitas] = useState(null);
   async function mudar(codigo, status) {
+    if (status === "concluido") {
+      const alvo = dados.agendamentos.find((x) => x.codigo === codigo);
+      if (alvo && !alvo.demo) {
+        rpc("admin_recebimentos", { p_token: sessao.token }).then((x) => x.ok && setAceitas(x.recebimentos.formas)).catch(() => {});
+        setBaixa(alvo);
+        return;
+      }
+    }
     setOcupado(true);
     try {
       const r = await rpc("admin_status", { p_token: sessao.token, p_codigo: codigo, p_status: status });
@@ -640,6 +651,7 @@ export default function Painel() {
               { href: "/admin/crescimento", titulo: "Central de crescimento", sub: "Clientes, estoque, encaixes e vitrine", Ic: IconeClientes, destaque: true },
               { href: "/admin/resultados", titulo: "Resultados do mês", sub: "Lucro, despesas, perdas e alertas", Ic: IconeGrafico, destaque: true },
               { href: "/admin/salao", titulo: "Meu salão", sub: "Fotos, cores, Pix", Ic: IconeSalao },
+              { href: "/admin/recebimentos", titulo: "Recebimentos", sub: "Sinal e formas de pagamento", Ic: IconeRecibo },
               { href: "/admin/servicos", titulo: "Serviços", sub: "Preços e ofertas", Ic: IconeBrilho },
               { href: "/admin/equipe", titulo: "Equipe", sub: `${ativas.length} de ${dados.limite_equipe}`, Ic: IconeUsuario },
               { href: "/admin/promocoes", titulo: "Promoções", sub: "Com data", Ic: IconePromocao, recurso: "promocoes", liberado: temRecurso(salao, "promocoes") },
@@ -918,6 +930,17 @@ export default function Painel() {
           clientes={dados.clientes}
           aoFechar={() => setNovo(null)}
           aoSalvar={() => carregar(sessao.token)}
+        />
+      )}
+
+      {baixa && (
+        <BaixaPagamento
+          token={sessao.token}
+          a={baixa}
+          aceitas={aceitas}
+          aoFechar={() => setBaixa(null)}
+          aoSessao={sairPorSessao}
+          aoFeito={() => { setBaixa(null); setAviso("Atendimento concluído"); carregar(sessao.token); }}
         />
       )}
 

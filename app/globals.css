@@ -2519,3 +2519,16 @@ html, body { overscroll-behavior-y: contain; }
 .barra-sobreposta .barra-voltar, .barra-sobreposta .barra-link { color: #fff4ea; background: rgb(0 0 0 / 0.38); border-color: rgb(255 255 255 / 0.32); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 .barra-sobreposta .barra-marca { color: #fff4ea; text-shadow: 0 1px 8px rgb(0 0 0 / 0.55); }
 .convite-avisos { margin-block: 1rem; }
+
+/* Recebimentos */
+.rec-chave { margin-top: 0.7rem; font-size: 0.9rem; color: var(--claro-suave); }
+.rec-chave strong { color: var(--champanhe); font-weight: 500; }
+.tutoriais { display: grid; gap: 0.6rem; margin-top: 0.8rem; }
+.tutorial { border: 1px solid var(--fio); border-radius: 0.9rem; padding: 0.75rem 0.9rem; background: rgb(var(--ouro-rgb) / 0.04); }
+.tutorial summary { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; cursor: pointer; list-style: none; }
+.tutorial summary::-webkit-details-marker { display: none; }
+.tutorial summary strong { display: block; color: var(--champanhe); font-weight: 500; }
+.tutorial summary small { color: var(--apagado); font-size: 0.78rem; }
+.tutorial-breve { flex: none; font-size: 0.7rem; padding: 0.15rem 0.55rem; border-radius: 999px; border: 1px solid var(--fio-forte); color: var(--ouro-claro); }
+.tutorial ol { margin: 0.8rem 0 0.4rem 1.1rem; display: grid; gap: 0.45rem; font-size: 0.88rem; line-height: 1.5; color: var(--claro-suave); }
+.tutorial-aviso { margin: 0.6rem 0; font-size: 0.82rem; line-height: 1.5; color: var(--rose-texto); }
