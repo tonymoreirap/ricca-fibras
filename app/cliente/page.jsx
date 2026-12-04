@@ -18,6 +18,7 @@ import MenuApp from "../../components/MenuApp";
 import CartaoInclinavel from "../../components/CartaoInclinavel";
 import MinhaFila from "../../components/cliente/MinhaFila";
 import AvisosCliente from "../../components/cliente/AvisosCliente";
+import FichaAnamnese from "../../components/cliente/FichaAnamnese";
 import { SoNoTema } from "../../components/TemaSazonal";
 import {
   IconeCalendario, IconeCoroa, IconeConversa,
@@ -310,6 +311,7 @@ export default function Cliente() {
         )}
 
         <AvisosCliente token={lerSessao("cliente")?.token} />
+        <FichaAnamnese token={lerSessao("cliente")?.token} />
         <MinhaFila token={lerSessao("cliente")?.token} />
         <ClientReviews token={lerSessao("cliente")?.token}/>
         <section className="bloco" id="historico">
