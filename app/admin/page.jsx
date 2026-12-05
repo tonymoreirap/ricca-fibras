@@ -17,6 +17,7 @@ import { real, hora, dataLonga, celularFormatado, celularProvisorio, hojeISO, so
 import { STATUS, nivelDe, pagamento, primeiroNome } from "../../lib/agenda";
 import { lerSessao, limparSessao, sessaoExpirada } from "../../lib/sessao";
 import NovoHorario from "../../components/admin/NovoHorario";
+import SepararCliente from "../../components/admin/SepararCliente";
 import FilaDoSalao from "../../components/admin/FilaDoSalao";
 import RemarcarHorario from "../../components/admin/RemarcarHorario";
 import BaixaPagamento from "../../components/admin/BaixaPagamento";
@@ -105,7 +106,7 @@ function IconeX() { return <svg width="20" height="20" viewBox="0 0 24 24" fill=
 
 const celTexto = (n) => (celularProvisorio(n) ? "Sem celular" : celularFormatado(n));
 
-function Item({ a, aberto, alternar, mudar, ocupado, origem, comEquipe, aoRemarcar, aoAddCelular }) {
+function Item({ a, aberto, alternar, mudar, ocupado, origem, comEquipe, aoRemarcar, aoAddCelular, aoSeparar }) {
   const salao = useSalao();
   const [confirmarCancelar, setConfirmarCancelar] = useState(false);
   const st = STATUS[a.status];
@@ -223,6 +224,9 @@ function Item({ a, aberto, alternar, mudar, ocupado, origem, comEquipe, aoRemarc
             </button> : <a href={whats(a.cliente_celular, a.status === "aguardando_sinal" ? msgSinal(salao, a, origem) : ola(salao, a.cliente_nome))} target="_blank" rel="noopener">
               <IconeConversa width="18" height="18" /> WhatsApp
             </a>}
+            {aoSeparar && celularProvisorio(a.cliente_celular) && !a.demo && (
+              <button type="button" className="ag-link-botao" onClick={() => aoSeparar(a)}>Separar cliente</button>
+            )}
             <a href={`/recibo/${a.codigo}/pdf`} target="_blank" rel="noopener">
               <IconeRecibo width="18" height="18" /> Recibo PDF
             </a>
@@ -394,6 +398,7 @@ export default function Painel() {
   };
   const [novo, setNovo] = useState(null);
   const [fichaCliente, setFichaCliente] = useState(null);
+  const [separando, setSeparando] = useState(null);
   const [aviso, setAviso] = useState("");
   const [origem, setOrigem] = useState("");
 
@@ -725,7 +730,7 @@ export default function Painel() {
                 <h2 className="ag-dia-titulo"><span>{rotuloDia(dia)}</span><small>{itens.length}</small></h2>
                 <ul className="ag-lista vidro">
                   {itens.map((a) => (
-                    <Item key={a.codigo} a={a} aberto={aberto === a.codigo} alternar={() => alternar(a.codigo)} mudar={mudar} ocupado={ocupado} origem={origem} comEquipe={comEquipe} aoRemarcar={(x) => setRemarcando(x)} aoAddCelular={(x) => setFichaCliente({ nome: x.cliente_nome, celular: x.cliente_celular })} />
+                    <Item key={a.codigo} a={a} aberto={aberto === a.codigo} alternar={() => alternar(a.codigo)} mudar={mudar} ocupado={ocupado} origem={origem} comEquipe={comEquipe} aoRemarcar={(x) => setRemarcando(x)} aoSeparar={(x) => setSeparando(x)} aoAddCelular={(x) => setFichaCliente({ id: x.conta_id, nome: x.cliente_nome, celular: x.cliente_celular })} />
                   ))}
                 </ul>
               </div>
@@ -741,7 +746,7 @@ export default function Painel() {
                   <h2 className="ag-dia-titulo"><span>{rotuloDia(dia)}</span><small>{itens.length}</small></h2>
                   <ul className="ag-lista vidro">
                     {itens.map((a) => (
-                      <Item key={a.codigo} a={a} aberto={aberto === a.codigo} alternar={() => alternar(a.codigo)} mudar={mudar} ocupado={ocupado} origem={origem} comEquipe={comEquipe} aoRemarcar={(x) => setRemarcando(x)} aoAddCelular={(x) => setFichaCliente({ nome: x.cliente_nome, celular: x.cliente_celular })} />
+                      <Item key={a.codigo} a={a} aberto={aberto === a.codigo} alternar={() => alternar(a.codigo)} mudar={mudar} ocupado={ocupado} origem={origem} comEquipe={comEquipe} aoRemarcar={(x) => setRemarcando(x)} aoSeparar={(x) => setSeparando(x)} aoAddCelular={(x) => setFichaCliente({ id: x.conta_id, nome: x.cliente_nome, celular: x.cliente_celular })} />
                     ))}
                   </ul>
                 </div>
@@ -918,7 +923,7 @@ export default function Painel() {
         const a = dados.agendamentos.find((x) => x.codigo === detalhe);
         return a ? (
           <FolhaHorario aoFechar={() => setDetalhe(null)}>
-            <Item a={a} aberto alternar={() => setDetalhe(null)} mudar={mudar} ocupado={ocupado} origem={origem} comEquipe={comEquipe} aoRemarcar={(x) => { setDetalhe(null); setRemarcando(x); }} aoAddCelular={(x) => { setDetalhe(null); setFichaCliente({ nome: x.cliente_nome, celular: x.cliente_celular }); }} />
+            <Item a={a} aberto alternar={() => setDetalhe(null)} mudar={mudar} ocupado={ocupado} origem={origem} comEquipe={comEquipe} aoRemarcar={(x) => { setDetalhe(null); setRemarcando(x); }} aoSeparar={(x) => { setDetalhe(null); setSeparando(x); }} aoAddCelular={(x) => { setDetalhe(null); setFichaCliente({ id: x.conta_id, nome: x.cliente_nome, celular: x.cliente_celular }); }} />
           </FolhaHorario>
         ) : null;
       })()}
@@ -953,6 +958,10 @@ export default function Painel() {
           aoFechar={() => setRemarcando(null)}
           aoFeito={() => carregar(sessao.token)}
         />
+      )}
+
+      {separando && (
+        <SepararCliente token={sessao.token} a={separando} aoFechar={() => setSeparando(null)} aoFeito={() => { setAviso("Cliente separada"); carregar(sessao.token); }} />
       )}
 
       {fichaCliente && (

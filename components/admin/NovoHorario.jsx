@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { rpc } from "../../lib/supabase";
-import { real, hora, hojeISO, somaDias, mascaraCelular, celularFormatado, dataLonga, instante, FUSO } from "../../lib/formato";
+import { real, hora, hojeISO, somaDias, mascaraCelular, celularFormatado, celularProvisorio, dataLonga, instante, FUSO } from "../../lib/formato";
 import { blocosEquipe, horarioDoDia, ocupadosDaEquipe, primeiroNome } from "../../lib/agenda";
 import { whatsCliente, msgConfirmacao } from "../../lib/mensagens";
 import { useSalao } from "../Empresa";
@@ -21,7 +21,7 @@ export default function NovoHorario({ token, inicial, clientes = [], aoFechar, a
   const [inicio, setInicio] = useState(null);
   const [outroDia, setOutroDia] = useState(Boolean(inicial?.dia));
   const [dia, setDia] = useState(inicial?.dia || hojeISO());
-  const [cliente, setCliente] = useState(inicial?.celular ? { nome: inicial.nome, celular: inicial.celular } : null);
+  const [cliente, setCliente] = useState(inicial?.celular ? { id: inicial.id || clientes.find((c) => c.celular === inicial.celular)?.id || null, nome: inicial.nome, celular: inicial.celular } : null);
   const [busca, setBusca] = useState("");
   const [nova, setNova] = useState(false);
   const [nome, setNome] = useState("");
@@ -33,7 +33,7 @@ export default function NovoHorario({ token, inicial, clientes = [], aoFechar, a
   const [equipe, setEquipe] = useState([]);
   const [prof, setProf] = useState(inicial?.profissional || null); // null = quem estiver livre
 
-  const ficha = useMemo(() => (cliente ? clientes.find((c) => c.celular === cliente.celular) : null), [cliente, clientes]);
+  const ficha = useMemo(() => (cliente ? clientes.find((c) => (cliente.id ? c.id === cliente.id : c.celular === cliente.celular)) : null), [cliente, clientes]);
 
   useEffect(() => {
     rpc("servicos_agendaveis").then(setServicos).catch(() => setErro("Não foi possível carregar os serviços."));
@@ -88,21 +88,22 @@ export default function NovoHorario({ token, inicial, clientes = [], aoFechar, a
     return clientes.filter((c) => c.nome.toLowerCase().includes(t) || (dig.length >= 3 && c.celular.includes(dig))).slice(0, 5);
   }, [busca, clientes]);
 
-  const quem = cliente || (nova && nome.trim().length >= 2 && celular.replace(/\D/g, "").length >= 10 ? { nome: nome.trim(), celular: celular.replace(/\D/g, "") } : null);
+  const quem = cliente || (nova && nome.trim().length >= 2 && (celular.replace(/\D/g, "").length === 0 || celular.replace(/\D/g, "").length >= 10) ? { id: null, nome: nome.trim(), celular: celular.replace(/\D/g, "") } : null);
   const valido = servico && inicio && quem;
 
   async function salvar() {
     setEnviando(true);
     setErro("");
     try {
-      const r = await rpc(equipe.length ? "admin_agendar_com" : "admin_agendar", {
+      const r = await rpc("admin_agendar_cliente", {
         p_token: token,
         p_servico: servico.codigo,
         p_inicio: new Date(inicio).toISOString(),
+        p_conta: quem.id || null,
         p_nome: quem.nome,
-        p_celular: quem.celular,
+        p_celular: quem.id ? null : quem.celular || null,
         p_confirmado: pago,
-        ...(equipe.length ? { p_profissional: prof } : {}),
+        p_profissional: equipe.length ? prof : null,
       });
       if (!r.ok) throw new Error(r.erro);
       // nome da profissional só nas mensagens quando o salão tem equipe
@@ -128,6 +129,8 @@ export default function NovoHorario({ token, inicial, clientes = [], aoFechar, a
             <p className="pronto-nota">{feito.servico_nome} · {feito.status === "confirmado" ? (Number(feito.sinal) > 0 ? "sinal recebido" : "confirmado, paga no dia") : `sinal de ${real(feito.sinal)} pendente`}</p>
             {feito.demo ? (
               <p className="ag-links-off">Cliente de exemplo: WhatsApp desligado.</p>
+            ) : celularProvisorio(feito.cliente_celular) ? (
+              <p className="ag-links-off">Cliente sem celular: adicione o número depois para enviar WhatsApp.</p>
             ) : (
               <a className="botao-ouro" href={whatsCliente(feito.cliente_celular, msgConfirmacao(salao, feito, feito.convite, window.location.origin))} target="_blank" rel="noopener">
                 <IconeConversa stroke="currentColor" /> Enviar confirmação para {primeiroNome(feito.cliente_nome)}
@@ -155,14 +158,14 @@ export default function NovoHorario({ token, inicial, clientes = [], aoFechar, a
             <span className="avatar avatar-p" aria-hidden="true"><span>{cliente.nome[0]}</span></span>
             <span className="nh-cliente-texto">
               <strong>{cliente.nome}</strong>
-              <small>{celularFormatado(cliente.celular)}{ficha?.observacoes ? ` · ${ficha.observacoes}` : ""}</small>
+              <small>{celularProvisorio(cliente.celular) ? "Sem celular" : celularFormatado(cliente.celular)}{ficha?.observacoes ? ` · ${ficha.observacoes}` : ""}</small>
             </span>
             <button type="button" className="logada-trocar" onClick={() => { setCliente(null); setBusca(""); }}>Trocar</button>
           </div>
         ) : nova ? (
           <div className="form form-compacto nh-nova">
             <input aria-label="Nome da cliente" value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Nome da cliente" />
-            <input aria-label="Celular" inputMode="numeric" value={celular} onChange={(e) => setCelular(mascaraCelular(e.target.value))} placeholder="(85) 90000-0000" />
+            <input aria-label="Celular" inputMode="numeric" value={celular} onChange={(e) => setCelular(mascaraCelular(e.target.value))} placeholder="Celular (opcional)" />
             <button type="button" className="link-botao" onClick={() => setNova(false)}>Buscar na lista</button>
           </div>
         ) : (
@@ -174,10 +177,10 @@ export default function NovoHorario({ token, inicial, clientes = [], aoFechar, a
             {sugestoes.length > 0 && (
               <ul className="nh-sugestoes">
                 {sugestoes.map((c) => (
-                  <li key={c.celular}>
-                    <button type="button" onClick={() => setCliente({ nome: c.nome, celular: c.celular })}>
+                  <li key={c.id || c.celular}>
+                    <button type="button" onClick={() => setCliente({ id: c.id || null, nome: c.nome, celular: c.celular })}>
                       <strong>{c.nome}</strong>
-                      <small>{celularFormatado(c.celular)} · {c.atendimentos} {c.atendimentos === 1 ? "atendimento" : "atendimentos"}</small>
+                      <small>{celularProvisorio(c.celular) ? "Sem celular" : celularFormatado(c.celular)} · {c.atendimentos} {c.atendimentos === 1 ? "atendimento" : "atendimentos"}</small>
                     </button>
                   </li>
                 ))}
