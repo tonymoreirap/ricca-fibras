@@ -38,7 +38,7 @@ export default function FolhaCliente({ token, inicial, aoFechar, aoSalvo, aoAgen
     setErro("");
     try {
       if (soNome) {
-        const t = await rpc("admin_cliente_renomear", { p_token: token, p_celular: inicial.celular, p: { nome: c.nome, aniversario: c.aniversario, observacoes: c.observacoes } });
+        const t = await rpc("admin_cliente_renomear", { p_token: token, p_celular: inicial.celular, p: { id: inicial.id || null, nome: c.nome, aniversario: c.aniversario, observacoes: c.observacoes } });
         if (!t.ok) throw new Error(t.erro);
         setPronto({ nome: c.nome.trim(), celular: inicial.celular, convite: null, semCelular: true });
         aoSalvo?.();
