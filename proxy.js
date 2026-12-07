@@ -10,6 +10,9 @@ export function proxy(req) {
   const { pathname, search } = req.nextUrl;
   const local = host.includes("localhost");
 
+  // endereço antigo da demonstração: leva para o novo
+  if (host === "demo.tonsdellas.com.br") return NextResponse.redirect(`https://visite.tonsdellas.com.br${pathname}${search}`, 308);
+
   if (ehPlataforma(host)) {
     if (host.startsWith("www.")) return NextResponse.redirect(`${SITE}${pathname}${search}`, 308);
     if (ehRotaSite(pathname)) return NextResponse.next();

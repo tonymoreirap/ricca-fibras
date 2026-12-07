@@ -83,7 +83,7 @@ export default function Site({ planos }) {
               <div className="st-capa-acoes">
                 <a className="st-botao st-botao-g" href="/criar">Testar 7 dias grátis</a>
                 <a className="st-botao st-botao-l" href="#video">Ver o vídeo (1 min)</a>
-                <a className="st-botao st-botao-l" href="https://demo.tonsdellas.com.br" target="_blank" rel="noopener">Testar o app como cliente</a>
+                <a className="st-botao st-botao-l" href="https://visite.tonsdellas.com.br" target="_blank" rel="noopener">Testar o app como cliente</a>
               </div>
               <p className="st-capa-nota">7 dias grátis · sem cartão · sem fidelidade</p>
               {ordenados[0] && <p className="st-capa-preco">Planos a partir de <strong>{precoPlano(ordenados[0].preco)}/mês</strong>, <a href="#planos">ver preços</a></p>}
@@ -169,7 +169,7 @@ export default function Site({ planos }) {
               <p className="st-texto">Da cliente que agenda sozinha, a qualquer hora, ao lucro do mês na palma da mão: é assim que fica o dia a dia com o app.</p>
               <div className="st-capa-acoes">
                 <a className="st-botao st-botao-g" href="#planos">Quero para o meu salão</a>
-                <a className="st-botao st-botao-l" href="https://demo.tonsdellas.com.br" target="_blank" rel="noopener">Testar o app como cliente</a>
+                <a className="st-botao st-botao-l" href="https://visite.tonsdellas.com.br" target="_blank" rel="noopener">Testar o app como cliente</a>
               </div>
             </div>
             <Celular className="st-cel-video">
