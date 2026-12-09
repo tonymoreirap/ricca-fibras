@@ -1731,11 +1731,11 @@ body:not(.marca-rica) .pulso { background: none; border: 2px solid rgb(var(--our
 /* 5. Painel: grade "Gerenciar" compacta, agenda mais perto do topo */
 .gerenciar { margin-top: 1.4rem; }
 .gerenciar-titulo { margin-bottom: 0.6rem; font-size: 0.8rem; font-weight: 500; color: var(--apagado); }
-.gerenciar-grade { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
+.gerenciar-grade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
 .ger-item {
   position: relative;
   display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem;
-  min-height: 5.6rem; padding: 0.75rem 0.7rem 0.7rem;
+  min-width: 0; min-height: 8rem; padding: 0.85rem 0.9rem 0.8rem;
   border-radius: 1rem; border: 1px solid var(--fio);
   background: rgb(var(--claro-rgb) / 0.045);
   color: var(--champanhe); text-align: left; text-decoration: none; cursor: pointer;
@@ -1744,7 +1744,7 @@ body:not(.marca-rica) .pulso { background: none; border: 2px solid rgb(var(--our
 .ger-arte { display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 0.7rem; background: rgb(var(--ouro-rgb) / 0.1); }
 .ger-texto { display: flex; flex-direction: column; gap: 0.05rem; min-width: 0; width: 100%; }
 .ger-texto strong { font-size: 0.86rem; font-weight: 500; line-height: 1.2; }
-.ger-texto small { font-size: 0.72rem; color: var(--apagado); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ger-texto small { font-size: 0.74rem; line-height: 1.3; color: var(--apagado); overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow-wrap: anywhere; }
 .ger-n { position: absolute; top: 0.5rem; right: 0.5rem; min-width: 1.3rem; height: 1.3rem; padding: 0 0.35rem; border-radius: 999px; font-style: normal; font-size: 0.72rem; font-weight: 600; line-height: 1.3rem; text-align: center; background: var(--rose-texto); color: var(--tinta); }
 .ger-cadeado { position: absolute; top: 0.55rem; right: 0.55rem; color: var(--apagado); }
 .ger-travado .ger-arte { opacity: 0.55; }
@@ -1913,7 +1913,7 @@ body:not(.marca-rica) .pulso { background: none; border: 2px solid rgb(var(--our
 .ms-bloco select#ms-cancelar { width: 100%; max-width: 100%; box-sizing: border-box; text-overflow: ellipsis; }
 
 /* ---------- resultados ---------- */
-.ger-destaque { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 0.8rem; background: linear-gradient(120deg, rgb(var(--champanhe-rgb) / 0.12), rgb(var(--champanhe-rgb) / 0.03)); border-color: rgb(var(--champanhe-rgb) / 0.3); }
+.ger-destaque { grid-column: 1 / -1; min-height: 4.8rem; flex-direction: row; align-items: center; gap: 0.8rem; background: linear-gradient(120deg, rgb(var(--champanhe-rgb) / 0.12), rgb(var(--champanhe-rgb) / 0.03)); border-color: rgb(var(--champanhe-rgb) / 0.3); }
 .res-mes { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; margin: 0.4rem 0 1rem; }
 .res-mes strong { font-family: var(--display); font-weight: 400; font-size: 1.3rem; }
 .res-mes button { width: 2.6rem; height: 2.6rem; border-radius: 50%; border: 1px solid var(--fio); background: none; color: var(--ouro-claro); font-size: 1.4rem; cursor: pointer; }
@@ -2335,6 +2335,8 @@ body:not(.marca-rica) .pulso { background: none; border: 2px solid rgb(var(--our
 .v-capa { height: min(26rem, 56svh); }
 .ger-mais { margin-top: 0.7rem; width: 100%; justify-content: center; }
 .ger-recolhido { grid-template-columns: 1fr; }
+/* Quando sobra um cartão sozinho na última linha, ele ocupa a linha inteira em vez de deixar um buraco. */
+.ger-largo { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 0.8rem; min-height: 4.6rem; }
 .cliente-atalhos { margin: 0.9rem 0; }
 .cliente-atalhos-grade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
 .cliente-atalhos .td-action { margin: 0; }

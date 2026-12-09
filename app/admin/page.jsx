@@ -663,8 +663,10 @@ export default function Painel() {
               { href: "/admin/promocoes", titulo: "Promoções", sub: "Com data", Ic: IconePromocao, recurso: "promocoes", liberado: temRecurso(salao, "promocoes") },
               { href: "/admin/curso", titulo: "Curso e Rede", sub: dados.curso_novas ? `${dados.curso_novas} ${dados.curso_novas === 1 ? "nova" : "novas"}` : "Turmas", Ic: IconeCurso, recurso: "curso", liberado: temRecurso(salao, "curso") || temRecurso(salao, "rede"), n: dados.curso_novas },
               { href: "/admin/plano", titulo: "Meu plano", sub: NOME_PLANO[salao.plano] || "", Ic: IconeCoroa },
-            ].filter((g) => !g.oculto && (maisGer || g.destaque)).map((g) => {
+            ].filter((g) => !g.oculto && (maisGer || g.destaque)).map((g, i, todos) => {
               const travado = g.liberado === false;
+              const comuns = todos.filter((x) => !x.destaque).length;
+              const sozinho = !g.destaque && i === todos.length - 1 && comuns % 2 === 1;
               const corpo = (
                 <>
                   <span className="ger-arte" aria-hidden="true"><g.Ic width="26" height="26" /></span>
@@ -676,11 +678,11 @@ export default function Painel() {
                 </>
               );
               return travado ? (
-                <button key={g.href} type="button" className="ger-item ger-travado" onClick={() => setTravado(g.recurso)} aria-label={`${g.titulo}: disponível no plano ${NOME_PLANO[RECURSOS[g.recurso]?.plano] || ""}`}>
+                <button key={g.href} type="button" className={`ger-item ger-travado ${sozinho ? "ger-largo" : ""}`} onClick={() => setTravado(g.recurso)} aria-label={`${g.titulo}: disponível no plano ${NOME_PLANO[RECURSOS[g.recurso]?.plano] || ""}`}>
                   {corpo}
                 </button>
               ) : (
-                <Link key={g.href} href={g.href} className={`ger-item ${g.destaque ? "ger-destaque" : ""}`}>{corpo}</Link>
+                <Link key={g.href} href={g.href} className={`ger-item ${g.destaque ? "ger-destaque" : ""} ${sozinho ? "ger-largo" : ""}`}>{corpo}</Link>
               );
             })}
           </div>
