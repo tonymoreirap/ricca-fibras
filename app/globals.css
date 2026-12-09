@@ -1310,7 +1310,10 @@ button.kpi { cursor: pointer; }
 .nh-sugestoes small { color: var(--apagado); font-size: 0.8rem; }
 .nh-nova-btn, .nh-outro { display: block; margin: 0.6rem auto 0; font-size: 0.88rem; }
 .nh-nova { margin-top: 0; }
-.pilulas-lado { grid-template-columns: 1fr 1fr; margin-top: 1rem; }
+.pilulas-lado { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 1rem; }
+.pilulas-lado button { min-width: 0; line-height: 1.25; }
+/* número ímpar de opções: a última ocupa a linha inteira, sem deixar buraco */
+.pilulas-lado > button:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .pilulas-lado button { flex-direction: column; justify-content: center; align-items: flex-start; gap: 0; min-height: 3.6rem; }
 .nh-equipe { margin-top: 0; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); }
 .nh-equipe button { min-height: 2.8rem; }
