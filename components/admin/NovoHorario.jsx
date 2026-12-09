@@ -36,7 +36,7 @@ export default function NovoHorario({ token, inicial, clientes = [], aoFechar, a
   const ficha = useMemo(() => (cliente ? clientes.find((c) => (cliente.id ? c.id === cliente.id : c.celular === cliente.celular)) : null), [cliente, clientes]);
 
   useEffect(() => {
-    rpc("servicos_agendaveis").then(setServicos).catch(() => setErro("Não foi possível carregar os serviços."));
+    rpc("admin_servicos_agendar", { p_token: token }).then(setServicos).catch(() => setErro("Não foi possível carregar os serviços."));
     const hoje = hojeISO();
     ocupadosDaEquipe(rpc, hoje, somaDias(hoje, DIAS))
       .then(setOcupados)
@@ -195,7 +195,7 @@ export default function NovoHorario({ token, inicial, clientes = [], aoFechar, a
         <div className="pilulas pilulas-lado" role="radiogroup" aria-label="Serviço">
           {servicos.map((s) => (
             <button key={s.codigo} type="button" role="radio" aria-checked={servico?.codigo === s.codigo} onClick={() => { setServico(s); setInicio(null); }}>
-              {s.codigo === "aplicacao" ? "Aplicação" : s.codigo === "manutencao" ? "Manutenção" : s.nome}
+              {s.nome}
               <small>{real(s.valor)}</small>
             </button>
           ))}
