@@ -65,4 +65,44 @@ const annualSignup=await signup('annual3','profissional',true,true);
 assert.equal(annualSignup.pagar,true);
 await eq("select case when ciclo='anual' then 1 else 0 end from public.empresas where slug='annual3'",1,'annual signup cycle persisted');
 console.log('All checks passed (isolated PostgreSQL, fake gateway, no real charges)');
+if (process.env.MP_TEST_TOKEN_TEMP_2027) {
+  // Only create preferences. No payment endpoint, no card details, no real charges.
+  const token = process.env.MP_TEST_TOKEN_TEMP_2027;
+  const request = async (path, body) => {
+    const r = await fetch('https://api.mercadopago.com'+path, {
+      method: body ? 'POST' : 'GET',
+      headers: {'Authorization':'Bearer '+token,'Content-Type':'application/json'},
+      ...(body ? {body:JSON.stringify(body)} : {}),
+      signal:AbortSignal.timeout(20000),
+    });
+    if (!r.ok) {const j=await r.json().catch(()=>({})); throw Error('MP '+path.split('?')[0]+' HTTP '+r.status+' code '+String(j.error??j.code??'unknown').replace(/[^a-zA-Z0-9_-]/g,'').slice(0,60));}
+    return r.json();
+  };
+  const me=await request('/users/me');
+  assert.equal(String(me.id),'3928221516','sandbox seller identity must match developer console');
+  console.log('PASS seller test identity (no production token)');
+  const methods=await request('/v1/payment_methods');
+  const pix=methods.some(m=>m.id==='pix' && m.status==='active');
+  const card=methods.some(m=>m.payment_type_id==='credit_card' && m.status==='active');
+  console.log('Gateway active methods: Pix='+pix+'; credit_card='+card);
+  assert.ok(pix && card,'expected active Pix and credit card');
+  const requests=(await db.query('select payload from interno.requests order by ctid')).rows;
+  const expected=[49.9,119.9,199.9,499,59.9];
+  assert.deepEqual(requests.map(x=>x.payload.items[0].unit_price),expected);
+  for (const {payload} of requests) {
+    // Prevent callbacks to any real tenant; only mock tenant data sent.
+    payload.back_urls={success:'https://example.com/td-test/success',pending:'https://example.com/td-test/pending',failure:'https://example.com/td-test/failure'};
+    payload.notification_url='https://example.com/td-test/webhook';
+    delete payload.payer;
+    payload.expiration_date_to=new Date(Date.now()+3600000).toISOString();
+    const pref=await request('/checkout/preferences',payload);
+    assert.equal(Number(pref.items?.[0]?.unit_price),payload.items[0].unit_price);
+    assert.equal(pref.items?.[0]?.currency_id,'BRL');
+    assert.equal(pref.external_reference,payload.external_reference);
+    assert.ok(pref.id && pref.sandbox_init_point,'sandbox preference missing');
+    console.log('PASS real sandbox preference: '+payload.items[0].id+' BRL '+payload.items[0].unit_price.toFixed(2)+'; id='+pref.id);
+    if(payload.items[0].id==='plano-essencial' && payload.items[0].unit_price===49.9) console.log('SANDBOX_CHECKOUT '+pref.sandbox_init_point);
+  }
+  console.log('All external preference checks passed. No payment submitted.');
+}
 await db.close();
