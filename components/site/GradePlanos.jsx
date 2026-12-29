@@ -47,10 +47,12 @@ export default function GradePlanos({ planos, destaques, check }) {
                   </>
                 )}
               </div>
+              {pl.promocao_ate && <p className="st-plano-renova">Oferta até 31/01/2027. Após essa data, novas contratações do Essencial por {precoPlano(59.90)}/mês. Mantenha a assinatura ativa para conservar o preço promocional.</p>}
               <ul className="st-lista">
                 {dd.itens.map((t) => <li key={t}>{check}{t}</li>)}
               </ul>
-              <a className={`st-botao ${meio ? "st-botao-g" : "st-botao-l"}`} href={`/criar?plano=${pl.codigo}${anual ? "&ciclo=anual" : ""}`}>Testar 7 dias grátis</a>
+              <a className={`st-botao ${meio ? "st-botao-g" : "st-botao-l"}`} href={`/criar?plano=${pl.codigo}${anual ? "&ciclo=anual" : ""}`}>Testar 15 dias grátis</a>
+              <a className="st-botao st-botao-g" href={`/criar?plano=${pl.codigo}&contratar=1${anual ? "&ciclo=anual" : ""}`}>Contratar agora · Pix ou cartão</a>
             </article>
           );
         })}

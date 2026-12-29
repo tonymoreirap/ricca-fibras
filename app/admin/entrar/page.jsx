@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import BarraTopo from "../../../components/BarraTopo";
 import CampoSenha from "../../../components/CampoSenha";
@@ -25,11 +25,13 @@ export default function EntrarEquipe() {
 
   // vindo do cadastro (tonsdellas.com.br/criar): entra direto com o passe de uso único
   const [abrindo, setAbrindo] = useState(false);
+  const usandoPasse = useRef(false);
   useEffect(() => {
     const hash = new URLSearchParams(window.location.hash.slice(1));
     const passe = hash.get("passe");
     const pagar = hash.get("pagar") === "1";
     if (!passe) return;
+    usandoPasse.current = true;
     window.history.replaceState(null, "", "/admin/entrar");
     setAbrindo(true);
     rpc("admin_entrar_passe", { p_passe: passe })
@@ -45,7 +47,7 @@ export default function EntrarEquipe() {
   }, [router]);
 
   useEffect(() => {
-    if (window.location.hash.includes("passe=")) return;
+    if (usandoPasse.current || window.location.hash.includes("passe=")) return;
     const q = new URLSearchParams(window.location.search);
     const atual = lerSessao("admin");
     if (atual?.token) return router.replace(atual.papel === "master" && q.get("destino") === "master" ? "/master" : "/admin");

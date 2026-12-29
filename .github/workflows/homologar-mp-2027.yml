@@ -1,0 +1,27 @@
+name: Homologar Mercado Pago Tons Dellas (sem cobrança)
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+jobs:
+  sandbox:
+    if: github.event.pull_request.head.ref == 'homologacao/comercial-2027' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+      - name: Instalar PostgreSQL isolado
+        run: npm install --no-save --package-lock=false --ignore-scripts @electric-sql/pglite@0.6.4
+      - name: Validar SQL e preferências de teste sem cobrança
+        env:
+          MP_TEST_TOKEN_TEMP_2027: ${{ secrets.MP_TEST_TOKEN_TEMP_2027 }}
+        run: |
+          test -n "$MP_TEST_TOKEN_TEMP_2027"
+          node scripts/homologacao-comercial-2027.mjs

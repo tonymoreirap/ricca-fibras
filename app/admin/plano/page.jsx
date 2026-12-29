@@ -31,6 +31,7 @@ export default function MeuPlano() {
         .then(([plano, mens]) => {
           setP(plano);
           setM(mens);
+          if (mens?.ciclo === "anual") setCiclo("anual");
         })
         .catch((e) => {
           if (sessaoExpirada(e)) {
@@ -75,7 +76,8 @@ export default function MeuPlano() {
   useEffect(() => {
     if (!pagarAgora || !p || !m) return;
     setPagarAgora(false);
-    if (m.online && p.situacao !== "ativa") pagar(p.plano?.codigo, m.ciclo === "anual" ? "anual" : "mensal");
+    if (!m.online) { setErro("Pagamento online indisponível. Tente novamente pelo painel."); return; }
+    if (p.situacao !== "ativa") pagar(p.plano?.codigo, m.ciclo === "anual" ? "anual" : "mensal");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pagarAgora, p, m]);
 
