@@ -183,6 +183,7 @@ body.site {
 .st-plano-preco span { color: var(--st-apagado); }
 .st-plano .st-lista { flex: 1; margin-bottom: 2rem; font-size: 0.97rem; }
 .st-plano .st-botao { width: 100%; }
+.st-plano-contratar { font-weight: 600; box-sizing: border-box; }
 @media (min-width: 900px) { .st-planos-grade { grid-template-columns: repeat(3, 1fr); } .st-plano-destaque { transform: translateY(-0.8rem); } }
 .st-pagamento { display: flex; gap: 0.8rem; align-items: center; justify-content: center; max-width: 44rem; margin: 2.2rem auto 0; color: var(--st-suave); font-size: 0.95rem; text-align: left; }
 .st-pagamento svg { flex: none; color: var(--st-ok); }
@@ -223,6 +224,14 @@ body.site {
 /* barra fixa no celular */
 .st-barra-celular { position: fixed; z-index: 30; left: 1rem; right: 1rem; bottom: calc(0.9rem + env(safe-area-inset-bottom)); display: flex; align-items: center; justify-content: center; min-height: 3.3rem; border-radius: 999px; background: var(--st-folha); color: #2a180c !important; font-weight: 600; text-decoration: none; box-shadow: 0 18px 40px -14px rgb(0 0 0 / 0.9), 0 10px 30px -14px rgb(214 174 98 / 0.7); }
 @media (min-width: 900px) { .st-barra-celular { display: none; } }
+/* Na home mobile, um único CTA de teste; os planos são exclusivos para contratar. */
+@media (max-width: 899px) {
+  .st-home .st-cab .st-botao-p, .st-home .st-teste-desktop { display: none; }
+  .st-home .st-barra-celular { left: 50%; right: auto; transform: translateX(-50%); width: max-content; max-width: calc(100% - 2rem); min-height: 2.85rem; padding: 0 1.75rem; box-sizing: border-box; font-size: 0.95rem; white-space: nowrap; }
+  .st-home .st-plano { padding: 1.6rem 1.4rem; }
+  .st-home .st-plano .st-lista { margin-bottom: 1.25rem; }
+  .st-home .st-plano-contratar { scroll-margin-block: 6rem; }
+}
 
 /* aviso para clientes da Rica */
 .st-faixa-rica { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.4rem 1rem; padding: 0.7rem var(--st-lado); background: var(--st-sup2); border-bottom: 1px solid var(--st-linha-forte); font-size: 0.92rem; text-align: center; }

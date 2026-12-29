@@ -2,7 +2,7 @@ import Link from "next/link";
 import { CONTATO, whatsVendas } from "../../lib/plataforma";
 
 // Cabeçalho e rodapé do site de vendas (tonsdellas.com.br)
-export function Cabecalho({ cta = true }) {
+export function Cabecalho({ cta = true, ctaHref = "/criar" }) {
   return (
     <header className="st-cab">
       <div className="st-cab-in">
@@ -14,7 +14,7 @@ export function Cabecalho({ cta = true }) {
           <Link href="/explorar">Encontrar salões</Link>
           <Link href="/contato">Contato</Link>
         </nav>
-        {cta && <a className="st-botao st-botao-p" href="/criar">Testar grátis</a>}
+        {cta && <a className="st-botao st-botao-p" href={ctaHref}>Testar grátis</a>}
         <details className="st-menu">
           <summary aria-label="Abrir menu"><span /><span /><span /></summary>
           <div className="st-menu-caixa">

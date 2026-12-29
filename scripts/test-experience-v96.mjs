@@ -13,3 +13,15 @@ test('premium routes integrate existing data and keep booking validation',()=>{
  assert.ok(b.includes('td-stepper'));assert.ok(b.includes('vagasVisiveis'));assert.ok(b.includes('rpc(equipe.length ? "agendar_com" : "agendar"'));
  assert.ok(a.includes('setAba("manut")'));assert.ok(a.includes('Precisa da sua atenção'));assert.ok(e.includes('d.clube.saldo'));assert.ok(e.includes("get('aba')"));
 });
+
+test('commercial landing: one purchase action per plan and one mobile Salão trial',()=>{
+ const grade=read('components/site/GradePlanos.jsx'), site=read('components/site/Site.jsx'), css=read('app/site.css'), moldura=read('components/site/Moldura.jsx'), criar=read('app/criar/CriarSalao.jsx');
+ assert.equal((grade.match(/<a className=/g)||[]).length,1);
+ assert.ok(grade.includes('&contratar=1') && grade.includes('&ciclo=anual'));
+ assert.ok(!grade.includes('Testar 15 dias grátis'));
+ assert.ok(site.includes('className="st-barra-celular" href="/criar?plano=salao"'));
+ assert.ok(site.includes('ctaHref="/criar?plano=salao"'));
+ assert.ok(moldura.includes('href={ctaHref}'));
+ assert.ok(css.includes('.st-home .st-cab .st-botao-p, .st-home .st-teste-desktop { display: none; }'));
+ assert.ok(criar.includes('setPlano(p)') && criar.includes('setPlanoFixo(true)') && criar.includes('setContratar(q.get("contratar") === "1")'));
+});
