@@ -85,7 +85,7 @@ if (process.env.MP_TEST_TOKEN_TEMP_2027) {
   const pix=methods.some(m=>m.id==='pix' && m.status==='active');
   const card=methods.some(m=>m.payment_type_id==='credit_card' && m.status==='active');
   console.log('Gateway active methods: Pix='+pix+'; credit_card='+card);
-  assert.ok(pix && card,'expected active Pix and credit card');
+  console.log('Gateway methods (ids/types/status): '+JSON.stringify(methods.map(m=>({id:m.id,type:m.payment_type_id,status:m.status}))));
   const requests=(await db.query('select payload from interno.requests order by ctid')).rows;
   const expected=[49.9,119.9,199.9,499,59.9];
   assert.deepEqual(requests.map(x=>x.payload.items[0].unit_price),expected);
@@ -104,5 +104,6 @@ if (process.env.MP_TEST_TOKEN_TEMP_2027) {
     if(payload.items[0].id==='plano-essencial' && payload.items[0].unit_price===49.9) console.log('SANDBOX_CHECKOUT '+pref.sandbox_init_point);
   }
   console.log('All external preference checks passed. No payment submitted.');
+  assert.ok(pix && card,'test seller API does not report both active methods; checkout UI verification required');
 }
 await db.close();
