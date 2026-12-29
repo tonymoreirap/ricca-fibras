@@ -13,3 +13,9 @@ Preço de renovação anterior preservado por empresa/plano; preço promocional 
 Antes de liberar novas contratações: reverter o deployment para a versão anterior confirmada nos três aliases, restaurar funções e preços via supabase/rollback/comercial_precos_2027_rollback.sql em transação. Depois de qualquer venda nova: não executar rollback integral; preservar os contratos, cobranças e pagamentos; aplicar correção progressiva no banco e voltar exclusivamente o frontend se necessário. 
 ## Evidência local
 16 verificações passaram no PostgreSQL isolado, incluindo 31/01 e 01/02, teste de 15 dias, contratação imediata, preço no payload, renovação promocional, perda da promoção após suspensão e ciclo anual. Não equivale à homologação Mercado Pago real.
+
+## Evidências externas — 29/12/2026
+- Conta vendedor de teste confirmada por API; 5 preferências sandbox aceitas: R$ 49,90, R$ 119,90, R$ 199,90, R$ 499,00 anual e R$ 59,90 pós-campanha. Execução 52581436675. Conta de teste lista cartões ativos, mas não Pix.
+- Consulta GET ao catálogo de meios da conta real: Pix, Mastercard, Visa, Elo e Amex ativos. Nenhum pagamento executado.
+- Checkout real avulso de homologação, com dados fictícios, sem vínculo a cliente, expiração de oito minutos e callbacks neutros: interface exibiu R$ 49,90, Pix e novo cartão. Preferência 226527732-eec55a13-e310-418b-b153-ca4df5b82f92. A página foi fechada sem pressionar Pagar. Nenhuma cobrança persistida no Tons Dellas.
+- A confirmação de pagamento ponta a ponta não foi realizada, por não efetuar cobrança. Validação de valores e meios de pagamento concluída, complementando testes SQL.
