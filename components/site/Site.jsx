@@ -54,7 +54,7 @@ const PERGUNTAS = [
   ["Preciso instalar alguma coisa?", "Não. O app abre pelo navegador, em qualquer celular, e a cliente pode colocá-lo na tela inicial com o ícone do seu salão. Nada de loja de aplicativos."],
   ["Minhas clientes pagam alguma coisa?", "Não. Para as clientes é grátis, e clientes e agendamentos são ilimitados em todos os planos."],
   ["Como recebo o sinal dos agendamentos?", "Direto na sua chave Pix. O app gera o QR Code com o valor certo do sinal; o dinheiro vai da cliente para você, sem passar pela gente e sem taxa nossa."],
-  ["Como funciona o teste grátis?", "Você cria o app do seu salão e ele já vai ao ar, com tudo liberado por 15 dias. Não pedimos cartão. Se quiser continuar, assina pelo painel; se não, o app sai do ar sozinho e nada é cobrado."],
+  ["Como funciona o teste grátis?", "Você cria o app do seu salão com os recursos do plano Salão liberados por 15 dias. Não pedimos cartão. Se quiser continuar, assina pelo painel; se não, o app sai do ar sozinho e nada é cobrado."],
   ["Como pago a assinatura?", "Pelo Mercado Pago, com Pix, cartão de crédito ou boleto. Pode ser mensal ou anual: no anual, o 1º ano sai com 2 meses grátis e dá para parcelar em até 12x no cartão."],
   ["Tem fidelidade ou multa?", "Não. Se não renovar, o app sai do ar para as clientes, mas seus dados ficam guardados e voltam quando você reativar."],
   ["Posso trocar de plano depois?", "Pode, a qualquer momento, pelo painel. Nada é apagado: o que sair do plano fica guardado e volta se você subir de novo."],
@@ -65,9 +65,9 @@ const PERGUNTAS = [
 export default function Site({ planos }) {
   const ordenados = [...planos].sort((a, b) => a.preco - b.preco);
   return (
-    <div className="st">
+    <div className="st st-home">
       <Visitante />
-      <Cabecalho />
+      <Cabecalho ctaHref="/criar?plano=salao" />
 
       <main>
         {/* ---------------- capa ---------------- */}
@@ -81,11 +81,11 @@ export default function Site({ planos }) {
                 celular. Chega de responder “tem horário?” às onze da noite.
               </p>
               <div className="st-capa-acoes">
-                <a className="st-botao st-botao-g" href="/criar">Testar 15 dias grátis</a>
+                <a className="st-botao st-botao-g st-teste-desktop" href="/criar?plano=salao">Testar 15 dias grátis</a>
                 <a className="st-botao st-botao-l" href="#video">Ver o vídeo (1 min)</a>
                 <a className="st-botao st-botao-l" href="https://visite.tonsdellas.com.br" target="_blank" rel="noopener">Testar o app como cliente</a>
               </div>
-              <p className="st-capa-nota">15 dias grátis · sem cartão · sem fidelidade</p>
+              <p className="st-capa-nota">15 dias grátis no plano Salão · sem cartão</p>
               {ordenados[0] && <p className="st-capa-preco">Planos a partir de <strong>{precoPlano(ordenados[0].preco)}/mês</strong>, <a href="#planos">ver preços</a></p>}
             </div>
             <div className="st-capa-cena" aria-label="Telas do app: página do salão, agendamento e painel">
@@ -325,16 +325,16 @@ export default function Site({ planos }) {
             <h2>Seu salão merece um app à altura do seu trabalho.</h2>
             <p>Crie o app hoje e mande o link para as clientes ainda esta semana.</p>
             <div className="st-capa-acoes st-centro-flex">
-              <a className="st-botao st-botao-g" href="/criar">Testar 15 dias grátis</a>
+              <a className="st-botao st-botao-g st-teste-desktop" href="/criar?plano=salao">Testar 15 dias grátis</a>
               <a className="st-botao st-botao-l" href={whatsVendas("Oi! Vi o site da Tons Dellas e quero tirar umas dúvidas sobre o app para o meu salão.")} target="_blank" rel="noopener">Tirar dúvidas no WhatsApp</a>
             </div>
-            <p className="st-capa-nota">15 dias grátis · sem cartão · sem fidelidade</p>
+            <p className="st-capa-nota">15 dias grátis no plano Salão · sem cartão</p>
           </div>
         </section>
       </main>
 
       <Rodape />
-      <a className="st-barra-celular" href="/criar">Testar 15 dias grátis</a>
+      <a className="st-barra-celular" href="/criar?plano=salao" aria-label="Testar o plano Salão por 15 dias grátis">Testar 15 dias grátis</a>
     </div>
   );
 }
