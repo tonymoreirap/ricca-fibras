@@ -48,6 +48,8 @@ export default function CriarSalao({ planos, whatsapp }) {
   const [disp, setDisp] = useState(null); // { livre, motivo, sugestao } | "checando"
   const [paleta, setPaleta] = useState("cafe-ouro");
   const [plano, setPlano] = useState("profissional");
+  const [contratar, setContratar] = useState(false);
+  const [ciclo, setCiclo] = useState("mensal");
   const [planoFixo, setPlanoFixo] = useState(false); // veio do site já com o plano escolhido: pula a etapa do plano
   const [dona, setDona] = useState("");
   const [email, setEmail] = useState("");
@@ -60,7 +62,10 @@ export default function CriarSalao({ planos, whatsapp }) {
   const [pronto, setPronto] = useState(null);
 
   useEffect(() => {
-    const p = new URLSearchParams(window.location.search).get("plano");
+    const q = new URLSearchParams(window.location.search);
+    const p = q.get("plano");
+    setContratar(q.get("contratar") === "1");
+    setCiclo(q.get("ciclo") === "anual" ? "anual" : "mensal");
     if (p && planos.some((x) => x.codigo === p)) {
       setPlano(p);
       setPlanoFixo(true);
@@ -104,7 +109,7 @@ export default function CriarSalao({ planos, whatsapp }) {
       const sessaoGrowth = growthSession();
       const r = await rpc(sessaoGrowth ? "criar_salao_growth" : "criar_salao", {
         ...(sessaoGrowth ? { p_sessao: sessaoGrowth } : {}),
-        p: { nome: nome.trim(), slug, dona_nome: dona.trim(), email: email.trim(), whatsapp: cel, senha, plano, paleta, perfil_comercial: perfil, aceite_termos: aceite, contato_autorizado: contatoAutorizado, prova_email: provaEmail },
+        p: { nome: nome.trim(), slug, dona_nome: dona.trim(), email: email.trim(), whatsapp: cel, senha, plano, paleta, contratar_agora: contratar, ciclo, perfil_comercial: perfil, aceite_termos: aceite, contato_autorizado: contatoAutorizado, prova_email: provaEmail },
       });
       if (!r.ok) {
         setErro(r.erro + (r.outro_endereco ? ` (${r.outro_endereco})` : ""));
@@ -146,8 +151,8 @@ export default function CriarSalao({ planos, whatsapp }) {
         <p>
           Seu endereço é <strong>{pronto.endereco.replace("https://", "")}</strong>.
           {pronto.pagar
-            ? " Esse WhatsApp já usou o teste grátis, então o app vai ao ar assim que a primeira mensalidade for aprovada no Mercado Pago."
-            : " Você tem 7 dias grátis para usar tudo. Sem cartão: quando quiser continuar, é só assinar pelo painel."}
+            ? (contratar ? " Você escolheu contratar agora. O app vai ao ar assim que o pagamento for aprovado no Mercado Pago." : " Esse WhatsApp já usou o teste grátis, então o app vai ao ar assim que a primeira mensalidade for aprovada no Mercado Pago.")
+            : " Você tem 15 dias grátis para usar tudo. Sem cartão: quando quiser continuar, é só assinar pelo painel."}
         </p>
         <a className="botao-ouro" href={`${pronto.endereco}/admin/entrar#passe=${pronto.passe}${pronto.pagar ? "&pagar=1" : ""}`}>
           {pronto.pagar ? "Ir para o pagamento" : "Abrir meu painel"}
@@ -171,7 +176,7 @@ export default function CriarSalao({ planos, whatsapp }) {
       {etapa === 1 && (
         <section className="cs-etapa">
           <h1>Crie o app do seu salão</h1>
-          <p className="cs-sub">Leva 2 minutos e o app já vai ao ar. Teste 7 dias grátis, sem cartão.</p>
+          <p className="cs-sub">{contratar ? "Crie sua conta e siga para o Mercado Pago. Pix ou cartão." : "Leva 2 minutos e o app já vai ao ar. Teste 15 dias grátis, sem cartão."}</p>
           {previa}
           <div className="form form-compacto">
             <label htmlFor="cs-nome">Nome do salão</label>
@@ -243,7 +248,7 @@ export default function CriarSalao({ planos, whatsapp }) {
       {etapa === 2 && (
         <section className="cs-etapa">
           <h1>Escolha o plano</h1>
-          <p className="cs-sub">Os 7 primeiros dias são grátis em qualquer plano. Depois, mensal ou anual com 2 meses grátis, sem fidelidade.</p>
+          <p className="cs-sub">{contratar ? "Escolha seu plano para contratar agora." : "Os 15 primeiros dias são grátis em qualquer plano. Depois, mensal ou anual com 2 meses grátis, sem fidelidade."}</p>
           <div className="cs-planos" role="radiogroup" aria-label="Plano">
             {planos.map((pl) => (
               <button key={pl.codigo} type="button" role="radio" aria-checked={plano === pl.codigo} className="cs-plano vidro" onClick={() => setPlano(pl.codigo)}>
@@ -278,6 +283,7 @@ export default function CriarSalao({ planos, whatsapp }) {
               <button type="button" className="link-botao" onClick={() => { setPlanoFixo(false); irPara(2); }}>Trocar</button>
             </p>
           )}
+          {contratar && <p className="cs-nota">Pagamento {ciclo === "anual" ? "anual" : "mensal"}: {precoPlano(planos.find(x => x.codigo === plano)?.[ciclo === "anual" ? "preco_anual" : "preco"] ?? 0)}. Você será direcionada ao Mercado Pago.</p>}
           <form className="form form-compacto" onSubmit={(e) => { e.preventDefault(); criar(); }}>
             <label htmlFor="cs-dona">Seu nome</label>
             <input id="cs-dona" value={dona} maxLength={80} onChange={(e) => setDona(e.target.value)} autoComplete="name" placeholder="Como as clientes te chamam" aria-invalid={campoErro === "dona_nome"} />
@@ -301,7 +307,7 @@ export default function CriarSalao({ planos, whatsapp }) {
             {erro && <p className="erro" role="alert">{erro}</p>}
             <div className="acao-rodape cs-rodape-duplo">
               <button type="button" className="botao-linha" onClick={() => irPara(planoFixo ? 1 : 2)}>Voltar</button>
-              <button type="submit" className="botao-ouro" disabled={!etapa3 || enviando}>{enviando ? "Criando…" : "Criar e testar grátis"}</button>
+              <button type="submit" className="botao-ouro" disabled={!etapa3 || enviando}>{enviando ? "Criando…" : (contratar ? "Criar e ir para pagamento" : "Criar e testar grátis")}</button>
             </div>
           </form>
         </section>

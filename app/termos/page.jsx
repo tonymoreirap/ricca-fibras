@@ -28,7 +28,7 @@ export default function Termos() {
           <ul>
             <li>Os planos, preços e recursos estão na <Link href="/#planos">página de planos</Link>. O valor é cobrado antes do período de uso, por mês ou por ano.</li>
             <li>
-              Teste grátis: ao criar o app pelo site, você usa tudo por 7 dias, sem cartão e sem compromisso. Se não assinar até o fim do
+              Teste grátis: ao criar o app pelo site, você usa tudo por 15 dias, sem cartão e sem compromisso. Se não assinar até o fim do
               teste, o app sai do ar e nada é cobrado. O teste vale uma vez por número de WhatsApp.
             </li>
             <li>
@@ -38,7 +38,7 @@ export default function Termos() {
             </li>
             <li>Clientes e agendamentos são ilimitados em todos os planos. O número de profissionais com agenda própria depende do plano.</li>
             <li>No plano Salão, cada profissional além das 10 incluídas soma R$ 20 por mês.</li>
-            <li>Se os preços mudarem, avisamos com pelo menos 30 dias de antecedência. O novo valor vale a partir da renovação seguinte.</li>
+            <li>Se os preços mudarem, avisamos com pelo menos 30 dias de antecedência. O novo valor vale a partir da renovação seguinte, respeitados os preços contratados. Para novas contratações, o Essencial tem oferta de R$ 49,90/mês até 31/01/2027 (horário de Fortaleza), preservada enquanto a assinatura permanecer ativa no mesmo plano, observada a carência de pagamento. A partir de 01/02/2027, o valor para novas contratações é R$ 59,90/mês.</li>
           </ul>
 
           <h2>3. Pagamento</h2>
